@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "superpowers@anthropic-plugin-directory": true,
+    "engineering@anthropic-plugin-directory": true,
+    "data@anthropic-plugin-directory": true
+  }
+}
