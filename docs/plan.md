@@ -39,7 +39,7 @@ Source of games: https://trystvar.itch.io/
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
 - [x] Team size, engine and context for all games.
 - [x] Playtest data confirmed as qualitative (player experience and game feel). Quantitative methods come from the thesis.
-- [ ] After the site is built, add the thesis (CV publication entry or a Research page).
+- [ ] Thesis: ships as a hidden project entry (`content/projects/thesis/`, Unreal Engine). Fill in its content and remove `draft: true` when ready.
 - [ ] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative).
 - [ ] Per game, a short write-up and a "what I learned" paragraph.
 - [x] Home page intro line (see `stage0-project-notes.md`).
@@ -106,6 +106,11 @@ Source of games: https://trystvar.itch.io/
 
 ## Separate tasks (not part of the stages above)
 - [ ] **Cover images and media:** collect a cover image with alt text, and optionally a GIF or clip, for each game. Claude should prompt for this before Stage 3 starts.
+
+## Change log
+| Date | Change | Reason | Stages affected |
+|------|--------|--------|-----------------|
+| 2026-11-24 | Visual direction set: Option A, dark dithered background, retro Game Boy / Tower of Sacrifice accents | Developer's choice after mockups | 1, 3, 5 |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).

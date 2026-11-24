@@ -22,7 +22,7 @@ A personal portfolio site for a game developer. It shows their games, their role
 - No database, user accounts, comments, or contact form (a `mailto:` link only).
 - No analytics or cookies.
 - No generated CV PDF. The developer uploads the file.
-- No thesis or research page yet. The architecture allows one later.
+- No separate research page. The thesis is a project entry (see below).
 
 ## Anti-goals (would count as failure even if it works)
 - A link that's dead when a reviewer clicks it.
@@ -55,6 +55,9 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 - One folder per project. External links are a list of `{label, url, kind}`.
 - Cover images are a separate task, prompted for before Stage 3.
 - Hosting details are placeholders.
+- The site shows the developer's real name, Parsa Fadaeikhedmat, with "TrystVar on itch.io" as a secondary line.
+- The thesis is a project like the games (`type: thesis`), with the same card, detail page and links. Its engine is Unreal Engine.
+- A template project ships with the content and is never shown on the site. It's the starting point for new entries.
 
 ## Architecture
 
@@ -70,6 +73,10 @@ content/
   cv.yml               CV sections
   files/cv.pdf         uploaded CV
   projects/
+    _template/         copy this to add a project (folders starting with "_" are never loaded)
+      index.md
+      cover.webp       placeholder image
+    thesis/            the thesis, same format as a game
     essomenic/
       index.md         YAML header + Markdown write-up
       cover.webp
@@ -90,13 +97,22 @@ content/
 | `order` | no | lower numbers come first. Ties are sorted by title |
 | `featured` | no | featured projects appear first |
 | `draft` | no | `true` hides the project everywhere (404 on the detail page) |
-| `type` | yes | `team`, `solo` or `mod` |
+| `type` | yes | `team`, `solo`, `mod` or `thesis` |
 | `tags[]`, `highlights[]` | no | e.g. Playtesting, Stakeholders, Award: "SGA 2025 nominee" |
 | `cover`, `coverAlt` | yes | a file in the project folder |
 | `media[]` | no | `{kind: image\|gif\|video\|youtube, src, alt}` |
 | `links[]` | no | `{label, url, kind: itch\|steam\|github\|video\|press\|website\|other}` |
 
 The Markdown body uses `## Overview`, `## My role` and `## What I learned` as its sections.
+
+### Adding, editing and removing content
+1. **Add:** copy `content/projects/_template/` to `content/projects/<new-slug>/`, fill in `index.md`, and replace the cover.
+2. **Edit:** change any text in `index.md` or swap a file in the folder.
+3. **Hide:** set `draft: true`. **Remove:** delete the folder.
+4. **Publish:** restart the app (`docker compose restart web`). Locally, `dotnet watch` restarts it automatically.
+5. If something is wrong (e.g. a typo in a link), the app refuses to start and the log names the file and field, so a broken entry never reaches visitors.
+
+`content/README.md` repeats these steps and documents every field.
 
 ### Loading and validation
 - Content loads once at startup into an in-memory, read-only `IContentStore`. To change content, the app is restarted.
@@ -108,6 +124,18 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
 
 ### Filtering
 `GET /?role=audio&type=team` filters on the server and renders the result, so it works without JS and the links can be shared. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
+
+### Visual direction (chosen: "A, dark and dithered")
+- **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.
+- **Background:** a subtle ordered-dither texture (Bayer-style 2×2/4×4 pattern) in two near-black tones. It's a tiny tiling image or CSS pattern, rendered with `image-rendering: pixelated` and low contrast, so it reads as texture, not noise. Text always sits on solid or near-solid panels to keep WCAG AA contrast.
+- **Accents:** a retro palette drawn from Tower of Sacrifice and classic Game Boy games:
+  - DMG greens (`#0f380f`, `#306230`, `#8bac0f`, `#9bbc0f`) as a starting point.
+  - Tower of Sacrifice colours are sampled from its cover art once the cover images arrive.
+  - Accents are used sparingly: filter chips, focus rings, links, tags and card-hover borders.
+- **Light theme:** an inverted, paper-like variant with the same dither at lower contrast. Dark is the default.
+- **Type:** a serif for the name and headings, and a system sans for body text. An optional pixel font is used only for small labels and tags, never for body copy.
+- **Motion:** minimal, e.g. a 1–2px "pixel step" lift on card hover. Off when `prefers-reduced-motion` is set.
+- All colours live in `tokens.css`, so the palette can change without touching anything else.
 
 ### Frontend
 - CSS: `tokens.css` (colours, type and spacing for both themes), `base.css`, `components.css`, `pages.css`. No preprocessor.
@@ -136,11 +164,11 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 - The CSS class naming scheme and exact token values, within the visual direction once it's decided.
 - The YAML library configuration, and the exact wording of validation messages.
 - Image formats: accept `webp/jpg/png/gif/mp4` as provided, with no image processing pipeline.
-- Thesis: a later addition, as a CV publication entry first.
+- The thesis entry ships as a placeholder with `draft: true` until its content is supplied.
 
 ## Open decisions (the developer's)
-- Display name: real name or the TrystVar handle (see the hand-over message).
-- Visual direction (see the hand-over message).
+- Final accent colours: confirm after sampling the Tower of Sacrifice cover.
+- Thesis content: title, write-up and link (supplied later).
 - CV content: prompted for before Stage 4.
 - Cover images and media: prompted for before Stage 3.
 - Domain and exposure: before Stage 7.
