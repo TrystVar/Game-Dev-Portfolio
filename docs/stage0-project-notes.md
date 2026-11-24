@@ -81,6 +81,11 @@ This file feeds `content/projects/*.md` in Stage 2.
 - Mixes turn-based card game structure with real-time combat, inspired by World of Warcraft's combat.
 - Engine: Godot.
 
+## Home page intro (approved)
+> I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
+
+Note: the thesis was made in Unreal Engine, so the site should not present the developer as Godot-only.
+
 ## Observations against the PhD criteria
 - **Playtesting and analysis:** ESSOMENIC (interviews with about 10 players, a qualitative method) and Terrestrial Truckin' Tetris (sessions with middle school children).
 - **External stakeholders:** ESSOMENIC (stakeholders and investors) and Terrestrial Truckin' Tetris (school children as stakeholders).

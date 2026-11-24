@@ -42,7 +42,7 @@ Source of games: https://trystvar.itch.io/
 - [ ] After the site is built, add the thesis (CV publication entry or a Research page).
 - [ ] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative).
 - [ ] Per game, a short write-up and a "what I learned" paragraph.
-- [ ] Two-sentence research-interest statement for the home page.
+- [x] Home page intro line (see `stage0-project-notes.md`).
 - [ ] Domain name and server exposure: placeholders for now (`example.com`, Cloudflare Tunnel assumed). Decide before Stage 7.
 
 ## Stage 1: Foundation
