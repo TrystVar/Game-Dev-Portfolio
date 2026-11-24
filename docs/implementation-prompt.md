@@ -17,7 +17,7 @@ If these documents conflict, the design doc wins. Tell me about the conflict.
 - ASP.NET Core Razor Pages on .NET 10, with plain HTML, CSS and JavaScript (ES modules). No frontend framework, no JS build step, no database.
 - Tests: xUnit and WebApplicationFactory, plus Playwright with axe from Stage 3 onward.
 - Content lives in content/: one folder per project, index.md with a YAML header, and a hidden _template folder.
-- Visual direction: "Option A, dark and dithered", with retro Game Boy / Tower of Sacrifice accents. All colours live in tokens.css.
+- Visual direction: "Option A, dark and dithered", using the Tower of Sacrifice palette with a Game Boy green accent (#9bbc0f). The exact tokens are in the design doc's Visual direction section. All colours live in tokens.css. The approved mockup is described there. Match it.
 
 ## How every stage works
 1. **Start:** say which stage you're starting and list its checklist items from docs/plan.md. Ask me any question that blocks the stage (see "Things to ask me" below). Otherwise go ahead.
@@ -48,7 +48,6 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 
 ## Things to ask me, at the right time
 - Before Stage 3: cover images and media for each project (a separate task), and their alt text.
-- During Stage 3: confirm the final accent palette after sampling the Tower of Sacrifice cover. Show me 2 or 3 swatch options.
 - Before Stage 4: my CV content and the CV PDF.
 - Whenever ready: the thesis content (it ships as a draft project until then).
 - Before Stage 7: the domain and how the server is exposed (placeholders until then).

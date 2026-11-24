@@ -1,7 +1,7 @@
 # Game Dev Portfolio: Design
 
 Date: 2026-11-24
-Status: draft, awaiting approval
+Status: approved 2026-11-24 (visual direction: option 2, Tower of Sacrifice palette with Game Boy green accent)
 Companion docs: `docs/plan.md` (staged checklist), `docs/stage0-project-notes.md` (content source)
 
 ## Intent
@@ -128,12 +128,20 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
 ### Visual direction (chosen: "A, dark and dithered")
 - **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.
 - **Background:** a subtle ordered-dither texture (Bayer-style 2×2/4×4 pattern) in two near-black tones. It's a tiny tiling image or CSS pattern, rendered with `image-rendering: pixelated` and low contrast, so it reads as texture, not noise. Text always sits on solid or near-solid panels to keep WCAG AA contrast.
-- **Accents:** a retro palette drawn from Tower of Sacrifice and classic Game Boy games:
-  - DMG greens (`#0f380f`, `#306230`, `#8bac0f`, `#9bbc0f`) as a starting point.
-  - Tower of Sacrifice colours are sampled from its cover art once the cover images arrive.
-  - Accents are used sparingly: filter chips, focus rings, links, tags and card-hover borders.
+- **Palette (final, chosen from mockups as "option 2"):** sampled from the Tower of Sacrifice cover, plus a Game Boy accent.
+  | Token | Hex | Use |
+  |---|---|---|
+  | `--night` | `#171a24` | page background, card background |
+  | `--night-2` | `#1d2030` | background dither tone |
+  | `--dusk` | `#4f485e` | borders, tag backgrounds, top dither fade, hard card shadow |
+  | `--moss` | `#6f8b6c` | secondary accent (placeholder covers, subtle details) |
+  | `--bone` | `#bebc99` | name, headings, primary text |
+  | `--mist` | `#95919e` | secondary text (roles, nav links) |
+  | `--accent` | `#9bbc0f` | Game Boy DMG green: active chip, current nav item, links, highlight tags, buttons, focus ring |
+  Dark text (`--night`) on `--accent` and `--accent` on `--night` both pass WCAG AA. The accent is used sparingly.
+- **Signature details (from the approved mockup):** a 2px checker dither over the whole background, a denser `--dusk` dither fading down from the top like the cover's sky, 2px solid borders, a hard offset shadow and a 2px "pixel step" lift on card hover, and a dashed or solid pixel-style Download PDF button with an inline SVG icon.
 - **Light theme:** an inverted, paper-like variant with the same dither at lower contrast. Dark is the default.
-- **Type:** a serif for the name and headings, and a system sans for body text. An optional pixel font is used only for small labels and tags, never for body copy.
+- **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Silkscreen (pixel font) only for small labels, tags, chips and buttons, never for body copy. Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
 - **Motion:** minimal, e.g. a 1–2px "pixel step" lift on card hover. Off when `prefers-reduced-motion` is set.
 - All colours live in `tokens.css`, so the palette can change without touching anything else.
 
@@ -167,7 +175,6 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 - The thesis entry ships as a placeholder with `draft: true` until its content is supplied.
 
 ## Open decisions (the developer's)
-- Final accent colours: confirm after sampling the Tower of Sacrifice cover.
 - Thesis content: title, write-up and link (supplied later).
 - CV content: prompted for before Stage 4.
 - Cover images and media: prompted for before Stage 3.

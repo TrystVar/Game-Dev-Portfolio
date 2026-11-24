@@ -111,6 +111,7 @@ Source of games: https://trystvar.itch.io/
 | Date | Change | Reason | Stages affected |
 |------|--------|--------|-----------------|
 | 2026-11-24 | Visual direction set: Option A, dark dithered background, retro Game Boy / Tower of Sacrifice accents | Developer's choice after mockups | 1, 3, 5 |
+| 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts | Chosen from the second round of mockups | 1, 3, 5 |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
