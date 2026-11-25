@@ -111,7 +111,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
 - [x] Add CI that builds and tests on push (GitHub Actions).
 - [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
-- [ ] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
+- [x] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
@@ -187,6 +187,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Aligned plan, implementation prompt and git workflow: gates defined once, resume procedure (any stage), branch names per stage, rules for test, checkpoint and human-owned issues, plan ticks and board kept in step | The prompt can be pasted at any point and continue from the repo and board state | All |
 | 2026-11-25 | Start a new, empty session after every feature and stage checkpoint; the implementation prompt resumes from Git and GitHub | Keep each session's context small and focused; the repo and board hold all state | All |
 | 2026-11-25 | Checkpoints (approval and new session) only for large features and stages; small issues are committed and pushed to the stage branch automatically once gates and reviewer are green | Fewer interruptions for small changes; rollback points stay at meaningful boundaries | All |
+| 2026-11-25 | Design tokens: the light theme adds tokens (`--paper`, `--paper-2`, `--paper-3`, `--link-ink`, `--moss-deep`) beyond the seven approved palette values, because the design doc only says "paper-like". Raw `--accent` fails AA on paper (1.85:1), so light uses `--link-ink` for links. Text on `--dusk` fails AA (bone 4.48, mist 2.82, accent 3.96), so tag styling needs a decision before Stage 3 cards. Self-hosted fonts (Source Serif 4, Silkscreen) are still TBD; fallbacks are in use | Contrast computed against WCAG AA | 1, 3 |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
