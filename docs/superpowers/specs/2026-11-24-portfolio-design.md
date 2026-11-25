@@ -45,7 +45,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 
 ## Decisions made with the developer
 - Razor Pages on .NET 10, hosted at home in Docker.
-- Pages: `/`, `/projects/{slug}`, `/cv`. The CV is its own page, with a Download PDF button and icon at the top.
+- Pages: `/`, `/projects/{slug}`, `/cv`. The CV is its own page, with a Download PDF button and icon at the top. The CV page shows Experience and Education as a journey, plus a Skills and languages strip (see "CV page").
 - Detail pages are their own URLs, not modals.
 - The home page opens with this intro:
   > I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
@@ -70,7 +70,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 content/
   README.md            field docs and a copy-paste template
   site.yml             name, intro, nav, social links
-  cv.yml               CV sections
+  cv.yml               CV: experience[], education[], skills[], languages[]
   files/cv.pdf         uploaded CV
   projects/
     _template/         copy this to add a project (folders starting with "_" are never loaded)
@@ -113,6 +113,14 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 5. If something is wrong (e.g. a typo in a link), the app refuses to start and the log names the file and field, so a broken entry never reaches visitors.
 
 `content/README.md` repeats these steps and documents every field.
+
+### CV page
+- **Sections:** **Experience** and **Education**, each drawn as a journey, newest first, followed by a compact **Skills and languages** strip (owner decision, 2026-11-25). Summary, projects and publications are not on the page, and neither are contact details. The first entry of each journey is marked as the latest.
+- **Layout ("C, date ledger"):** a date gutter on the left (large end year, "FROM <start year>" below), a vertical spine with square pixel nodes, and an entry card on the right. The latest entry's node is filled with `--accent`. On narrow screens the date moves above the card and the spine stays on the left. The Download PDF button and icon sit at the top.
+- **Skills and languages strip:** below Education, two plain blocks side by side (stacked on narrow screens). Skills are grouped (Game development, Player experience, Programming), each group a label with its items as tags. Languages are a short list of name and level (for example English, IELTS 8.5). No progress bars or star ratings.
+- **Entry card:** role or degree, organisation and place, an optional status line (for example "Graduating Dec 2026"), one or more bullet points, and small tags in the tag style defined above.
+- **Data (`cv.yml`):** `experience[]`, `education[]`, `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`). Each experience or education entry with `title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]` and `tags[]`. Entries are shown in the order given in the file, newest first. Order is the editor's job, and the loader does not re-sort.
+- **Contact details:** the uploaded PDF must not contain the email address or phone number either, because the site hides the email (owner's decision).
 
 ### Loading and validation
 - Content loads once at startup into an in-memory, read-only `IContentStore`. To change content, the app is restarted.

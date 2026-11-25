@@ -13,7 +13,5 @@ supplied with the download (the owner provided it on 2026-11-25):
   file, which this site does by serving Pixelta.ttf to visitors and by
   keeping it in the repository.
 
-OPEN DECISION (owner): confirm with Blankids Studio that serving the font
-on this personal, non-commercial portfolio is allowed, or replace Pixelta:
-change --font-label in tokens.css, remove the @font-face rule in base.css
-and delete Pixelta.ttf.
+DECISION (owner, 2026-11-25): the owner has reviewed these terms and accepts them
+for this personal, non-commercial portfolio. Pixelta stays.
