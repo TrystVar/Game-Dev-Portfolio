@@ -61,11 +61,13 @@ public class ContentModelTests
         var site = new SiteSettings
         {
             Name = "Name",
+            Tagline = "Tagline",
             Intro = "Intro",
             Nav = [new NavItem { Label = "CV", Path = "/cv" }],
             Social = [new ProjectLink { Label = "itch.io", Url = "https://example.com", Kind = LinkKind.Itch }],
         };
 
+        Assert.Equal("Tagline", site.Tagline);
         Assert.Equal("/cv", Assert.Single(site.Nav).Path);
         Assert.Equal(LinkKind.Itch, Assert.Single(site.Social).Kind);
     }

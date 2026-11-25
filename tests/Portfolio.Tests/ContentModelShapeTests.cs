@@ -84,6 +84,7 @@ public class ContentModelShapeTests
             new Dictionary<string, Type>
             {
                 ["Name"] = typeof(string),
+                ["Tagline"] = typeof(string),
                 ["Intro"] = typeof(string),
                 ["Nav"] = typeof(IReadOnlyList<NavItem>),
                 ["Social"] = typeof(IReadOnlyList<ProjectLink>),
@@ -115,9 +116,20 @@ public class ContentModelShapeTests
     }
 
     [Fact]
+    public void Site_settings_required_fields_are_name_tagline_and_intro()
+    {
+        var required = typeof(SiteSettings).GetProperties()
+            .Where(p => p.GetCustomAttribute<RequiredMemberAttribute>() is not null)
+            .Select(p => p.Name)
+            .Order();
+
+        Assert.Equal(["Intro", "Name", "Tagline"], required);
+    }
+
+    [Fact]
     public void Optional_list_fields_default_to_empty_not_null_on_every_model()
     {
-        var site = new SiteSettings { Name = "n", Intro = "i" };
+        var site = new SiteSettings { Name = "n", Tagline = "t", Intro = "i" };
         Assert.Empty(site.Nav);
         Assert.Empty(site.Social);
         Assert.Empty(new SkillGroup { Group = "g" }.Items);

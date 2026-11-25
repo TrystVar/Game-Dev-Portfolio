@@ -55,7 +55,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 - One folder per project. External links are a list of `{label, url, kind}`.
 - Cover images are a separate task, prompted for before Stage 3.
 - Hosting details are placeholders.
-- The site shows the developer's real name, Parsa Fadaeikhedmat, with "TrystVar on itch.io" as a secondary line.
+- The site shows the developer's real name, Parsa Fadaeikhedmat, with the `tagline` from `site.yml` ("Game developer") as a secondary line. The itch.io profile stays in the footer social links.
 - The thesis is a project like the games (`type: thesis`), with the same card, detail page and links. Its engine is Unreal Engine.
 - A template project ships with the content and is never shown on the site. It's the starting point for new entries.
 
@@ -69,7 +69,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 ```
 content/
   README.md            field docs and a copy-paste template
-  site.yml             name, intro, nav, social links
+  site.yml             name, tagline, intro, nav (`{label, path}`), social links (LinkedIn uses kind `website`)
   cv.yml               CV: experience[], education[], skills[], languages[]
   files/cv.pdf         uploaded CV
   projects/
@@ -124,7 +124,7 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 
 ### Loading and validation
 - Content loads once at startup into an in-memory, read-only `IContentStore`. To change content, the app is restarted.
-- Validation fails startup with messages that name the file and field when it finds: a missing required field, a non-`https` URL, an unknown link or media `kind`, a slug that doesn't match its folder, a duplicate slug, or a missing cover or media file.
+- Validation fails startup with messages that name the file and field when it finds: a missing required field, a non-`https` URL, an unknown link or media `kind`, a slug that doesn't match its folder, `type: solo` without `team: solo`, a duplicate slug, or a missing cover or media file.
 - Markdown is rendered with Markdig, with raw HTML disabled.
 
 ### Roles to filter groups
