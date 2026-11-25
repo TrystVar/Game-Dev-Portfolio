@@ -1,10 +1,19 @@
 Pixelta (Pixelta.ttf)
 
-Font: "Pixelta" by Blankids Studio (2026), www.blankidsfonts.com
-(taken from the font file's name table).
+Font: "Pixelta" by Blankids Studio, www.blankidsfonts.com
+Contact: blankids.co@gmail.com
 
-The full license text for this font is NOT included in this repository.
-The site owner confirmed on 2026-11-25 that its license is fine for
-personal use. This site is the owner's personal portfolio.
+Licence summary, from the "Important Information About This Font" PDF
+supplied with the download (the owner provided it on 2026-11-25):
 
-TODO: verify the license permits web embedding/redistribution of the font file; if it does not, replace Pixelta (change --font-label in tokens.css and remove the file)
+- PERSONAL USE ONLY. NO COMMERCIAL USE ALLOWED. A commercial licence is
+  sold separately by Blankids Studio.
+- Violating the agreement is charged at the Corporate Licence price.
+- The terms say nothing about web embedding or redistributing the font
+  file, which this site does by serving Pixelta.ttf to visitors and by
+  keeping it in the repository.
+
+OPEN DECISION (owner): confirm with Blankids Studio that serving the font
+on this personal, non-commercial portfolio is allowed, or replace Pixelta:
+change --font-label in tokens.css, remove the @font-face rule in base.css
+and delete Pixelta.ttf.

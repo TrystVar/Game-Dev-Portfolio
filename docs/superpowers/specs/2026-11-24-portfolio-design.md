@@ -141,7 +141,7 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
   Dark text (`--night`) on `--accent` and `--accent` on `--night` both pass WCAG AA. The accent is used sparingly.
 - **Signature details (from the approved mockup):** a 2px checker dither over the whole background, a denser `--dusk` dither fading down from the top like the cover's sky, 2px solid borders, a hard offset shadow and a 2px "pixel step" lift on card hover, and a dashed or solid pixel-style Download PDF button with an inline SVG icon.
 - **Tags and chips:** `--night-2` fill with a 2px `--dusk` border, and `--bone` or `--accent` text (8.33:1 and 7.37:1). Decided by the developer on 2026-11-25.
-- **Single theme:** the site is dark only. There is no light theme, theme toggle or `prefers-color-scheme` handling (developer's decision, 2026-11-25).
+- **Single theme:** the site has one dark theme, with no theme toggle and no `prefers-color-scheme` handling (developer's decision, 2026-11-25).
 - **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Pixelta (pixel font) only for small labels, tags, chips and buttons, never for body copy. Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
 - **Motion:** minimal, e.g. a 1–2px "pixel step" lift on card hover. Off when `prefers-reduced-motion` is set.
 - All colours live in `tokens.css`, so the palette can change without touching anything else.

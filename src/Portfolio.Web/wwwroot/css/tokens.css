@@ -10,7 +10,6 @@
   --night-2: #1d2030;
   /* Text on --dusk fails AA (bone 4.48, mist 2.82, accent 3.96): never a fill behind text; used for borders, shadow and the dither fade (design doc, Visual direction). */
   --dusk: #4f485e;
-  --moss: #6f8b6c;
   --bone: #bebc99;
   --mist: #95919e;
   --accent: #9bbc0f;
@@ -20,15 +19,12 @@
   --bg-dither: var(--night-2);
   --dither-fade: var(--dusk);
   --surface: var(--night);
-  --surface-raised: var(--night-2);
   --text: var(--bone);
   --text-muted: var(--mist);
   --border: var(--dusk);
   --border-strong: var(--mist);
   --link: var(--accent);
   --focus-ring: var(--accent);
-  --accent-fill: var(--accent);
-  --on-accent: var(--night);
   --shadow-color: var(--dusk);
   --shadow-hard: 4px 4px 0 var(--shadow-color);
 
@@ -51,16 +47,8 @@
   --leading-tight: 1.2;
   --leading-body: 1.6;
 
-  /* Borders, dither, motion */
+  /* Borders and dither */
   --border-width: 2px;
-  --dither-size: 2px;
   --dither-tile: 4px;
   --step: 2px;
-  --transition-step: 80ms steps(2);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root {
-    --transition-step: 0s;
-  }
 }

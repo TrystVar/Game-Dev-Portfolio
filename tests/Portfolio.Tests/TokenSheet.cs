@@ -8,13 +8,10 @@ internal sealed record CssRule(string Context, string Selector, IReadOnlyList<Ke
 /// <summary>A minimal parser for tokens.css (style rules and one level of at-rule nesting) with var() resolution.</summary>
 internal sealed partial class TokenSheet
 {
-    private TokenSheet(string source, IReadOnlyList<CssRule> rules)
+    private TokenSheet(IReadOnlyList<CssRule> rules)
     {
-        Source = source;
         Rules = rules;
     }
-
-    public string Source { get; }
 
     public IReadOnlyList<CssRule> Rules { get; }
 
@@ -24,7 +21,7 @@ internal sealed partial class TokenSheet
         var rules = new List<CssRule>();
         var index = 0;
         ParseBlock(text, ref index, string.Empty, rules, nested: false);
-        return new TokenSheet(text, rules);
+        return new TokenSheet(rules);
     }
 
     /// <summary>Custom properties declared on the top-level :root rule (the only theme).</summary>
@@ -56,9 +53,6 @@ internal sealed partial class TokenSheet
 
         throw new InvalidOperationException($"var() cycle while resolving {name}");
     }
-
-    public IEnumerable<string> AllDeclaredNames() =>
-        Rules.SelectMany(r => r.Declarations).Select(d => d.Key).Distinct();
 
     private static void ParseBlock(string text, ref int index, string context, List<CssRule> rules, bool nested)
     {
