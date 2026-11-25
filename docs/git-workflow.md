@@ -2,7 +2,7 @@
 
 How work moves from a backlog item to `main`. It applies the feature loop and checkpointing rules in `docs/plan.md` ("Workflow") to Git and GitHub. If this file and `plan.md` disagree, `plan.md` wins; report the conflict.
 
-**Commit rule (always true):** nothing is committed, pushed, merged, tagged, reverted or reset without explicit approval from the human developer. Agents prepare the change, show the gate output and the proposed commit message, then wait.
+**Commit rule (always true):** checkpoints (large features and stages) are committed and pushed only with explicit approval from the human developer; small issues are committed and pushed to the stage branch without asking once gates and reviewer are green (definitions in `plan.md`, "Checkpointing"). Pull requests, merges, tags, reverts, resets and anything on `main` always need approval. Subagents never commit.
 
 ## Where things live
 
@@ -25,7 +25,7 @@ How work moves from a backlog item to `main`. It applies the feature loop and ch
 | **Ready** | In the current stage and unblocked | | Claude at stage start |
 | **In progress** | Being built | 1–5 (analyse, examine, identify, base implementation, tester) | Claude when step 1 starts |
 | **In review** | Reviewer reflection and refinement | 6–8 (review, refine, document) | Claude when step 6 starts |
-| **Done** | Commit approved and pushed to the stage branch | 9 (checkpoint) | Claude after the human developer approves |
+| **Done** | Committed and pushed to the stage branch | 9 (commit or checkpoint) | Claude: small issues right after the commit, large features after the human developer approves |
 
 Blocked items stay in their status and get a comment saying what blocks them and who must act. The issue closes when the stage PR merges into `main`.
 
@@ -58,12 +58,13 @@ Stage 0 and "Separate tasks" have no branch; they are `owner:human` items. Each 
 4. Open a **draft** PR `stage-N-<topic>` → `main` titled "Stage N: <topic>" so the stage has one place for review notes. Pushing the branch and opening the PR need one approval at stage start. If the branch or PR already exists (a resumed session), reuse it.
 
 ### Each feature (one issue)
-1. Move the issue to **In progress**. The developer agent writes the acceptance criteria as an issue comment (feature-loop step 1).
+1. Move the issue to **In progress**. The developer agent writes the acceptance criteria as an issue comment (feature-loop step 1), including "Size: large" or "Size: small" and why.
 2. Steps 2–5 happen locally. Nothing is committed. An issue that crosses more than two modules is split into sub-tasks (checklist in an issue comment); each sub-task is its own loop and commit, all with `Refs` to the issue, and the issue moves to Done after the last one. `type:test`, `type:checkpoint` and `owner:human` issues follow the variations in `plan.md`.
 3. Move to **In review** for steps 6–8. Post the reviewer's verdict as an issue comment.
-4. **Checkpoint:** show the human developer the feature gates output (defined in `plan.md`) and the proposed commit message. On approval: commit, push the stage branch, tick the plan item (same commit), move the issue to **Done**.
+4. **Small issue:** with the feature gates (defined in `plan.md`) green and the reviewer at Yes, commit (ticking the plan item in the same commit), push the stage branch, move the issue to **Done**, and report it in one line (commit hash and summary). Continue with the next issue in the same session.
+5. **Large feature, checkpoint:** show the human developer the feature gates output and the proposed commit message. On approval: commit, push the stage branch, tick the plan item (same commit), move the issue to **Done**. Then **end the session**: tell the human developer the checkpoint is done, name the next issue, and remind them to start a new, empty session and paste `docs/implementation-prompt.md`. Don't start the next issue in this session.
 
-Gates must be green before the checkpoint. Never commit a red state. Board moves and issue comments do not need approval; commits, pushes, PRs, merges and tags do.
+Gates must be green before any commit. Never commit a red state. Board moves, issue comments and small-issue commits and pushes to the stage branch do not need approval; checkpoint commits, PRs, merges, tags, reverts and resets do.
 
 ### Stage end
 1. Refactoring pass, then the stage gates (one approved commit if anything changed). From Stage 1 on, CI must be green on the PR.
@@ -71,6 +72,7 @@ Gates must be green before the checkpoint. Never commit a red state. Board moves
 3. Mark the PR ready for review, with `Closes #…` for every issue in the stage.
 4. On the human developer's approval: merge with a **merge commit** (not squash, so per-feature commits stay as rollback points), then `git tag stage-N-done` on `main` and push the tag.
 5. Move the stage's `type:checkpoint` issue to **Done**, confirm the PR closed the stage's other issues, and delete the stage branch.
+6. **End the session** and remind the human developer to start a new, empty session and paste `docs/implementation-prompt.md` for the next stage.
 
 ## Commit messages
 
@@ -85,7 +87,7 @@ Refs #<issue>
 `<area>` is a module from `plan.md` (e.g. `content`, `filtering`, `pages`, `css`, `js`, `deploy`, `tests`, `docs`, `ci`). Use `Refs`, not `Closes`, on stage-branch commits; the stage PR closes the issues. Commits made by an agent end with the `Co-Authored-By` trailer the tool requires.
 
 ## Resuming (any session, any stage)
-The state lives in Git and GitHub, not in the chat. To pick up where work stopped:
+The state lives in Git and GitHub, not in the chat. A new, empty session starts after every checkpoint (large feature or stage), so this procedure is how every session begins. To pick up where work stopped:
 1. `git status`, `git branch --show-current`, `git tag -l 'stage-*-done'`, `git log --oneline -5`.
 2. `gh pr list` and `gh project item-list 1 --owner TrystVar` (statuses), then `gh issue list --milestone "Stage N" --state all`.
 3. **Current stage** = the lowest stage without a `stage-N-done` tag (or the one the human developer names, after checking it is consistent).

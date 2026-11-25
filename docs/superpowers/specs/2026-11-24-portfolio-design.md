@@ -19,7 +19,7 @@ A personal portfolio site for a game developer. It shows their games, their role
 
 ## Non-goals
 - No CMS or admin UI. Content is edited as files.
-- No database, user accounts, comments, or contact form (a `mailto:` link only).
+- No database, user accounts, comments, or contact form, and no email address is published (the footer shows the text "email hidden due to spam bots :(" instead; developer's decision, 2026-11-25).
 - No analytics or cookies.
 - No generated CV PDF. The developer uploads the file.
 - No separate research page. The thesis is a project entry (see below).
@@ -45,7 +45,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 
 ## Decisions made with the developer
 - Razor Pages on .NET 10, hosted at home in Docker.
-- Pages: `/`, `/projects/{slug}`, `/cv`. The CV is its own page, with a Download PDF button and icon at the top.
+- Pages: `/`, `/projects/{slug}`, `/cv`. The CV is its own page, with a Download PDF button and icon at the top. The CV page shows Experience and Education as a journey, plus a Skills and languages strip (see "CV page").
 - Detail pages are their own URLs, not modals.
 - The home page opens with this intro:
   > I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
@@ -70,7 +70,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 content/
   README.md            field docs and a copy-paste template
   site.yml             name, intro, nav, social links
-  cv.yml               CV sections
+  cv.yml               CV: experience[], education[], skills[], languages[]
   files/cv.pdf         uploaded CV
   projects/
     _template/         copy this to add a project (folders starting with "_" are never loaded)
@@ -114,6 +114,14 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 
 `content/README.md` repeats these steps and documents every field.
 
+### CV page
+- **Sections:** **Experience** and **Education**, each drawn as a journey, newest first, followed by a compact **Skills and languages** strip (owner decision, 2026-11-25). Summary, projects and publications are not on the page, and neither are contact details. The first entry of each journey is marked as the latest.
+- **Layout ("C, date ledger"):** a date gutter on the left (large end year, "FROM <start year>" below), a vertical spine with square pixel nodes, and an entry card on the right. The latest entry's node is filled with `--accent`. On narrow screens the date moves above the card and the spine stays on the left. The Download PDF button and icon sit at the top.
+- **Skills and languages strip:** below Education, two plain blocks side by side (stacked on narrow screens). Skills are grouped (Game development, Player experience, Programming), each group a label with its items as tags. Languages are a short list of name and level (for example English, IELTS 8.5). No progress bars or star ratings.
+- **Entry card:** role or degree, organisation and place, an optional status line (for example "Graduating Dec 2026"), one or more bullet points, and small tags in the tag style defined above.
+- **Data (`cv.yml`):** `experience[]`, `education[]`, `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`). Each experience or education entry with `title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]` and `tags[]`. Entries are shown in the order given in the file, newest first. Order is the editor's job, and the loader does not re-sort.
+- **Contact details:** the uploaded PDF must not contain the email address or phone number either, because the site hides the email (owner's decision).
+
 ### Loading and validation
 - Content loads once at startup into an in-memory, read-only `IContentStore`. To change content, the app is restarted.
 - Validation fails startup with messages that name the file and field when it finds: a missing required field, a non-`https` URL, an unknown link or media `kind`, a slug that doesn't match its folder, a duplicate slug, or a missing cover or media file.
@@ -133,21 +141,22 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
   |---|---|---|
   | `--night` | `#171a24` | page background, card background |
   | `--night-2` | `#1d2030` | background dither tone |
-  | `--dusk` | `#4f485e` | borders, tag backgrounds, top dither fade, hard card shadow |
+  | `--dusk` | `#4f485e` | borders (including the 2px border on tags and chips), top dither fade, hard card shadow. Never a fill behind text: text on `--dusk` fails WCAG AA |
   | `--moss` | `#6f8b6c` | secondary accent (placeholder covers, subtle details) |
   | `--bone` | `#bebc99` | name, headings, primary text |
   | `--mist` | `#95919e` | secondary text (roles, nav links) |
   | `--accent` | `#9bbc0f` | Game Boy DMG green: active chip, current nav item, links, highlight tags, buttons, focus ring |
   Dark text (`--night`) on `--accent` and `--accent` on `--night` both pass WCAG AA. The accent is used sparingly.
 - **Signature details (from the approved mockup):** a 2px checker dither over the whole background, a denser `--dusk` dither fading down from the top like the cover's sky, 2px solid borders, a hard offset shadow and a 2px "pixel step" lift on card hover, and a dashed or solid pixel-style Download PDF button with an inline SVG icon.
-- **Light theme:** an inverted, paper-like variant with the same dither at lower contrast. Dark is the default.
-- **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Silkscreen (pixel font) only for small labels, tags, chips and buttons, never for body copy. Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
+- **Tags and chips:** `--night-2` fill with a 2px `--dusk` border, and `--bone` or `--accent` text (8.33:1 and 7.37:1). Decided by the developer on 2026-11-25.
+- **Single theme:** the site has one dark theme, with no theme toggle and no `prefers-color-scheme` handling (developer's decision, 2026-11-25).
+- **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Pixelta (pixel font) only for small labels, tags, chips and buttons, never for body copy. Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
 - **Motion:** minimal, e.g. a 1–2px "pixel step" lift on card hover. Off when `prefers-reduced-motion` is set.
 - All colours live in `tokens.css`, so the palette can change without touching anything else.
 
 ### Frontend
-- CSS: `tokens.css` (colours, type and spacing for both themes), `base.css`, `components.css`, `pages.css`. No preprocessor.
-- JS: ES modules `filter.js` and `theme.js`. The theme is stored in `localStorage` and respects `prefers-color-scheme`.
+- CSS: `tokens.css` (colours, type and spacing), `base.css`, `components.css`, `pages.css`. No preprocessor.
+- JS: one ES module, `filter.js`.
 - Icons: inline SVG partials, one per link `kind`, plus the download and external-link icons.
 - Media: lazy-loaded with fixed `width`/`height`. GIFs and videos respect `prefers-reduced-motion`. YouTube loads through a click-to-play `youtube-nocookie` placeholder, so nothing loads before the click.
 - External links use `target="_blank" rel="noopener noreferrer"`, with an external icon and screen-reader text.
@@ -164,7 +173,7 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 ## Testing
 - **Unit:** the content parser and validator (every failure case), the role-to-group map, filtering, and ordering, featured and draft handling.
 - **Integration (`WebApplicationFactory`, with a fixture content folder):** 200 and 404 responses, cards rendered, query-string filters, CV page and PDF content type, adding or removing a fixture folder changes the output, and the security headers are present.
-- **End-to-end (Playwright):** filter chips, theme toggle, opening a project, CV download, keyboard navigation, and axe with zero violations.
+- **End-to-end (Playwright):** filter chips, opening a project, CV download, keyboard navigation, and axe with zero violations.
 - **CI:** build, test, and `dotnet format --verify-no-changes` on every push.
 - A short refactoring pass ends each stage. Lighthouse is a manual check before launch.
 

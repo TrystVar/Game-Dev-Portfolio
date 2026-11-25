@@ -1,0 +1,149 @@
+/* Reset, page background and focus. Colours come from tokens.css only. */
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/SourceSerif4-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/SourceSerif4-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelta";
+  src: url("../fonts/Pixelta.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--text);
+  background-color: var(--bg);
+  /* 2px checker dither over the whole page */
+  background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
+  background-size: var(--dither-tile) var(--dither-tile);
+  image-rendering: pixelated;
+}
+
+/* Denser dither fading down from the top, in two steps: a 50% checker over the
+   first 6rem, then a sparser 25% pattern down to 18rem. The header is
+   transparent so the fade shows behind it; text sits on solid --surface panels. */
+body::before,
+body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-size: var(--dither-tile) var(--dither-tile);
+}
+
+body::before {
+  top: 0;
+  height: 6rem;
+  background-image: conic-gradient(var(--dither-fade) 25%, transparent 0 50%, var(--dither-fade) 0 75%, transparent 0);
+}
+
+body::after {
+  top: 6rem;
+  height: 12rem;
+  background-image: conic-gradient(var(--dither-fade) 25%, transparent 0);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-4);
+}
+
+h1 {
+  font-size: var(--text-2xl);
+}
+
+p {
+  margin: 0 0 var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+img,
+svg,
+video {
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+a {
+  color: var(--link);
+}
+
+:focus-visible {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--step);
+}
+
+main:focus {
+  outline: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,54 @@
+/*
+  Design tokens. The only file in the site that contains colour values.
+  Single theme: dark only (design doc, "Visual direction").
+  Palette: design doc, "Visual direction". Contrast ratios: issue #13.
+*/
+
+:root {
+  /* Palette (approved, do not edit without the design doc) */
+  --night: #171a24;
+  --night-2: #1d2030;
+  /* Text on --dusk fails AA (bone 4.48, mist 2.82, accent 3.96): never a fill behind text; used for borders, shadow and the dither fade (design doc, Visual direction). */
+  --dusk: #4f485e;
+  --bone: #bebc99;
+  --mist: #95919e;
+  --accent: #9bbc0f;
+
+  /* Semantic colours */
+  --bg: var(--night);
+  --bg-dither: var(--night-2);
+  --dither-fade: var(--dusk);
+  --surface: var(--night);
+  --text: var(--bone);
+  --text-muted: var(--mist);
+  --border: var(--dusk);
+  --border-strong: var(--mist);
+  --link: var(--accent);
+  --focus-ring: var(--accent);
+  --shadow-color: var(--dusk);
+  --shadow-hard: 4px 4px 0 var(--shadow-color);
+
+  /* Spacing (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+
+  /* Fonts. Self-hosted; the font-face rules live in base.css (wwwroot/fonts). */
+  --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-label: "Pixelta", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --text-base: 1rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --leading-tight: 1.2;
+  --leading-body: 1.6;
+
+  /* Borders and dither */
+  --border-width: 2px;
+  --dither-tile: 4px;
+  --step: 2px;
+}

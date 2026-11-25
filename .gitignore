@@ -1,1 +1,39 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+publish/
+*.log
+
+# Test results and coverage
+TestResults/
+[Tt]est[Rr]esult*/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Playwright artefacts
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# IDE and editor
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userprefs
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local tooling
 .superpowers/
+.claude/settings.local.json

@@ -23,12 +23,12 @@ Source of games: https://trystvar.itch.io/
 - **Pages:**
   - `/`: intro with a two-sentence research interest, then the project grid.
   - `/projects/{slug}`: a detail page that can be linked to directly, with media first, then roles, team, engine and context, highlights, the write-up, a "What I learned" section, and the project's links (itch.io, Steam, GitHub, video, press, and so on).
-  - `/cv`: the CV as its own page, with a **Download PDF** button and icon at the top.
+  - `/cv`: the CV as its own page, with a **Download PDF** button and icon at the top, then Experience and Education, drawn as a newest-first journey (layout C, "date ledger"), then a compact "Skills and languages" strip below Education. No summary, projects, publications or contact details.
 - **Filtering:** by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod), generated from the content. Filtering happens on the server via the query string (e.g. `/?role=audio`), so it works without JS and the links can be shared. JS only makes it instant, without reloading the page.
-- **Frontend:** plain CSS with design tokens, and small ES modules for filtering and the theme toggle. No framework and no build step. Icons are inline SVG.
+- **Frontend:** plain CSS with design tokens, and a small ES module for filtering. No framework and no build step. Icons are inline SVG.
 - **Media:** cover images and GIFs or clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
-- **Privacy:** no analytics and no cookies. The theme choice is stored only in the visitor's browser (`localStorage`).
-- **CV PDF:** a file the developer uploads to `wwwroot/files/`. The site doesn't generate it.
+- **Privacy:** no analytics and no cookies.
+- **CV PDF:** a file the developer uploads to `content/files/cv.pdf` (served at `/files/cv.pdf`). The site doesn't generate it.
 - **Hosting:** Docker with Caddy (HTTPS and security headers) and Cloudflare Tunnel with edge caching to cover short outages. Uptime monitoring with alerts. A static backup copy is optional.
 
 ## Modules (separate responsibilities)
@@ -43,15 +43,15 @@ Each module has one job and is tested on its own. A change should touch as few m
 | `Filtering` | Pure function: projects + query (`role`, `type`) → filtered list and available chips. | Models |
 | `Pages` | Razor Pages and partials (cards, link bar, icons). Render only, no business logic. | Repository, Filtering |
 | `wwwroot/css` | `tokens.css` (all colours), base, components, print. | nothing |
-| `wwwroot/js` | `filter.js` (mirrors the server filter rules), `theme.js`. Each works or is absent; neither is required. | nothing |
+| `wwwroot/js` | `filter.js` (mirrors the server filter rules). It works or is absent; it is not required. | nothing |
 | `deploy/` | Dockerfile, compose, Caddyfile, tunnel config. | the built app |
 
 ## Workflow (every feature)
 
-**Commit rule (always true):** nothing is committed, pushed, merged or tagged without explicit approval from the human developer (the site owner). Agents prepare the change, show the gate output and the proposed commit message, then ask. No agent commits on its own.
+**Commit rule (always true):** checkpoints (large features and stages, see Checkpointing) are committed, pushed, merged or tagged only with explicit approval from the human developer (the site owner): the main session shows the gate output and the proposed commit message, then asks. A **small issue** is committed and pushed to the stage branch by the main session without asking, but only once the feature gates are green and the reviewer verdict is Yes. Pull requests, merges, tags, reverts, resets and anything on `main` always need approval. Subagents never commit.
 
 ### Gates
-- **Feature gates** (before every checkpoint): `dotnet build` with 0 warnings, `dotnet test` all passing, `dotnet format --verify-no-changes`, and the site starts with `dotnet watch --project src/Portfolio.Web` (from Stage 1).
+- **Feature gates** (before every commit): `dotnet build` with 0 warnings, `dotnet test` all passing, `dotnet format --verify-no-changes`, and the site starts with `dotnet watch --project src/Portfolio.Web` (from Stage 1).
 - **Stage gates** (before a stage is declared done): the feature gates, plus every page that exists returns the expected HTTP status, plus the refactoring pass and a reviewer verdict on `git diff main...HEAD`.
 
 ### Agent roles (multi-agent collaboration)
@@ -73,7 +73,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 6. **Reflect: review** (reviewer). Analyse the code and tests for errors and shortcomings, compare them against the acceptance criteria and the design doc, and list missing functionality, wrong assumptions and untested behaviour. Output a verdict.
 7. **Refine** (developer agent, then tester). The developer agent fixes every Critical and Important finding; the tester adds a regression test for each fixed finding and reruns the suite. Then go back to step 6. Stop after the reviewer says "Ready to merge: Yes" or after 3 rounds; if still not ready, stop and ask the human developer for a decision.
 8. **Document** (documenter). Tick verified items, update `content/README.md` if fields changed, add a change-log row for any behaviour or architecture change.
-9. **Checkpoint** (human developer). Approve or reject the commit (see Checkpointing).
+9. **Commit.** Large feature: checkpoint, the human developer approves or rejects the commit. Small issue: the main session commits and pushes without asking and continues with the next issue (see Checkpointing).
 
 Variations:
 - **One issue = one loop.** If an issue crosses more than two modules, split it into sub-tasks (a checklist in an issue comment). Each sub-task runs the loop and gets its own commit, and all of them `Refs` the same issue.
@@ -81,16 +81,20 @@ Variations:
 - **`type:checkpoint` issues** use the stage checkpoint below, not this loop.
 - **`owner:human` issues** are done by the human developer (content, domain, manual checks). The agents ask for the input, record it in the repo, and run steps 6, 8 and 9 on the result.
 
-Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and checkpoint.
+Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and commit (a checkpoint only if the fix is large).
 
 ### Checkpointing (rollback points)
 Git and GitHub details (branches, board statuses, issues, commit messages) are in `docs/git-workflow.md`. Each unchecked item below has a matching GitHub issue.
 - Work on a branch per stage: `stage-N-<topic>` (names in `docs/git-workflow.md`). `main` only ever holds validated states. While a stage branch is open, every change (code, docs, content) goes on it; with none open, approved docs-only and Stage 0 content commits may go straight to `main`.
 - **Progress is tracked in two places that must agree:** a plan item is ticked in the same commit that moves its issue to Done on the board. The plan is the scope; the board and the `stage-N-done` tags are the progress.
-- **Feature checkpoint:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. Never commit a red state; work in progress stays uncommitted.
+- **Checkpoints are for large features and stages only.** A feature is **large** if it touches two or more modules (Modules table), adds a new page or route, or was split into sub-tasks; everything else is **small**. The developer agent states "Size: large" or "Size: small" with the reason in the acceptance-criteria comment (step 1), and the human developer may override it.
+- **Small issue commit:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the main session commits, pushes the stage branch and moves the issue to Done without asking, then continues with the next issue in the same session. If anything is red or the reviewer is not at Yes after 3 rounds, it stops and asks instead.
+- **Feature checkpoint (large features):** once step 8 is done, the gates are green and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. For a feature split into sub-tasks, the checkpoint is the last sub-task; earlier sub-tasks are committed like small issues.
+- Never commit a red state; work in progress stays uncommitted.
 - **Stage checkpoint:** at the end of each stage, run the refactoring pass (remove duplication, fix naming, clear analyzer warnings, `dotnet format`, all tests green with no behaviour change), have the reviewer review `git diff main...HEAD`, then, with the human developer's approval, merge to `main` and tag it `stage-N-done`.
 - **Rollback:** to undo a feature, `git revert` its commit. To abandon a stage, reset the branch to the last `stage-N-done` tag. Both need the human developer's approval. Record any rollback in the change log with the reason.
 - Content (`content/`) and the CV PDF are backed up separately (Stage 7), so code rollback never loses content.
+- **New session after every checkpoint:** once a large-feature or stage checkpoint is committed and pushed (and the board updated), the session stops and reminds the human developer to start a new, empty Claude Code session and paste `docs/implementation-prompt.md`. Work never continues past a checkpoint in the same session; small issues do not end the session. The new session resumes from Git and GitHub alone ("Resuming" in `docs/git-workflow.md`), so nothing from the previous chat is needed.
 
 ## Stage 0: Content and decisions (blocks everything else)
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
@@ -103,22 +107,22 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Domain name and server exposure: placeholders for now (`example.com`, Cloudflare Tunnel assumed). Decide before Stage 7.
 
 ## Stage 1: Foundation
-- [ ] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
-- [ ] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
-- [ ] Add CI that builds and tests on push (GitHub Actions).
-- [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
-- [ ] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
+- [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
+- [x] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
+- [x] Add CI that builds and tests on push (GitHub Actions).
+- [x] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
+- [x] Add a CSS design-token file (colours, spacing, type), dark only.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
-- [ ] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models.
+- [ ] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
 - [ ] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
 - [ ] Serve project images from `content/projects/<slug>/` through a static-file mapping.
 - [ ] Add startup validation that refuses to start on bad content and names the file and field.
 - [ ] Unit tests: happy path, missing fields, bad or non-https URL, unknown link kind, duplicate slug, missing cover, draft hidden, ordering and featured, empty folder.
 - [ ] Integration test: adding a fixture project folder makes it appear, and removing it makes it disappear, with no code change.
 - [ ] Write `content/README.md` with field docs and a copy-paste project template.
-- [ ] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`.
+- [ ] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`. `cv.yml` (`experience[]` and `education[]`, newest first, plus `skills[]` and `languages[]`) is filled from the owner's CV, content only: no email or phone.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-2-done`.
 
 ## Stage 3: Projects (home and detail)
@@ -131,18 +135,17 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-3-done`.
 
 ## Stage 4: CV page
-- [ ] `/cv` sections: summary, education, experience, skills, languages, publications and projects.
+- [ ] `/cv` shows Experience and Education as a newest-first journey in layout C (date gutter with end year and "FROM <start year>", spine with square nodes, entry cards with tags). The latest entry of each section (Brygd first in Experience) is marked with a filled `--accent` node. On narrow screens the date stacks above the card and the spine stays on the left. Below Education, a compact "Skills and languages" strip: two plain blocks side by side (stacked on narrow screens), skills grouped with items as tags, languages as name and level, no progress bars or star ratings.
 - [ ] **Download PDF** button with an icon at the top of the page (`download` attribute, file size shown).
 - [ ] Print stylesheet.
-- [ ] Tests: the page renders, the PDF link resolves with the correct content type, and the button can be reached by keyboard.
+- [ ] Tests: the page renders, entries render newest first, the Skills and languages strip renders (skill groups and items, languages with level), no contact details (email, phone) appear, the PDF link resolves with the correct content type, and the button can be reached by keyboard.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
 
 ## Stage 5: Interactivity and UX
 - [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
-- [ ] Light/dark toggle that saves the choice and respects `prefers-color-scheme`.
 - [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (GIFs paused or swapped for a still).
 - [ ] Responsive from 320px to desktop.
-- [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter, theme toggle and CV download.
+- [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
 
 ## Stage 6: Quality gates (before launch)
@@ -176,12 +179,21 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | Date | Change | Reason | Stages affected |
 |------|--------|--------|-----------------|
 | 2026-11-24 | Visual direction set: Option A, dark dithered background, retro Game Boy / Tower of Sacrifice accents | Developer's choice after mockups | 1, 3, 5 |
-| 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts | Chosen from the second round of mockups | 1, 3, 5 |
+| 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts (superseded: Silkscreen replaced by Pixelta, see the 2026-11-25 'Footer contact text and fonts' row) | Chosen from the second round of mockups | 1, 3, 5 |
 | 2026-11-25 | Added module boundaries, agent roles, a reflection-based feature loop and git checkpoints (per-feature commits, `stage-N-done` tags, rollback rules); replaces the old "Working rules" | Make each change reviewable, testable in isolation and reversible | All |
 | 2026-11-25 | Tester runs after the base implementation (and first, for bug reproduction); every commit, merge and tag needs the human developer's approval | Tests target real behaviour; the owner keeps control of history | All |
 | 2026-11-25 | Added `docs/git-workflow.md`: GitHub issues per plan item, milestones per stage, project board statuses tied to the feature loop; pushing also needs approval | Track progress outside the repo and keep Git steps consistent | All |
 | 2026-11-25 | Aligned plan, implementation prompt and git workflow: gates defined once, resume procedure (any stage), branch names per stage, rules for test, checkpoint and human-owned issues, plan ticks and board kept in step | The prompt can be pasted at any point and continue from the repo and board state | All |
+| 2026-11-25 | Start a new, empty session after every feature and stage checkpoint; the implementation prompt resumes from Git and GitHub | Keep each session's context small and focused; the repo and board hold all state | All |
+| 2026-11-25 | Checkpoints (approval and new session) only for large features and stages; small issues are committed and pushed to the stage branch automatically once gates and reviewer are green | Fewer interruptions for small changes; rollback points stay at meaningful boundaries | All |
+| 2026-11-25 | Design tokens: text on `--dusk` fails AA (bone 4.48, mist 2.82, accent 3.96), so tags use a `--night-2` fill (see the tag styling row and the design doc). Fonts: see the 2026-11-25 'Footer contact text and fonts' row | Contrast computed against WCAG AA | 1, 3 |
+| 2026-11-25 | Shared layout: the footer ships with itch.io, GitHub (https://github.com/TrystVar) and LinkedIn (https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/), supplied by the owner on 2026-11-25; the contact email is not published (the footer shows plain text instead, see the 2026-11-25 'Footer contact text and fonts' row). The links move into `site.yml` in Stage 2. The home page and `/cv` are labelled placeholders. `public partial class Program;` removed from `Program.cs` (ASP0027, not needed in .NET 10; tests still use `WebApplicationFactory<Program>`). The layout header is transparent with solid brand and nav panels so the dusk dither fade shows. | Facts only from the Stage 0 notes; visual direction | 1, 2 |
+| 2026-11-25 | Tag styling decided by the owner: tags/chips use `--night-2` as fill with a 2px `--dusk` border and `--bone`/`--accent` text (8.33:1 / 7.37:1), never text on a `--dusk` fill (bone 4.48, mist 2.82, accent 3.96 fail AA). This overrides the design doc's "dusk for tag backgrounds" wording; the design doc is not edited here (pending wording update, owner to request) (superseded: design doc updated 2026-11-25, see the Dark only row) | WCAG AA | 3, 5 |
+| 2026-11-25 | Dark only: light theme, theme toggle, `theme.js` and `prefers-color-scheme` handling removed from the design doc, plan, prompt and issues (#37 closed as not planned, #13 retitled); the tag styling decision (night-2 fill, 2px dusk border) is now in the design doc. The site is a single dark theme | Owner can't preview a second theme; a single theme keeps the site simple | 1, 5 |
+| 2026-11-25 | Footer contact text and fonts: the footer shows the text "email hidden due to spam bots :(" instead of a mailto link (owner's choice, to avoid spam bots); no email address is published in the site or the repo. Fonts are now self-hosted in wwwroot/fonts: Source Serif 4 Regular and Bold (SIL OFL, license shipped as OFL-SourceSerif4.txt) and Pixelta by Blankids Studio (replaces Silkscreen as the pixel font; use approved by the owner on 2026-11-25, and the owner confirmed the license is fine for personal use; the licence terms (personal use only, nothing on web embedding) are summarised in LICENSE-Pixelta.txt; the owner reviewed the terms and accepted them for this site, so the font stays). The pixel font is applied to nav links, the brand tagline and the footer label only. Pixelta lacks the straight apostrophe, so avoid ' in pixel-font text. Follow-ups: woff2 conversion, preload and font size-adjust metrics in Stage 6/7 | Owner decision on the email and owner-supplied fonts; self-hosting avoids third-party requests | 1, 6, 7 |
+| 2026-11-25 | CV page redefined: Experience and Education, drawn as a newest-first journey (layout C, date ledger, tags, latest entry marked, Brygd on top); `CvProfile` holds `experience[]` and `education[]`; no summary, projects, publications or contact details on the page or in the PDF. Skills and languages returned the same day (owner decision) as a compact "Skills and languages" strip below Education; `CvProfile` also holds `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`); summary, projects and publications stay off | Owner wants a journey format with only these two sections; contact details are omitted because the site hides the email | 2, 4 |
+| 2026-11-25 | (a) All unused design tokens, palette and style tokens included, removed from `tokens.css`; they are re-added when a feature needs them, since the front end may change in the final stages. (b) Tests trimmed to behaviour and rules (status codes, landmarks, safe links, no colours outside tokens, `var()` resolution, contrast of used pairs, fonts served); styling tests pinning exact values dropped. (c) The Pixelta licence text supplied by the owner says PERSONAL USE ONLY, NO COMMERCIAL USE and says nothing about web embedding or redistribution; the summary is in `wwwroot/fonts/LICENSE-Pixelta.txt`. Owner decision: the terms were reviewed and accepted for this personal portfolio, so the font stays. | Avoid dead tokens and brittle tests; flag a licence risk | 1, 3, 5, 6 |
 
 ## Open items
-- Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
+- **Owner, before Stage 4:** upload a `cv.pdf` without email and phone to `content/files/cv.pdf`.- Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.
