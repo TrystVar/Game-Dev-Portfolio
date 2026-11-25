@@ -31,9 +31,54 @@ Source of games: https://trystvar.itch.io/
 - **CV PDF:** a file the developer uploads to `wwwroot/files/`. The site doesn't generate it.
 - **Hosting:** Docker with Caddy (HTTPS and security headers) and Cloudflare Tunnel with edge caching to cover short outages. Uptime monitoring with alerts. A static backup copy is optional.
 
-## Working rules (every stage)
-- Write tests alongside the code (test-first for logic).
-- End each stage with a short refactoring pass: remove duplication, fix naming, clear analyzer warnings, run `dotnet format`, and confirm all tests pass with no behaviour change.
+## Modules (separate responsibilities)
+Each module has one job and is tested on its own. A change should touch as few modules as possible.
+
+| Module | Responsibility | Depends on |
+|--------|----------------|------------|
+| `Content/Models` | `Project`, `ProjectLink`, `CvProfile`, `SiteSettings` records. No logic. | nothing |
+| `Content/Parsing` | Read one `index.md` / YAML file into a model (Markdig, YamlDotNet). | Models |
+| `Content/Validation` | Check a parsed model set; return errors that name file and field. Pure, no I/O. | Models |
+| `Content/Repository` | Load all folders at startup, skip drafts and `_` folders, order, expose read-only queries. | Parsing, Validation |
+| `Filtering` | Pure function: projects + query (`role`, `type`) → filtered list and available chips. | Models |
+| `Pages` | Razor Pages and partials (cards, link bar, icons). Render only, no business logic. | Repository, Filtering |
+| `wwwroot/css` | `tokens.css` (all colours), base, components, print. | nothing |
+| `wwwroot/js` | `filter.js` (mirrors the server filter rules), `theme.js`. Each works or is absent; neither is required. | nothing |
+| `deploy/` | Dockerfile, compose, Caddyfile, tunnel config. | the built app |
+
+## Workflow (every feature)
+
+**Commit rule (always true):** nothing is committed, merged or tagged without explicit approval from the human developer (the site owner). Agents prepare the change, show the gate output and the proposed commit message, then ask. No agent commits on its own.
+
+### Agent roles (multi-agent collaboration)
+Each agent owns one responsibility and hands off to the next. No agent does another's job. "Developer agent" below means `.claude/agents/developer.md`; "the human developer" means the site owner.
+
+| Agent | Owns | Never does |
+|-------|------|------------|
+| **developer** | Requirements analysis, codebase study, base implementation with its test-first unit tests, refinement | Commit without approval, tick unverified items, edit docs |
+| **tester** | Broadening tests once a base implementation exists (failure paths, integration, Playwright and axe), reproducing bugs as failing tests | Change production code, weaken tests, commit |
+| **reviewer** | Read-only reflection: checks code and tests against requirements, spec and rules | Edit files, commit |
+| **documenter** | `plan.md` ticks, change log, `content/README.md`, README | Change code or tests, edit the design doc, commit |
+
+### Feature loop (reflection)
+1. **Analyse the requirements** (developer agent). List the plan items covered and write acceptance criteria: what must be true when done, including failure cases. Note any assumptions explicitly.
+2. **Examine the existing codebase** (developer agent). Read the modules this feature touches and the design doc section for it.
+3. **Identify the classes and dependencies** (developer agent). Name the module(s) from the table above, new types, and their dependencies. If a change crosses more than two modules, split the feature.
+4. **Base implementation** (developer agent). Smallest change that meets the acceptance criteria. Logic (parsing, validation, repository, filtering) is built test-first with unit tests for the happy path. Build, test and `dotnet format` must be green; the site must run.
+5. **Generate tests** (tester). Runs only once the base implementation exists. Tests the behaviour against the acceptance criteria, not the code: failure and edge cases, integration tests (`WebApplicationFactory`), and from Stage 3 Playwright and axe. A bug is reported back to the developer agent as a failing test, never fixed by the tester.
+6. **Reflect: review** (reviewer). Analyse the code and tests for errors and shortcomings, compare them against the acceptance criteria and the design doc, and list missing functionality, wrong assumptions and untested behaviour. Output a verdict.
+7. **Refine** (developer agent, then tester). The developer agent fixes every Critical and Important finding; the tester adds a regression test for each fixed finding and reruns the suite. Then go back to step 6. Stop after the reviewer says "Ready to merge: Yes" or after 3 rounds; if still not ready, stop and ask the human developer for a decision.
+8. **Document** (documenter). Tick verified items, update `content/README.md` if fields changed, add a change-log row for any behaviour or architecture change.
+9. **Checkpoint** (human developer). Approve or reject the commit (see Checkpointing).
+
+Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and checkpoint.
+
+### Checkpointing (rollback points)
+- Work on a branch per stage: `stage-N-<topic>`. `main` only ever holds validated states.
+- **Feature checkpoint:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. Never commit a red state; work in progress stays uncommitted.
+- **Stage checkpoint:** at the end of each stage, run the refactoring pass (remove duplication, fix naming, clear analyzer warnings, `dotnet format`, all tests green with no behaviour change), have the reviewer review `git diff main...HEAD`, then, with the human developer's approval, merge to `main` and tag it `stage-N-done`.
+- **Rollback:** to undo a feature, `git revert` its commit. To abandon a stage, reset the branch to the last `stage-N-done` tag. Both need the human developer's approval. Record any rollback in the change log with the reason.
+- Content (`content/`) and the CV PDF are backed up separately (Stage 7), so code rollback never loses content.
 
 ## Stage 0: Content and decisions (blocks everything else)
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
@@ -51,6 +96,7 @@ Source of games: https://trystvar.itch.io/
 - [ ] Add CI that builds and tests on push (GitHub Actions).
 - [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
 - [ ] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
 - [ ] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models.
@@ -61,6 +107,7 @@ Source of games: https://trystvar.itch.io/
 - [ ] Integration test: adding a fixture project folder makes it appear, and removing it makes it disappear, with no code change.
 - [ ] Write `content/README.md` with field docs and a copy-paste project template.
 - [ ] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-2-done`.
 
 ## Stage 3: Projects (home and detail)
 - [ ] Home intro with the research interest.
@@ -69,12 +116,14 @@ Source of games: https://trystvar.itch.io/
 - [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up, reflection, and a link bar built from `links[]` with icons per `kind`). An unknown slug or a draft returns 404.
 - [ ] Tests: filtering logic, integration tests for the 200 and 404 responses and rendered cards.
 - [ ] Add Playwright smoke tests and axe accessibility checks to CI.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-3-done`.
 
 ## Stage 4: CV page
 - [ ] `/cv` sections: summary, education, experience, skills, languages, publications and projects.
 - [ ] **Download PDF** button with an icon at the top of the page (`download` attribute, file size shown).
 - [ ] Print stylesheet.
 - [ ] Tests: the page renders, the PDF link resolves with the correct content type, and the button can be reached by keyboard.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
 
 ## Stage 5: Interactivity and UX
 - [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
@@ -82,6 +131,7 @@ Source of games: https://trystvar.itch.io/
 - [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (GIFs paused or swapped for a still).
 - [ ] Responsive from 320px to desktop.
 - [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter, theme toggle and CV download.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
 
 ## Stage 6: Quality gates (before launch)
 - [ ] Axe checks at zero violations (WCAG AA).
@@ -89,6 +139,7 @@ Source of games: https://trystvar.itch.io/
 - [ ] Keyboard-only and screen reader pass.
 - [ ] Browsers: Chrome, Firefox, Safari/WebKit and mobile.
 - [ ] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-6-done`.
 
 ## Stage 7: Deployment (home server)
 - [ ] Dockerfile and compose file with a health check and a restart policy.
@@ -97,12 +148,14 @@ Source of games: https://trystvar.itch.io/
 - [ ] Uptime monitoring with alerts.
 - [ ] Back up `content/` and the CV PDF.
 - [ ] Optional: a static backup copy on a free host.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-7-done`.
 
 ## Stage 8: Launch
 - [ ] Meta tags, Open Graph previews, and a favicon.
 - [ ] Final proofread against the PhD criteria list.
 - [ ] Check every itch.io link, the media, and the PDF download on mobile.
 - [ ] Put the URL on the CV and application.
+- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
 
 ## Separate tasks (not part of the stages above)
 - [ ] **Cover images and media:** collect a cover image with alt text, and optionally a GIF or clip, for each game. Claude should prompt for this before Stage 3 starts.
@@ -112,6 +165,8 @@ Source of games: https://trystvar.itch.io/
 |------|--------|--------|-----------------|
 | 2026-11-24 | Visual direction set: Option A, dark dithered background, retro Game Boy / Tower of Sacrifice accents | Developer's choice after mockups | 1, 3, 5 |
 | 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts | Chosen from the second round of mockups | 1, 3, 5 |
+| 2026-11-25 | Added module boundaries, agent roles, a reflection-based feature loop and git checkpoints (per-feature commits, `stage-N-done` tags, rollback rules); replaces the old "Working rules" | Make each change reviewable, testable in isolation and reversible | All |
+| 2026-11-25 | Tester runs after the base implementation (and first, for bug reproduction); every commit, merge and tag needs the human developer's approval | Tests target real behaviour; the owner keeps control of history | All |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).

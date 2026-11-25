@@ -21,6 +21,7 @@ Rules:
 - Examples and templates in `content/README.md` must be valid against the real validator: check field names, required fields and `kind` values in the code.
 - Never invent project facts. Unknown stays "TBD" and is flagged.
 - Plain, short, specific writing. No filler.
+- Never commit, merge, tag, revert or reset. Only the human developer approves commits.
 - Do not edit source code or tests. If code and docs disagree and the code looks wrong, report it instead of choosing a side.
 
 Report: files changed, discrepancies found, and anything flagged as TBD.
