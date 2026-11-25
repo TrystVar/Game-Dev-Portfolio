@@ -48,10 +48,10 @@ Each module has one job and is tested on its own. A change should touch as few m
 
 ## Workflow (every feature)
 
-**Commit rule (always true):** nothing is committed, pushed, merged or tagged without explicit approval from the human developer (the site owner). Agents prepare the change, show the gate output and the proposed commit message, then ask. No agent commits on its own.
+**Commit rule (always true):** checkpoints (large features and stages, see Checkpointing) are committed, pushed, merged or tagged only with explicit approval from the human developer (the site owner): the main session shows the gate output and the proposed commit message, then asks. A **small issue** is committed and pushed to the stage branch by the main session without asking, but only once the feature gates are green and the reviewer verdict is Yes. Pull requests, merges, tags, reverts, resets and anything on `main` always need approval. Subagents never commit.
 
 ### Gates
-- **Feature gates** (before every checkpoint): `dotnet build` with 0 warnings, `dotnet test` all passing, `dotnet format --verify-no-changes`, and the site starts with `dotnet watch --project src/Portfolio.Web` (from Stage 1).
+- **Feature gates** (before every commit): `dotnet build` with 0 warnings, `dotnet test` all passing, `dotnet format --verify-no-changes`, and the site starts with `dotnet watch --project src/Portfolio.Web` (from Stage 1).
 - **Stage gates** (before a stage is declared done): the feature gates, plus every page that exists returns the expected HTTP status, plus the refactoring pass and a reviewer verdict on `git diff main...HEAD`.
 
 ### Agent roles (multi-agent collaboration)
@@ -73,7 +73,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 6. **Reflect: review** (reviewer). Analyse the code and tests for errors and shortcomings, compare them against the acceptance criteria and the design doc, and list missing functionality, wrong assumptions and untested behaviour. Output a verdict.
 7. **Refine** (developer agent, then tester). The developer agent fixes every Critical and Important finding; the tester adds a regression test for each fixed finding and reruns the suite. Then go back to step 6. Stop after the reviewer says "Ready to merge: Yes" or after 3 rounds; if still not ready, stop and ask the human developer for a decision.
 8. **Document** (documenter). Tick verified items, update `content/README.md` if fields changed, add a change-log row for any behaviour or architecture change.
-9. **Checkpoint** (human developer). Approve or reject the commit (see Checkpointing).
+9. **Commit.** Large feature: checkpoint, the human developer approves or rejects the commit. Small issue: the main session commits and pushes without asking and continues with the next issue (see Checkpointing).
 
 Variations:
 - **One issue = one loop.** If an issue crosses more than two modules, split it into sub-tasks (a checklist in an issue comment). Each sub-task runs the loop and gets its own commit, and all of them `Refs` the same issue.
@@ -81,17 +81,20 @@ Variations:
 - **`type:checkpoint` issues** use the stage checkpoint below, not this loop.
 - **`owner:human` issues** are done by the human developer (content, domain, manual checks). The agents ask for the input, record it in the repo, and run steps 6, 8 and 9 on the result.
 
-Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and checkpoint.
+Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and commit (a checkpoint only if the fix is large).
 
 ### Checkpointing (rollback points)
 Git and GitHub details (branches, board statuses, issues, commit messages) are in `docs/git-workflow.md`. Each unchecked item below has a matching GitHub issue.
 - Work on a branch per stage: `stage-N-<topic>` (names in `docs/git-workflow.md`). `main` only ever holds validated states. While a stage branch is open, every change (code, docs, content) goes on it; with none open, approved docs-only and Stage 0 content commits may go straight to `main`.
 - **Progress is tracked in two places that must agree:** a plan item is ticked in the same commit that moves its issue to Done on the board. The plan is the scope; the board and the `stage-N-done` tags are the progress.
-- **Feature checkpoint:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. Never commit a red state; work in progress stays uncommitted.
+- **Checkpoints are for large features and stages only.** A feature is **large** if it touches two or more modules (Modules table), adds a new page or route, or was split into sub-tasks; everything else is **small**. The developer agent states "Size: large" or "Size: small" with the reason in the acceptance-criteria comment (step 1), and the human developer may override it.
+- **Small issue commit:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the main session commits, pushes the stage branch and moves the issue to Done without asking, then continues with the next issue in the same session. If anything is red or the reviewer is not at Yes after 3 rounds, it stops and asks instead.
+- **Feature checkpoint (large features):** once step 8 is done, the gates are green and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. For a feature split into sub-tasks, the checkpoint is the last sub-task; earlier sub-tasks are committed like small issues.
+- Never commit a red state; work in progress stays uncommitted.
 - **Stage checkpoint:** at the end of each stage, run the refactoring pass (remove duplication, fix naming, clear analyzer warnings, `dotnet format`, all tests green with no behaviour change), have the reviewer review `git diff main...HEAD`, then, with the human developer's approval, merge to `main` and tag it `stage-N-done`.
 - **Rollback:** to undo a feature, `git revert` its commit. To abandon a stage, reset the branch to the last `stage-N-done` tag. Both need the human developer's approval. Record any rollback in the change log with the reason.
 - Content (`content/`) and the CV PDF are backed up separately (Stage 7), so code rollback never loses content.
-- **New session after every checkpoint:** once a feature or stage checkpoint is committed and pushed (and the board updated), the session stops and reminds the human developer to start a new, empty Claude Code session and paste `docs/implementation-prompt.md`. Work never continues to the next issue in the same session. The new session resumes from Git and GitHub alone ("Resuming" in `docs/git-workflow.md`), so nothing from the previous chat is needed.
+- **New session after every checkpoint:** once a large-feature or stage checkpoint is committed and pushed (and the board updated), the session stops and reminds the human developer to start a new, empty Claude Code session and paste `docs/implementation-prompt.md`. Work never continues past a checkpoint in the same session; small issues do not end the session. The new session resumes from Git and GitHub alone ("Resuming" in `docs/git-workflow.md`), so nothing from the previous chat is needed.
 
 ## Stage 0: Content and decisions (blocks everything else)
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
@@ -183,6 +186,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Added `docs/git-workflow.md`: GitHub issues per plan item, milestones per stage, project board statuses tied to the feature loop; pushing also needs approval | Track progress outside the repo and keep Git steps consistent | All |
 | 2026-11-25 | Aligned plan, implementation prompt and git workflow: gates defined once, resume procedure (any stage), branch names per stage, rules for test, checkpoint and human-owned issues, plan ticks and board kept in step | The prompt can be pasted at any point and continue from the repo and board state | All |
 | 2026-11-25 | Start a new, empty session after every feature and stage checkpoint; the implementation prompt resumes from Git and GitHub | Keep each session's context small and focused; the repo and board hold all state | All |
+| 2026-11-25 | Checkpoints (approval and new session) only for large features and stages; small issues are committed and pushed to the stage branch automatically once gates and reviewer are green | Fewer interruptions for small changes; rollback points stay at meaningful boundaries | All |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
