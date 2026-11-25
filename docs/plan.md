@@ -115,7 +115,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
-- [ ] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
+- [x] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
 - [ ] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
 - [ ] Serve project images from `content/projects/<slug>/` through a static-file mapping.
 - [ ] Add startup validation that refuses to start on bad content and names the file and field.

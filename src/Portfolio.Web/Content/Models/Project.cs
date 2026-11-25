@@ -1,0 +1,44 @@
+namespace Portfolio.Web.Content.Models;
+
+public sealed record Project
+{
+    public required string Title { get; init; }
+
+    public required string Slug { get; init; }
+
+    public required string Tagline { get; init; }
+
+    public required IReadOnlyList<string> Roles { get; init; }
+
+    /// <summary>Raw header value: an integer such as "4", or "solo". Checked by validation.</summary>
+    public required string Team { get; init; }
+
+    public required string Engine { get; init; }
+
+    public required string Context { get; init; }
+
+    public required ProjectType Type { get; init; }
+
+    public required string Cover { get; init; }
+
+    public required string CoverAlt { get; init; }
+
+    /// <summary>The Markdown write-up (everything after the YAML header), unrendered.</summary>
+    public required string Body { get; init; }
+
+    public int? Year { get; init; }
+
+    public int? Order { get; init; }
+
+    public bool Featured { get; init; }
+
+    public bool Draft { get; init; }
+
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    public IReadOnlyList<string> Highlights { get; init; } = [];
+
+    public IReadOnlyList<ProjectMedia> Media { get; init; } = [];
+
+    public IReadOnlyList<ProjectLink> Links { get; init; } = [];
+}
