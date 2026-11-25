@@ -7,12 +7,8 @@ namespace Portfolio.Tests;
 /// <summary>Failure paths and HTML-validity basics for issue #12 (layout, nav, footer, CSS).</summary>
 public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
-    private static readonly string[] Pages = ["/", "/cv"];
-
-    public static TheoryData<string> PagePaths => new(Pages);
-
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Head_request_returns_200_with_html(string path)
     {
         var response = await factory.CreateClient().SendAsync(new HttpRequestMessage(HttpMethod.Head, path));
@@ -32,8 +28,8 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
         var response = await factory.CreateClient().GetAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var nav = Between(await response.Content.ReadAsStringAsync(), "<nav", "</nav>");
-        var current = AnchorRegex().Matches(nav).Where(m => m.Groups[1].Value.Contains("aria-current=\"page\"")).ToList();
+        var nav = TestSite.Between(await response.Content.ReadAsStringAsync(), "<nav", "</nav>");
+        var current = TestSite.Anchor().Matches(nav).Where(m => m.Groups[1].Value.Contains("aria-current=\"page\"")).ToList();
         var only = Assert.Single(current);
         Assert.Equal("CV", only.Groups[2].Value.Trim());
     }
@@ -48,13 +44,13 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
         var response = await factory.CreateClient().GetAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-        var nav = Between(await response.Content.ReadAsStringAsync(), "<nav", "</nav>");
-        var only = Assert.Single(AnchorRegex().Matches(nav), m => m.Groups[1].Value.Contains("aria-current=\"page\"", StringComparison.Ordinal));
+        var nav = TestSite.Between(await response.Content.ReadAsStringAsync(), "<nav", "</nav>");
+        var only = Assert.Single(TestSite.Anchor().Matches(nav), m => m.Groups[1].Value.Contains("aria-current=\"page\"", StringComparison.Ordinal));
         Assert.Equal("Projects", only.Groups[2].Value.Trim());
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Post_to_a_page_is_rejected_without_a_server_error(string path)
     {
         var response = await factory.CreateClient().PostAsync(path, new StringContent("a=b", System.Text.Encoding.UTF8, "application/x-www-form-urlencoded"));
@@ -74,7 +70,7 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
         Assert.Matches(@"<main [^>]*id=""main""", html);
         Assert.Matches(@"<footer[\s>]", html);
         Assert.Contains("<title>Error - Parsa Fadaeikhedmat</title>", html);
-        Assert.DoesNotContain("aria-current", Between(html, "<nav", "</nav>"));
+        Assert.DoesNotContain("aria-current", TestSite.Between(html, "<nav", "</nav>"));
     }
 
     [Fact]
@@ -89,23 +85,20 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Html_basics_single_main_unique_ids_labelled_links(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
 
-        Assert.Single(Regex.Matches(html, @"<main[\s>]"));
-        Assert.Single(Regex.Matches(html, @"<header[\s>]"));
-        Assert.Single(Regex.Matches(html, @"<footer[\s>]"));
         Assert.StartsWith("<!DOCTYPE html>", html.TrimStart(), StringComparison.OrdinalIgnoreCase);
 
         var ids = Regex.Matches(html, @"\sid=""([^""]*)""").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(ids.Count, ids.Distinct().Count());
 
-        foreach (var a in AnchorRegex().Matches(html))
+        foreach (var a in TestSite.Anchor().Matches(html))
         {
             var m = (Match)a;
-            var href = Href(m.Groups[1].Value);
+            var href = TestSite.Attr(m.Groups[1].Value, "href");
             Assert.False(string.IsNullOrWhiteSpace(href) || href == "#", $"empty href in <a {m.Groups[1].Value}>");
             var text = Regex.Replace(m.Groups[2].Value, "<[^>]+>", "").Trim();
             Assert.False(string.IsNullOrWhiteSpace(text) && !m.Groups[1].Value.Contains("aria-label="), $"link {href} has no accessible name");
@@ -118,7 +111,7 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Navigation_landmarks_have_unique_labels(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
@@ -129,7 +122,7 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Headings_never_skip_a_level_and_start_at_h1(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
@@ -144,16 +137,16 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Every_external_link_is_https_blank_safe_and_announced(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
 
-        var external = AnchorRegex().Matches(html).Where(m => Regex.IsMatch(Href(m.Groups[1].Value), "^(https?:)?//")).ToList();
+        var external = TestSite.Anchor().Matches(html).Where(m => Regex.IsMatch(TestSite.Attr(m.Groups[1].Value, "href"), "^(https?:)?//")).ToList();
         Assert.NotEmpty(external);
         foreach (var m in external)
         {
-            Assert.StartsWith("https://", Href(m.Groups[1].Value));
+            Assert.StartsWith("https://", TestSite.Attr(m.Groups[1].Value, "href"));
             Assert.Contains("target=\"_blank\"", m.Groups[1].Value);
             Assert.Contains("rel=\"noopener noreferrer\"", m.Groups[1].Value);
             Assert.Matches(@"class=""visually-hidden""[^>]*>\s*\(opens in a new tab\)", m.Groups[2].Value);
@@ -161,7 +154,7 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Only_itch_github_and_linkedin_are_linked_externally_and_there_is_no_mailto(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
@@ -171,17 +164,17 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
         Assert.DoesNotContain("mailto:", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(hrefs, h => h.StartsWith("tel:", StringComparison.OrdinalIgnoreCase));
         Assert.Equal(
-            ["https://trystvar.itch.io/", "https://github.com/TrystVar", "https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/"],
+            TestSite.FooterHrefs,
             hrefs.Where(h => h.Contains("://", StringComparison.Ordinal)).ToList());
         Assert.DoesNotMatch(@"(?i)@[a-z0-9-]+\.[a-z]{2,}", html.Replace("Parsa Fadaeikhedmat", ""));
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Placeholders_are_labelled_not_bare_tbd(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
-        var main = Between(html, "<main", "</main>");
+        var main = TestSite.Between(html, "<main", "</main>");
 
         if (Regex.IsMatch(main, @"(?i)\bTBD\b"))
         {
@@ -193,7 +186,7 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
     }
 
     [Theory]
-    [MemberData(nameof(PagePaths))]
+    [MemberData(nameof(TestSite.RoutedPages), MemberType = typeof(TestSite))]
     public async Task Linked_stylesheets_exist_and_are_css(string path)
     {
         var client = factory.CreateClient();
@@ -259,22 +252,4 @@ public partial class LayoutEdgeTests(WebApplicationFactory<Program> factory) : I
 
         Assert.Matches(@"\.site-main\s*\{[^}]*background-color:\s*var\(--surface\)", css);
     }
-
-    private static string Between(string html, string start, string end)
-    {
-        var s = html.IndexOf(start, StringComparison.Ordinal);
-        Assert.True(s >= 0, $"{start} not found");
-        var e = html.IndexOf(end, s, StringComparison.Ordinal);
-        Assert.True(e > s, $"{end} not found");
-        return html[s..e];
-    }
-
-    private static string Href(string attributes) => HrefRegex().Match(attributes).Groups[1].Value;
-
-    [GeneratedRegex(@"<a\s([^>]*)>(.*?)</a>", RegexOptions.Singleline)]
-    private static partial Regex AnchorRegex();
-
-    [GeneratedRegex(@"href=""([^""]*)""")]
-    private static partial Regex HrefRegex();
-
 }

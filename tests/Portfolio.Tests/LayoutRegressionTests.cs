@@ -10,8 +10,7 @@ public partial class LayoutRegressionTests(WebApplicationFactory<Program> factor
 {
     private const double OldDenseBandRem = 4;
 
-    private static TokenSheet Sheet(string file) =>
-        TokenSheet.Parse(File.ReadAllText(Path.Combine(RepoPaths.WebRoot, "wwwroot", "css", file)));
+    private static TokenSheet Sheet(string file) => TokenSheet.Parse(RepoPaths.ReadCss(file));
 
     /// <summary>Declarations of every rule whose selector list contains <paramref name="selector"/> (any context).</summary>
     private static Dictionary<string, string> Declared(TokenSheet sheet, string selector, string context = "")
@@ -99,9 +98,6 @@ public partial class LayoutRegressionTests(WebApplicationFactory<Program> factor
         var response = await factory.CreateClient().GetAsync("/Error");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var html = await response.Content.ReadAsStringAsync();
-
-        Assert.Matches(@"<header[\s>]", html);
-        Assert.Matches(@"<footer[\s>]", html);
 
         var h1s = H1Regex().Matches(html);
         var h1 = Assert.Single(h1s);

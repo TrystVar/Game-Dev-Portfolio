@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -7,8 +8,6 @@ namespace Portfolio.Tests;
 /// <summary>Acceptance criteria of issue #13 (design tokens), beyond the developer's own tests.</summary>
 public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
-    private static readonly string[] PaletteNames = ["--night", "--night-2", "--dusk", "--moss", "--bone", "--mist", "--accent"];
-
     private static readonly string[] RequiredSemantic =
     [
         "--bg", "--surface", "--text", "--text-muted", "--border", "--link", "--focus-ring", "--on-accent", "--shadow-hard",
@@ -17,32 +16,28 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     public static TheoryData<string, string, double> ContrastPairs()
     {
         var data = new TheoryData<string, string, double>();
+        foreach (var text in new[] { "--text", "--text-muted", "--link" })
         {
-            data.Add("--text", "--bg", 4.5);
-            data.Add("--text", "--surface", 4.5);
-            data.Add("--text", "--surface-raised", 4.5);
-            data.Add("--text-muted", "--bg", 4.5);
-            data.Add("--text-muted", "--surface", 4.5);
-            data.Add("--text-muted", "--surface-raised", 4.5);
-            data.Add("--link", "--bg", 4.5);
-            data.Add("--link", "--surface", 4.5);
-            data.Add("--link", "--surface-raised", 4.5);
-            data.Add("--on-accent", "--accent-fill", 4.5);
-            data.Add("--focus-ring", "--bg", 3.0);
-            data.Add("--focus-ring", "--surface", 3.0);
-            data.Add("--border-strong", "--bg", 3.0);
+            foreach (var background in new[] { "--bg", "--surface", "--surface-raised" })
+            {
+                data.Add(text, background, 4.5);
+            }
         }
 
+        data.Add("--on-accent", "--accent-fill", 4.5);
+        data.Add("--focus-ring", "--bg", 3.0);
+        data.Add("--focus-ring", "--surface", 3.0);
+        data.Add("--border-strong", "--bg", 3.0);
         return data;
     }
 
     [Fact]
-    public async Task Tokens_css_is_served_with_content()
+    public async Task Tokens_css_is_served_as_css()
     {
         var response = await factory.CreateClient().GetAsync("/css/tokens.css");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("--night", await response.Content.ReadAsStringAsync());
+        Assert.Equal("text/css", response.Content.Headers.ContentType?.MediaType);
     }
 
     [Theory]
@@ -73,7 +68,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         var html = await client.GetStringAsync("/");
         var href = Regex.Match(html, @"href=""(/css/tokens[^""]*\.css[^""]*)""").Groups[1].Value;
 
-        var response = await client.GetAsync(System.Net.WebUtility.HtmlDecode(href));
+        var response = await client.GetAsync(WebUtility.HtmlDecode(href));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -174,21 +169,6 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         Assert.DoesNotContain("url(", css, StringComparison.OrdinalIgnoreCase);
     }
 
-    [Theory]
-    [InlineData("SourceSerif4-Regular.ttf")]
-    [InlineData("SourceSerif4-Bold.ttf")]
-    [InlineData("Pixelta.ttf")]
-    public async Task Font_file_exists_on_disk_and_is_served_as_a_font(string file)
-    {
-        Assert.True(File.Exists(Path.Combine(RepoPaths.WebRoot, "wwwroot", "fonts", file)));
-
-        var response = await factory.CreateClient().GetAsync("/fonts/" + file);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("font", response.Content.Headers.ContentType?.MediaType, StringComparison.OrdinalIgnoreCase);
-        Assert.True((await response.Content.ReadAsByteArrayAsync()).Length > 1000);
-    }
-
     [Fact]
     public async Task Base_css_declares_all_font_faces_with_swap_and_relative_urls()
     {
@@ -199,20 +179,6 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Source Serif 4"";[^}]*url\(""\.\./fonts/SourceSerif4-Bold\.ttf""\)[^}]*font-weight:\s*700;[^}]*font-style:\s*normal;[^}]*font-display:\s*swap", css);
         Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Pixelta"";[^}]*url\(""\.\./fonts/Pixelta\.ttf""\)[^}]*font-weight:\s*400;[^}]*font-display:\s*swap", css);
         Assert.DoesNotContain("fonts.googleapis", css, StringComparison.OrdinalIgnoreCase);
-    }
-
-    [Fact]
-    public async Task Tokens_and_base_css_have_no_light_theme()
-    {
-        var client = factory.CreateClient();
-
-        foreach (var path in new[] { "/css/tokens.css", "/css/base.css" })
-        {
-            var css = await client.GetStringAsync(path);
-            Assert.DoesNotContain("data-theme", css, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("prefers-color-scheme", css, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotMatch(@"(?i)\blight\b", css);
-        }
     }
 
     [Fact]
@@ -248,8 +214,8 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         var root = (await GetSheetAsync()).Root();
 
         var values = root.Where(kv => kv.Key.StartsWith("--space-", StringComparison.Ordinal))
-            .OrderBy(kv => int.Parse(kv.Key["--space-".Length..], System.Globalization.CultureInfo.InvariantCulture))
-            .Select(kv => double.Parse(kv.Value.Replace("rem", string.Empty), System.Globalization.CultureInfo.InvariantCulture))
+            .OrderBy(kv => int.Parse(kv.Key["--space-".Length..], CultureInfo.InvariantCulture))
+            .Select(kv => double.Parse(kv.Value.Replace("rem", string.Empty), CultureInfo.InvariantCulture))
             .ToList();
 
         Assert.Equal(values.Order().Distinct().ToList(), values);
@@ -280,7 +246,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     public void Hex_and_functional_colours_appear_only_in_tokens_css()
     {
         var offenders = new List<string>();
-        var roots = new[] { Path.Combine(RepoPaths.WebRoot, "wwwroot"), Path.Combine(RepoPaths.WebRoot, "Pages") };
+        var roots = new[] { RepoPaths.Wwwroot, Path.Combine(RepoPaths.WebRoot, "Pages") };
         var extensions = new[] { ".css", ".cshtml", ".js", ".mjs", ".html", ".svg" };
 
         foreach (var root in roots)

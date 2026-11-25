@@ -10,18 +10,7 @@ namespace Portfolio.Tests;
 /// </summary>
 public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
-    private static readonly string[] ExpectedHrefs =
-    [
-        "https://trystvar.itch.io/",
-        "https://github.com/TrystVar",
-        "https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/",
-    ];
-
-    private const string NoteText = "email hidden due to spam bots :(";
-
     private static readonly string[] ExpectedTexts = ["TrystVar on itch.io", "GitHub", "LinkedIn"];
-
-    public static TheoryData<string> Paths => new() { "/", "/cv", "/Error" };
 
     private async Task<string> Html(string path) => await factory.CreateClient().GetStringAsync(path);
 
@@ -38,40 +27,31 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     [GeneratedRegex(@"<footer[\s>](.*?)</footer>", RegexOptions.Singleline)]
     private static partial Regex FooterRegex();
 
-    [GeneratedRegex(@"<a\s([^>]*)>(.*?)</a>", RegexOptions.Singleline)]
-    private static partial Regex AnchorRegex();
-
     [GeneratedRegex(@"<span class=""visually-hidden"">(.*?)</span>", RegexOptions.Singleline)]
     private static partial Regex HiddenSpanRegex();
 
-    private static string Attr(string attrs, string name)
-    {
-        var m = Regex.Match(attrs, $@"(?:^|\s){name}=""([^""]*)""");
-        return m.Success ? m.Groups[1].Value : "";
-    }
-
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_has_the_three_external_links_in_order_plus_a_plain_text_note(string path)
     {
         var footer = Footer(await Html(path));
-        var anchors = AnchorRegex().Matches(footer);
+        var anchors = TestSite.Anchor().Matches(footer);
 
         Assert.Equal(3, anchors.Count);
-        Assert.Equal(ExpectedHrefs, anchors.Select(a => Attr(a.Groups[1].Value, "href")).ToArray());
+        Assert.Equal(TestSite.FooterHrefs, anchors.Select(a => TestSite.Attr(a.Groups[1].Value, "href")).ToArray());
         var items = Regex.Matches(footer, @"<li[^>]*>(.*?)</li>", RegexOptions.Singleline);
         Assert.Equal(4, items.Count);
         var last = items[3].Groups[1].Value;
-        Assert.Equal(NoteText, last.Trim());
+        Assert.Equal(TestSite.NoteText, last.Trim());
         Assert.DoesNotContain("<a", last);
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_link_texts_are_as_rendered_without_the_hidden_suffix(string path)
     {
         var footer = Footer(await Html(path));
-        var texts = AnchorRegex().Matches(footer)
+        var texts = TestSite.Anchor().Matches(footer)
             .Select(a => HiddenSpanRegex().Replace(a.Groups[2].Value, "").Trim())
             .ToArray();
 
@@ -79,17 +59,17 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Each_footer_link_opens_safely_and_announces_the_new_tab(string path)
     {
         var footer = Footer(await Html(path));
 
-        foreach (Match a in AnchorRegex().Matches(footer))
+        foreach (Match a in TestSite.Anchor().Matches(footer))
         {
             var attrs = a.Groups[1].Value;
-            var href = Attr(attrs, "href");
-            Assert.Equal("_blank", Attr(attrs, "target"));
-            var rel = Attr(attrs, "rel").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var href = TestSite.Attr(attrs, "href");
+            Assert.Equal("_blank", TestSite.Attr(attrs, "target"));
+            var rel = TestSite.Attr(attrs, "rel").Split(' ', StringSplitOptions.RemoveEmptyEntries);
             Assert.True(rel.Contains("noopener") && rel.Contains("noreferrer"), $"rel on {href} lacks noopener/noreferrer: {string.Join(' ', rel)}");
             Assert.True(href.StartsWith("https://", StringComparison.Ordinal), $"{href} is not https");
 
@@ -100,11 +80,11 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_has_no_duplicate_links_no_mailto_and_no_tel(string path)
     {
         var html = await Html(path);
-        var hrefs = AnchorRegex().Matches(Footer(html)).Select(a => Attr(a.Groups[1].Value, "href")).ToArray();
+        var hrefs = TestSite.Anchor().Matches(Footer(html)).Select(a => TestSite.Attr(a.Groups[1].Value, "href")).ToArray();
 
         Assert.Equal(hrefs.Length, hrefs.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.DoesNotContain("mailto:", html, StringComparison.OrdinalIgnoreCase);
@@ -115,12 +95,12 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_list_items_equal_the_number_of_links(string path)
     {
         var footer = Footer(await Html(path));
         var items = Regex.Count(footer, @"<li[\s>]");
-        var links = AnchorRegex().Count(footer);
+        var links = TestSite.Anchor().Count(footer);
 
         Assert.Equal(3, links);
         Assert.Equal(4, items);
@@ -132,7 +112,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Each_landmark_appears_exactly_once(string path)
     {
         var html = await Html(path);
@@ -147,7 +127,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Structural_tags_are_balanced(string path)
     {
         var html = await Html(path);
@@ -161,7 +141,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Landmarks_are_in_order_and_not_nested(string path)
     {
         var html = await Html(path);
@@ -181,7 +161,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task No_text_outside_landmarks_except_whitespace(string path)
     {
         var html = await Html(path);
@@ -201,7 +181,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_contains_only_label_and_list(string path)
     {
         var footer = Footer(await Html(path));
@@ -214,13 +194,13 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_is_not_duplicated_in_the_markup(string path)
     {
         var html = await Html(path);
 
         Assert.Single(FooterElementRegex().Matches(html));
-        foreach (var href in ExpectedHrefs)
+        foreach (var href in TestSite.FooterHrefs)
         {
             Assert.Equal(1, Regex.Count(html, $@"href=""{Regex.Escape(href)}"""));
         }
@@ -250,7 +230,7 @@ public partial class FooterLinksTests(WebApplicationFactory<Program> factory) : 
     }
 
     [Theory]
-    [MemberData(nameof(Paths))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task No_unrendered_razor_or_stray_markup_leaks_into_output(string path)
     {
         var html = await Html(path);

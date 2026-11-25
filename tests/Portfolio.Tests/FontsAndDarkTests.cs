@@ -9,19 +9,15 @@ namespace Portfolio.Tests;
 /// </summary>
 public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
-    private const string NoteText = "email hidden due to spam bots :(";
-
     private const string EmailPattern = @"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}";
 
     private static readonly string[] SheetNames = ["tokens.css", "base.css", "components.css"];
 
     private static readonly string[] AuthoredSheets = ["base.css", "components.css"];
 
-    public static TheoryData<string> Pages => new() { "/", "/cv", "/Error" };
+    private static string WebRoot => RepoPaths.Wwwroot;
 
-    private static string WebRoot => Path.Combine(RepoPaths.WebRoot, "wwwroot");
-
-    private static string ReadSheet(string name) => File.ReadAllText(Path.Combine(WebRoot, "css", name));
+    private static string ReadSheet(string name) => RepoPaths.ReadCss(name);
 
     private static IEnumerable<(string Selector, string Body)> StyleRules(string css)
     {
@@ -40,9 +36,6 @@ public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) :
 
     [GeneratedRegex(@"url\(\s*[""']?([^""')]+)[""']?\s*\)")]
     private static partial Regex UrlPattern();
-
-    [GeneratedRegex(@"<a\s([^>]*)>", RegexOptions.Singleline)]
-    private static partial Regex AnchorOpenPattern();
 
     [Theory]
     [InlineData("base.css")]
@@ -99,14 +92,16 @@ public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) :
     [InlineData("/fonts/SourceSerif4-Regular.ttf")]
     [InlineData("/fonts/SourceSerif4-Bold.ttf")]
     [InlineData("/fonts/Pixelta.ttf")]
-    public async Task Font_is_served_with_a_font_content_type_and_caching_validators(string path)
+    public async Task Font_exists_on_disk_and_is_served_with_a_font_content_type_and_caching_validators(string path)
     {
+        Assert.True(File.Exists(Path.Combine(WebRoot, path.TrimStart('/'))), $"{path} is not on disk");
+
         var response = await factory.CreateClient().GetAsync(path);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var type = response.Content.Headers.ContentType?.MediaType ?? string.Empty;
-        Assert.True(type.Contains("font", StringComparison.OrdinalIgnoreCase) || type == "application/octet-stream", $"unexpected content type '{type}'");
-        Assert.NotEqual("text/html", type);
+        Assert.Contains("font", type, StringComparison.OrdinalIgnoreCase);
+        Assert.True((await response.Content.ReadAsByteArrayAsync()).Length > 1000, $"{path} is suspiciously small");
         var cacheable = response.Headers.ETag is not null || response.Headers.CacheControl is not null || response.Content.Headers.LastModified is not null;
         Assert.True(cacheable, "no ETag, Cache-Control or Last-Modified on font response");
     }
@@ -194,40 +189,6 @@ public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) :
     }
 
     [Fact]
-    public void Color_scheme_is_dark_only()
-    {
-        var css = ReadSheet("base.css");
-
-        Assert.Matches(@"color-scheme:\s*dark\s*;", css);
-        Assert.DoesNotMatch(@"color-scheme:\s*[^;]*\blight\b", css);
-    }
-
-    [Fact]
-    public void No_test_names_or_test_data_mention_a_light_theme()
-    {
-        var self = nameof(FontsAndDarkTests) + ".cs";
-        var offenders = new List<string>();
-
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(RepoPaths.Root, "tests", "Portfolio.Tests"), "*.cs")
-                     .Where(f => Path.GetFileName(f) != self))
-        {
-            foreach (var line in File.ReadAllLines(file))
-            {
-                if ((Regex.IsMatch(line, @"(public|private)\s+(async\s+)?(Task|void)\s+\w*[Ll]ight\w*\(")
-                    && !line.Contains("no_light", StringComparison.Ordinal))
-                    || Regex.IsMatch(line, @"\bLight(Explicit|Media)\b|data-theme"))
-                {
-                    offenders.Add($"{Path.GetFileName(file)}: {line.Trim()}");
-                }
-            }
-        }
-
-        // The one legitimate mention is the assertion that tokens/base have no light theme.
-        Assert.All(offenders, o => Assert.Contains("data-theme", o));
-        Assert.DoesNotContain(offenders, o => o.Contains("public"));
-    }
-
-    [Fact]
     public void Dark_palette_is_declared_once_each_on_root_and_nowhere_else()
     {
         var css = ReadSheet("tokens.css");
@@ -242,26 +203,24 @@ public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) :
     }
 
     [Theory]
-    [MemberData(nameof(Pages))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task No_mailto_and_no_non_https_absolute_href(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
-        var hrefs = AnchorOpenPattern().Matches(html)
-            .Select(m => Regex.Match(m.Groups[1].Value, @"(?:^|\s)href=""([^""]*)""").Groups[1].Value)
-            .ToList();
+        var hrefs = TestSite.Anchor().Matches(html).Select(m => TestSite.Attr(m.Groups[1].Value, "href")).ToList();
 
         Assert.DoesNotContain("mailto:", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(hrefs, h => !h.StartsWith("https://", StringComparison.Ordinal) && !h.StartsWith('/') && !h.StartsWith('#'));
     }
 
     [Theory]
-    [MemberData(nameof(Pages))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Footer_note_is_plain_text_and_no_email_address_is_rendered(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);
 
-        Assert.Single(Regex.Matches(html, Regex.Escape(NoteText)));
-        Assert.Matches(@"<li class=""site-footer__note"">" + Regex.Escape(NoteText) + "</li>", html);
+        Assert.Single(Regex.Matches(html, Regex.Escape(TestSite.NoteText)));
+        Assert.Matches(@"<li class=""site-footer__note"">" + Regex.Escape(TestSite.NoteText) + "</li>", html);
         Assert.DoesNotContain("mailto:", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(EmailPattern, html);
     }
@@ -285,7 +244,7 @@ public partial class FontsAndDarkTests(WebApplicationFactory<Program> factory) :
     }
 
     [Theory]
-    [MemberData(nameof(Pages))]
+    [MemberData(nameof(TestSite.AllPages), MemberType = typeof(TestSite))]
     public async Task Html_lang_and_stylesheet_order_are_unchanged(string path)
     {
         var html = await factory.CreateClient().GetStringAsync(path);

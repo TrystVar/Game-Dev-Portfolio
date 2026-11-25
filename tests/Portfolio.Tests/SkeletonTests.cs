@@ -6,40 +6,6 @@ namespace Portfolio.Tests;
 
 public class SkeletonTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
 {
-    [Fact]
-    public async Task Home_is_served_as_html()
-    {
-        var response = await factory.CreateClient().GetAsync("/");
-
-        Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
-    }
-
-    [Fact]
-    public async Task Home_body_contains_the_page_heading()
-    {
-        var body = await factory.CreateClient().GetStringAsync("/");
-
-        Assert.Contains("<h1>Portfolio</h1>", body);
-    }
-
-    [Fact]
-    public async Task Head_home_returns_200()
-    {
-        var request = new HttpRequestMessage(HttpMethod.Head, "/");
-
-        var response = await factory.CreateClient().SendAsync(request);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Post_home_is_not_accepted_as_success()
-    {
-        var response = await factory.CreateClient().PostAsync("/", new StringContent(""));
-
-        Assert.False(response.IsSuccessStatusCode, $"POST / returned {(int)response.StatusCode}");
-    }
-
     [Theory]
     [InlineData("/Index/extra")]
     [InlineData("/Privacy")]

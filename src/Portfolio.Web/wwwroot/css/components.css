@@ -1,16 +1,13 @@
 /* Header, nav, footer and links. Colours come from tokens.css only. */
 
-.site-footer {
-  background-color: var(--surface);
-  color: var(--text);
-}
-
 /* Transparent so the top dither fade shows; brand and nav carry solid panels. */
 .site-header {
   color: var(--text);
 }
 
 .site-footer {
+  background-color: var(--surface);
+  color: var(--text);
   border-top: var(--border-width) solid var(--border);
 }
 

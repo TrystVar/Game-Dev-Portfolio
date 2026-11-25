@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace Portfolio.Tests;
@@ -135,45 +134,4 @@ internal sealed partial class TokenSheet
 
     [GeneratedRegex(@"^var\(\s*(--[\w-]+)\s*\)$")]
     private static partial Regex WholeVarPattern();
-}
-
-internal static class Wcag
-{
-    public static double Contrast(string foregroundHex, string backgroundHex)
-    {
-        var a = Luminance(foregroundHex);
-        var b = Luminance(backgroundHex);
-        var (hi, lo) = a >= b ? (a, b) : (b, a);
-        return (hi + 0.05) / (lo + 0.05);
-    }
-
-    private static double Luminance(string hex)
-    {
-        var h = hex.TrimStart('#');
-        double Channel(int start)
-        {
-            var v = int.Parse(h.AsSpan(start, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) / 255.0;
-            return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
-        }
-
-        return (0.2126 * Channel(0)) + (0.7152 * Channel(2)) + (0.0722 * Channel(4));
-    }
-}
-
-internal static class RepoPaths
-{
-    public static string Root { get; } = FindRoot();
-
-    public static string WebRoot => Path.Combine(Root, "src", "Portfolio.Web");
-
-    private static string FindRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "src", "Portfolio.Web", "wwwroot")))
-        {
-            dir = dir.Parent;
-        }
-
-        return dir?.FullName ?? throw new DirectoryNotFoundException("Repository root not found");
-    }
 }

@@ -29,7 +29,6 @@
   --focus-ring: var(--accent);
   --accent-fill: var(--accent);
   --on-accent: var(--night);
-  --placeholder: var(--moss);
   --shadow-color: var(--dusk);
   --shadow-hard: 4px 4px 0 var(--shadow-color);
 
@@ -39,9 +38,6 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
 
   /* Fonts. Self-hosted; the font-face rules live in base.css (wwwroot/fonts). */
   --font-heading: "Source Serif 4", Georgia, "Times New Roman", serif;
@@ -49,13 +45,9 @@
   --font-label: "Pixelta", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
 
   /* Type scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
   --text-base: 1rem;
-  --text-lg: 1.25rem;
   --text-xl: 1.5rem;
   --text-2xl: 2rem;
-  --text-3xl: 2.75rem;
   --leading-tight: 1.2;
   --leading-body: 1.6;
 
