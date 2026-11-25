@@ -105,7 +105,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 1: Foundation
 - [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
-- [ ] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
+- [x] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
 - [ ] Add CI that builds and tests on push (GitHub Actions).
 - [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
 - [ ] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
