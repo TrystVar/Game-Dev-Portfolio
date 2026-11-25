@@ -9,7 +9,7 @@ Source of games: https://trystvar.itch.io/
 ## Architecture
 
 - **Solution:** `Portfolio.Web` (Razor Pages) and `Portfolio.Tests` (xUnit, `WebApplicationFactory`, Playwright).
-- **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with Markdig and YamlDotNet. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, nav, social links) live in `content/site.yml`.
+- **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with YamlDotNet (Stage 2); Markdig renders the body in Stage 3. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, nav, social links) live in `content/site.yml`.
 - **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `type` (`team`, `solo`, `mod` or `thesis`), `tags[]`, `highlights[]`, `cover`, `coverAlt`, `media[]`, `links[]`. The design doc has the required/optional table.
 - **Adding and removing projects (no code changes):**
   - Add: create `content/projects/<slug>/` with `index.md` and a cover, then restart or redeploy.
@@ -37,7 +37,7 @@ Each module has one job and is tested on its own. A change should touch as few m
 | Module | Responsibility | Depends on |
 |--------|----------------|------------|
 | `Content/Models` | `Project`, `ProjectLink`, `CvProfile`, `SiteSettings` records. No logic. | nothing |
-| `Content/Parsing` | Read one `index.md` / YAML file into a model (Markdig, YamlDotNet). | Models |
+| `Content/Parsing` | Read one `index.md` / YAML file into a model (YamlDotNet; the Markdown body is kept raw in `Project.Body`). | Models |
 | `Content/Validation` | Check a parsed model set; return errors that name file and field. Pure, no I/O. | Models |
 | `Content/Repository` | Load all folders at startup, skip drafts and `_` folders, order, expose read-only queries. | Parsing, Validation |
 | `Filtering` | Pure function: projects + query (`role`, `type`) → filtered list and available chips. | Models |
@@ -116,7 +116,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 2: Content model (test-first)
 - [x] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
-- [ ] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
+- [x] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
 - [ ] Serve project images from `content/projects/<slug>/` through a static-file mapping.
 - [ ] Add startup validation that refuses to start on bad content and names the file and field.
 - [ ] Unit tests: happy path, missing fields, bad or non-https URL, unknown link kind, duplicate slug, missing cover, draft hidden, ordering and featured, empty folder.
@@ -198,6 +198,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Docs audit after Stage 1: plan item added for the CV PDF upload (#62); project fields list gained `type` and `coverAlt` and `site.yml` gained `nav` to match the design doc; Open items rewritten; the Stage 0 notes' stale thesis/CV-publication line and team-project count corrected; prompt stage descriptions and questions updated for the CV page | Keep plan, prompt, notes and design doc consistent | 1, 2, 4 |
 | 2026-11-25 | Repository README added to the plan as a Stage 8 item (#63) | Owner agreed; no README existed and none was planned | 8 |
 | 2026-11-25 | `site.yml` gets a `tagline` ("Game developer") replacing the hard-coded "TrystVar on itch.io" line under the name; LinkedIn is a `website` link (no new link kind); validation requires `team: solo` when `type: solo` | Owner decisions while building Stage 2 models | 2, 3 |
+| 2026-11-25 | Markdig is not added in Stage 2: `Content/Parsing` uses YamlDotNet only and keeps the raw Markdown body in `Project.Body`; Markdig and sanitised rendering move to the Stage 3 Pages work | Avoid an unused dependency | 2, 3 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
