@@ -109,7 +109,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 ## Stage 1: Foundation
 - [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
 - [x] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
-- [ ] Add CI that builds and tests on push (GitHub Actions).
+- [x] Add CI that builds and tests on push (GitHub Actions).
 - [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
 - [ ] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.

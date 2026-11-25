@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+          cache: true
+          cache-dependency-path: |
+            **/*.csproj
+            **/*.props
+
+      - name: Restore
+        run: dotnet restore Portfolio.sln
+
+      - name: Build
+        run: dotnet build Portfolio.sln -c Release --no-restore -warnaserror
+
+      - name: Test
+        run: dotnet test Portfolio.sln -c Release --no-build
+
+      - name: Format
+        run: dotnet format Portfolio.sln --verify-no-changes --no-restore
