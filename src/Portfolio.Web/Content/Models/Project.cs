@@ -34,6 +34,9 @@ public sealed record Project
 
     public bool Draft { get; init; }
 
+    /// <summary>Name of the folder under <c>content/projects</c> this project was loaded from; set by the loader. Empty when not loaded from disk.</summary>
+    public string Folder { get; init; } = string.Empty;
+
     public IReadOnlyList<string> Tags { get; init; } = [];
 
     public IReadOnlyList<string> Highlights { get; init; } = [];

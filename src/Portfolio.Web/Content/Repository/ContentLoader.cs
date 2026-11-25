@@ -68,7 +68,7 @@ public static class ContentLoader
             errors.AddRange(result.Errors);
             if (!result.IsDraft && result.Project is not null)
             {
-                projects.Add(result.Project);
+                projects.Add(result.Project with { Folder = Path.GetFileName(dir) });
             }
         }
 
