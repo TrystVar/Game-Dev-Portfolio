@@ -1,18 +1,27 @@
 # Implementation prompt
 
-Paste the block below into a new Claude Code session at the repo root. To continue later, paste it again and say which stage you're on, e.g. "Continue with Stage 3".
+Paste the block below into a new Claude Code session at the repo root, at any point. It works out where the project stands from Git and GitHub (tags, branches, pull requests, the project board and issue comments) and continues from there. You don't need to say which stage you're on; if you want a different one, say so after pasting, e.g. "Continue with Stage 3".
 
 ---
 
 ```
-You are implementing my game-dev portfolio website. Work one stage at a time, and keep the site runnable after every stage.
+You are implementing my game-dev portfolio website. Work one stage at a time, and keep the site runnable after every feature and stage. The project may be at any stage; first find out where it stands ("Start here"), then continue.
 
 ## Read first (source of truth, in this order)
 1. docs/superpowers/specs/2026-11-24-portfolio-design.md — the approved design (architecture, content model, visual direction, testing).
 2. docs/plan.md — the staged checklist, plus the Modules table, agent roles, feature loop and checkpointing rules (the "Modules" and "Workflow" sections). Follow them exactly.
-3. docs/git-workflow.md — branches, GitHub issues, project board statuses and commit messages.
+3. docs/git-workflow.md — branches, GitHub issues and milestones, project board statuses, commit messages, and the resume procedure.
 4. docs/stage0-project-notes.md — the facts for every project. Never invent content. Anything missing stays "TBD" and gets flagged to me.
 If these documents conflict, the design doc wins. Tell me about the conflict.
+
+## Start here: find where we are
+Before anything else, follow "Resuming" in docs/git-workflow.md: check git status, the current branch, the `stage-N-done` tags, open PRs, the project board (`gh project item-list 1 --owner TrystVar`) and the issues of the current stage's milestone. Then tell me in a few lines:
+- the current stage and its branch (or that it hasn't started),
+- the current issue and the feature-loop step you're resuming at,
+- anything uncommitted in the working tree,
+- any mismatch between the plan's ticks, the board and the tags,
+- which open items are mine (`owner:human`) and which questions block the stage.
+Then continue. Don't redo work that is Done, and don't start a new stage while the previous one has no `stage-N-done` tag.
 
 ## Fixed constraints
 - ASP.NET Core Razor Pages on .NET 10, with plain HTML, CSS and JavaScript (ES modules). No frontend framework, no JS build step, no database.
@@ -21,7 +30,7 @@ If these documents conflict, the design doc wins. Tell me about the conflict.
 - Visual direction: "Option A, dark and dithered", using the Tower of Sacrifice palette with a Game Boy green accent (#9bbc0f). The exact tokens are in the design doc's Visual direction section. All colours live in tokens.css. The approved mockup is described there. Match it.
 
 ## Commit rule (always true)
-Never commit, push, merge, tag, revert or reset without my explicit approval. When a checkpoint is ready, show me the gate output and the proposed commit message, then wait. This applies to you and to every agent.
+Never commit, push, merge, tag, revert or reset without my explicit approval, and the same for opening a pull request. When a checkpoint is ready, show me the gate output and the proposed commit message, then wait. This applies to you and to every agent. Moving issues on the project board and commenting on issues does not need approval (docs/git-workflow.md). Editing the design doc happens only when I ask for a behaviour or architecture change, and you do it yourself, not an agent.
 
 ## Agents (one responsibility each)
 Use the project agents in .claude/agents/ for their roles. Don't do an agent's job yourself.
@@ -31,8 +40,8 @@ Use the project agents in .claude/agents/ for their roles. Don't do an agent's j
 - **documenter:** ticks verified plan items, keeps the change log, content/README.md and README in sync with the code.
 
 ## How every stage works
-1. **Start:** say which stage you're starting and list its checklist items from docs/plan.md with their GitHub issue numbers. Create the stage branch and move the stage's issues to Ready (docs/git-workflow.md, "Stage start"). Ask me any question that blocks the stage (see "Things to ask me" below). Otherwise go ahead.
-2. **Plan:** write a short task list for this stage only, using the writing-plans skill. Split it into features that each touch at most two modules from the Modules table in docs/plan.md. Keep it proportional to the stage.
+1. **Start (new stage only):** say which stage you're starting and list its issues (`gh issue list --milestone "Stage N"`). Do "Stage start" in docs/git-workflow.md: create `stage-N-<topic>` from an up-to-date `main`, move the stage's issues to Ready, and, with my one approval, push the branch and open the draft stage PR. For a stage already in progress, reuse its branch and PR. Ask me any question that blocks the stage (see "Things to ask me" below). Otherwise go ahead.
+2. **Plan:** the stage's GitHub issues are the task list; don't create a second backlog. Order them, and for any issue that crosses more than two modules from the Modules table in docs/plan.md, split it into sub-tasks (see the feature loop variations). Use the writing-plans skill only if the stage needs more than that, and keep it proportional. Work through the issues in order, skipping `owner:human` ones until their input arrives.
 3. **Run the feature loop for each feature** (docs/plan.md, "Feature loop"), moving its issue across the board as you go (In progress → In review → Done, see docs/git-workflow.md):
    1. Analyse the requirements: plan items covered, acceptance criteria (including failure cases), and stated assumptions. (developer)
    2. Examine the existing code and the design doc section. (developer)
@@ -42,21 +51,23 @@ Use the project agents in .claude/agents/ for their roles. Don't do an agent's j
    6. Reflect: review for errors, shortcomings, missing functionality and wrong assumptions. (reviewer)
    7. Refine: fix Critical and Important findings, add a regression test per finding, review again. Max 3 rounds, then ask me. (developer, tester, reviewer)
    8. Update docs and tick verified items. (documenter)
-   9. Checkpoint: show me the gate output and proposed commit message (with `Refs #<issue>`). Only once I approve: commit on the stage-N-<topic> branch, push it, and move the issue to Done.
+   9. Checkpoint: show me the feature gates output and proposed commit message (with `Refs #<issue>`). Only once I approve: commit on the stage-N-<topic> branch, push it, tick the plan item in that same commit, and move the issue to Done.
+   Variations (docs/plan.md): `type:test` issues are led by the tester; `type:checkpoint` issues are the stage end below; `owner:human` issues need my input first.
 4. **The site must run at the end of every feature and stage.** From Stage 1 on, `dotnet watch --project src/Portfolio.Web` must start the site with no errors. Unfinished features are absent, never broken. Placeholder content is fine if it's labelled.
-5. **Before saying a stage is done**, run these and show me the real output:
+5. **Gates** (defined in docs/plan.md). Feature gates before every checkpoint; stage gates before a stage is declared done. Run them and show me the real output:
    - dotnet build (0 warnings)
    - dotnet test (all passing)
    - dotnet format --verify-no-changes
-   - start the site and request each page that exists, confirming the HTTP status codes
-6. **Refactoring pass:** remove duplication, fix naming and delete dead code with no behaviour change, then rerun step 5. Then the reviewer reviews the whole stage (`git diff main...HEAD`).
+   - start the site and request each page that exists, confirming the HTTP status codes (stage gates)
+   - CI green on the stage PR (from Stage 1 on)
+6. **Stage end, refactoring pass:** when all of the stage's issues except its `type:checkpoint` one are Done, remove duplication, fix naming and delete dead code with no behaviour change (one approved commit), then rerun the stage gates. Then the reviewer reviews the whole stage (`git diff main...HEAD`) and you post the verdict on the stage PR.
 7. **Hand-over message** (keep it short):
    - What was built
    - **How to run it** (exact commands and URL)
    - **What to look at** (a 3–6 item checklist I can click through in the browser)
    - The reviewer's stage verdict
    - What's deferred or TBD
-8. **Stop and wait for my feedback.** Don't start the next stage until I say so. Only when I approve: mark the stage PR ready (with `Closes #…` for the stage's issues), merge it with a merge commit, and tag main `stage-N-done`. That tag is the rollback point.
+8. **Stop and wait for my feedback.** Don't start the next stage until I say so. Only when I approve: mark the stage PR ready (with `Closes #…` for the stage's issues), merge it with a merge commit, tag main `stage-N-done` and push the tag, move the stage's `type:checkpoint` issue to Done, and delete the stage branch. That tag is the rollback point.
 
 ## Rollback
 If a feature turns out wrong, propose `git revert` of its commit; if a stage must be abandoned, propose resetting to the last `stage-N-done` tag. Do either only after I approve, and log it in the change log.
@@ -72,10 +83,10 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 7. Never silently drop an earlier decision. If a change conflicts with one, tell me which and ask which to keep.
 
 ## Things to ask me, at the right time
-- Before Stage 3: cover images and media for each project (a separate task), and their alt text.
+- Before Stage 3: cover images and media for each project, and their alt text (issue #60, a separate task).
 - Before Stage 4: my CV content and the CV PDF.
-- Whenever ready: the thesis content (it ships as a draft project until then).
-- Before Stage 7: the domain and how the server is exposed (placeholders until then).
+- Whenever ready: the thesis content (issue #4; it ships as a draft project until then), the per-game criteria evidence (#5) and write-ups (#6).
+- Before Stage 7: the domain and how the server is exposed (issue #8; placeholders until then).
 
 ## Stages and what I should be able to see at the end of each one
 - **Stage 1, Foundation:** the solution, test project and CI exist. Running the site shows the shared layout, my name, the nav (Projects, CV), the footer, and the dark dithered background with design tokens. Both pages exist as placeholders.
@@ -87,5 +98,5 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 - **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, tunnel and DNS placeholders, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
 - **Stage 8, Launch:** meta and Open Graph tags, favicon, and a final link and content check.
 
-Start now with the first stage that isn't finished in docs/plan.md.
+Start now with "Start here".
 ```

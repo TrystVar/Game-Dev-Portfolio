@@ -34,6 +34,20 @@ Blocked items stay in their status and get a comment saying what blocks them and
 - `main`: only validated, approved states. Every merge into it is tagged `stage-N-done`.
 - `stage-N-<topic>` (e.g. `stage-1-foundation`): one per stage, branched from `main` at stage start. All feature commits for the stage go here.
 - No other long-lived branches. Throwaway experiments stay local and are never pushed.
+- While a stage branch is open, every change goes on it. With none open, approved docs-only and Stage 0 content commits may go straight to `main`.
+
+| Stage | Branch |
+|-------|--------|
+| 1 | `stage-1-foundation` |
+| 2 | `stage-2-content-model` |
+| 3 | `stage-3-projects` |
+| 4 | `stage-4-cv` |
+| 5 | `stage-5-interactivity` |
+| 6 | `stage-6-quality` |
+| 7 | `stage-7-deployment` |
+| 8 | `stage-8-launch` |
+
+Stage 0 and "Separate tasks" have no branch; they are `owner:human` items. Each stage's issues are found with `gh issue list --milestone "Stage N" --state all`.
 
 ## Lifecycle
 
@@ -41,22 +55,22 @@ Blocked items stay in their status and get a comment saying what blocks them and
 1. Confirm the previous stage is merged and tagged.
 2. `git switch main && git pull`, then `git switch -c stage-N-<topic>`.
 3. Move the stage's issues from Backlog to Ready.
-4. Open a **draft** PR `stage-N-<topic>` → `main` titled "Stage N: <topic>" so the stage has one place for review notes. (Pushing the empty branch to open it counts as a checkpoint and needs approval.)
+4. Open a **draft** PR `stage-N-<topic>` → `main` titled "Stage N: <topic>" so the stage has one place for review notes. Pushing the branch and opening the PR need one approval at stage start. If the branch or PR already exists (a resumed session), reuse it.
 
-### Each feature (one issue, sometimes two closely linked ones)
+### Each feature (one issue)
 1. Move the issue to **In progress**. The developer agent writes the acceptance criteria as an issue comment (feature-loop step 1).
-2. Steps 2–5 happen locally. Nothing is committed.
+2. Steps 2–5 happen locally. Nothing is committed. An issue that crosses more than two modules is split into sub-tasks (checklist in an issue comment); each sub-task is its own loop and commit, all with `Refs` to the issue, and the issue moves to Done after the last one. `type:test`, `type:checkpoint` and `owner:human` issues follow the variations in `plan.md`.
 3. Move to **In review** for steps 6–8. Post the reviewer's verdict as an issue comment.
-4. **Checkpoint:** show the human developer the gate output (`dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`) and the proposed commit message. On approval: commit, push the stage branch, move the issue to **Done**.
+4. **Checkpoint:** show the human developer the feature gates output (defined in `plan.md`) and the proposed commit message. On approval: commit, push the stage branch, tick the plan item (same commit), move the issue to **Done**.
 
-Gates must be green before the checkpoint. Never commit a red state.
+Gates must be green before the checkpoint. Never commit a red state. Board moves and issue comments do not need approval; commits, pushes, PRs, merges and tags do.
 
 ### Stage end
-1. Refactoring pass, then the gates again (one approved commit if anything changed).
+1. Refactoring pass, then the stage gates (one approved commit if anything changed). From Stage 1 on, CI must be green on the PR.
 2. Reviewer reviews `git diff main...HEAD`; post the verdict on the PR.
 3. Mark the PR ready for review, with `Closes #…` for every issue in the stage.
 4. On the human developer's approval: merge with a **merge commit** (not squash, so per-feature commits stay as rollback points), then `git tag stage-N-done` on `main` and push the tag.
-5. Delete the stage branch.
+5. Move the stage's `type:checkpoint` issue to **Done**, confirm the PR closed the stage's other issues, and delete the stage branch.
 
 ## Commit messages
 
@@ -68,7 +82,21 @@ Gates must be green before the checkpoint. Never commit a red state.
 Refs #<issue>
 ```
 
-`<area>` is a module from `plan.md` (e.g. `content`, `filtering`, `pages`, `css`, `js`, `deploy`, `tests`, `docs`, `ci`). Use `Refs`, not `Closes`, on stage-branch commits; the stage PR closes the issues.
+`<area>` is a module from `plan.md` (e.g. `content`, `filtering`, `pages`, `css`, `js`, `deploy`, `tests`, `docs`, `ci`). Use `Refs`, not `Closes`, on stage-branch commits; the stage PR closes the issues. Commits made by an agent end with the `Co-Authored-By` trailer the tool requires.
+
+## Resuming (any session, any stage)
+The state lives in Git and GitHub, not in the chat. To pick up where work stopped:
+1. `git status`, `git branch --show-current`, `git tag -l 'stage-*-done'`, `git log --oneline -5`.
+2. `gh pr list` and `gh project item-list 1 --owner TrystVar` (statuses), then `gh issue list --milestone "Stage N" --state all`.
+3. **Current stage** = the lowest stage without a `stage-N-done` tag (or the one the human developer names, after checking it is consistent).
+4. **Current issue** = the lowest-numbered issue in that stage with status In progress or In review, otherwise the next Ready one. Read its comments for the acceptance criteria and any reviewer verdict.
+5. **Resume at the loop step the evidence shows:**
+   - In progress, no criteria comment → step 1.
+   - Criteria comment, uncommitted changes in the working tree → read `git diff`, then continue at step 4 or 5.
+   - In review, reviewer comment with findings → step 7; verdict Yes → step 8, then 9.
+   - Done and pushed → move to the next issue.
+6. Report what was found (stage, branch, issue, step) and any mismatch between plan ticks, board and tags before continuing. On a mismatch the tags win, then the board, then the plan ticks; fix the others after approval.
+7. If `gh` fails with a missing scope, tell the human developer which one (`gh auth refresh -s project`).
 
 ## Rollback
 
