@@ -91,6 +91,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - **Stage checkpoint:** at the end of each stage, run the refactoring pass (remove duplication, fix naming, clear analyzer warnings, `dotnet format`, all tests green with no behaviour change), have the reviewer review `git diff main...HEAD`, then, with the human developer's approval, merge to `main` and tag it `stage-N-done`.
 - **Rollback:** to undo a feature, `git revert` its commit. To abandon a stage, reset the branch to the last `stage-N-done` tag. Both need the human developer's approval. Record any rollback in the change log with the reason.
 - Content (`content/`) and the CV PDF are backed up separately (Stage 7), so code rollback never loses content.
+- **New session after every checkpoint:** once a feature or stage checkpoint is committed and pushed (and the board updated), the session stops and reminds the human developer to start a new, empty Claude Code session and paste `docs/implementation-prompt.md`. Work never continues to the next issue in the same session. The new session resumes from Git and GitHub alone ("Resuming" in `docs/git-workflow.md`), so nothing from the previous chat is needed.
 
 ## Stage 0: Content and decisions (blocks everything else)
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
@@ -181,6 +182,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Tester runs after the base implementation (and first, for bug reproduction); every commit, merge and tag needs the human developer's approval | Tests target real behaviour; the owner keeps control of history | All |
 | 2026-11-25 | Added `docs/git-workflow.md`: GitHub issues per plan item, milestones per stage, project board statuses tied to the feature loop; pushing also needs approval | Track progress outside the repo and keep Git steps consistent | All |
 | 2026-11-25 | Aligned plan, implementation prompt and git workflow: gates defined once, resume procedure (any stage), branch names per stage, rules for test, checkpoint and human-owned issues, plan ticks and board kept in step | The prompt can be pasted at any point and continue from the repo and board state | All |
+| 2026-11-25 | Start a new, empty session after every feature and stage checkpoint; the implementation prompt resumes from Git and GitHub | Keep each session's context small and focused; the repo and board hold all state | All |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).

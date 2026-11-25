@@ -63,6 +63,8 @@ Stage 0 and "Separate tasks" have no branch; they are `owner:human` items. Each 
 3. Move to **In review** for steps 6–8. Post the reviewer's verdict as an issue comment.
 4. **Checkpoint:** show the human developer the feature gates output (defined in `plan.md`) and the proposed commit message. On approval: commit, push the stage branch, tick the plan item (same commit), move the issue to **Done**.
 
+5. **End the session.** Tell the human developer the checkpoint is done, name the next issue, and remind them to start a new, empty session and paste `docs/implementation-prompt.md`. Don't start the next issue in this session.
+
 Gates must be green before the checkpoint. Never commit a red state. Board moves and issue comments do not need approval; commits, pushes, PRs, merges and tags do.
 
 ### Stage end
@@ -71,6 +73,7 @@ Gates must be green before the checkpoint. Never commit a red state. Board moves
 3. Mark the PR ready for review, with `Closes #…` for every issue in the stage.
 4. On the human developer's approval: merge with a **merge commit** (not squash, so per-feature commits stay as rollback points), then `git tag stage-N-done` on `main` and push the tag.
 5. Move the stage's `type:checkpoint` issue to **Done**, confirm the PR closed the stage's other issues, and delete the stage branch.
+6. **End the session** and remind the human developer to start a new, empty session and paste `docs/implementation-prompt.md` for the next stage.
 
 ## Commit messages
 
@@ -85,7 +88,7 @@ Refs #<issue>
 `<area>` is a module from `plan.md` (e.g. `content`, `filtering`, `pages`, `css`, `js`, `deploy`, `tests`, `docs`, `ci`). Use `Refs`, not `Closes`, on stage-branch commits; the stage PR closes the issues. Commits made by an agent end with the `Co-Authored-By` trailer the tool requires.
 
 ## Resuming (any session, any stage)
-The state lives in Git and GitHub, not in the chat. To pick up where work stopped:
+The state lives in Git and GitHub, not in the chat. A new, empty session starts after every checkpoint, so this procedure is how every session begins. To pick up where work stopped:
 1. `git status`, `git branch --show-current`, `git tag -l 'stage-*-done'`, `git log --oneline -5`.
 2. `gh pr list` and `gh project item-list 1 --owner TrystVar` (statuses), then `gh issue list --milestone "Stage N" --state all`.
 3. **Current stage** = the lowest stage without a `stage-N-done` tag (or the one the human developer names, after checking it is consistent).

@@ -2,6 +2,8 @@
 
 Paste the block below into a new Claude Code session at the repo root, at any point. It works out where the project stands from Git and GitHub (tags, branches, pull requests, the project board and issue comments) and continues from there. You don't need to say which stage you're on; if you want a different one, say so after pasting, e.g. "Continue with Stage 3".
 
+**Start a new, empty session after every checkpoint** (each approved feature commit, and each merged stage). The session will remind you and stop; open a fresh session and paste the block again. It picks up from the next issue on its own.
+
 ---
 
 ```
@@ -21,7 +23,12 @@ Before anything else, follow "Resuming" in docs/git-workflow.md: check git statu
 - anything uncommitted in the working tree,
 - any mismatch between the plan's ticks, the board and the tags,
 - which open items are mine (`owner:human`) and which questions block the stage.
-Then continue. Don't redo work that is Done, and don't start a new stage while the previous one has no `stage-N-done` tag.
+Then continue. Don't redo work that is Done, and don't start a new stage while the previous one has no `stage-N-done` tag. Assume this is a fresh session with no memory of earlier chats: everything you need is in the repo, the board and the issue comments.
+
+## One checkpoint per session
+Each session ends at a checkpoint. After a feature checkpoint is committed, pushed and its issue moved to Done, or after a stage is merged and tagged, stop and end your message with:
+> Checkpoint done. Next up: <next issue or stage>. Start a new, empty session and paste docs/implementation-prompt.md to continue.
+Don't start the next issue or stage in the same session. If the checkpoint is rejected, keep working in this session until it's approved.
 
 ## Fixed constraints
 - ASP.NET Core Razor Pages on .NET 10, with plain HTML, CSS and JavaScript (ES modules). No frontend framework, no JS build step, no database.
@@ -51,7 +58,7 @@ Use the project agents in .claude/agents/ for their roles. Don't do an agent's j
    6. Reflect: review for errors, shortcomings, missing functionality and wrong assumptions. (reviewer)
    7. Refine: fix Critical and Important findings, add a regression test per finding, review again. Max 3 rounds, then ask me. (developer, tester, reviewer)
    8. Update docs and tick verified items. (documenter)
-   9. Checkpoint: show me the feature gates output and proposed commit message (with `Refs #<issue>`). Only once I approve: commit on the stage-N-<topic> branch, push it, tick the plan item in that same commit, and move the issue to Done.
+   9. Checkpoint: show me the feature gates output and proposed commit message (with `Refs #<issue>`). Only once I approve: commit on the stage-N-<topic> branch, push it, tick the plan item in that same commit, and move the issue to Done. Then end the session ("One checkpoint per session").
    Variations (docs/plan.md): `type:test` issues are led by the tester; `type:checkpoint` issues are the stage end below; `owner:human` issues need my input first.
 4. **The site must run at the end of every feature and stage.** From Stage 1 on, `dotnet watch --project src/Portfolio.Web` must start the site with no errors. Unfinished features are absent, never broken. Placeholder content is fine if it's labelled.
 5. **Gates** (defined in docs/plan.md). Feature gates before every checkpoint; stage gates before a stage is declared done. Run them and show me the real output:
@@ -67,7 +74,7 @@ Use the project agents in .claude/agents/ for their roles. Don't do an agent's j
    - **What to look at** (a 3–6 item checklist I can click through in the browser)
    - The reviewer's stage verdict
    - What's deferred or TBD
-8. **Stop and wait for my feedback.** Don't start the next stage until I say so. Only when I approve: mark the stage PR ready (with `Closes #…` for the stage's issues), merge it with a merge commit, tag main `stage-N-done` and push the tag, move the stage's `type:checkpoint` issue to Done, and delete the stage branch. That tag is the rollback point.
+8. **Stop and wait for my feedback.** Don't start the next stage until I say so. Only when I approve: mark the stage PR ready (with `Closes #…` for the stage's issues), merge it with a merge commit, tag main `stage-N-done` and push the tag, move the stage's `type:checkpoint` issue to Done, and delete the stage branch. That tag is the rollback point. Then end the session ("One checkpoint per session").
 
 ## Rollback
 If a feature turns out wrong, propose `git revert` of its commit; if a stage must be abandoned, propose resetting to the last `stage-N-done` tag. Do either only after I approve, and log it in the change log.
