@@ -9,8 +9,8 @@ Source of games: https://trystvar.itch.io/
 ## Architecture
 
 - **Solution:** `Portfolio.Web` (Razor Pages) and `Portfolio.Tests` (xUnit, `WebApplicationFactory`, Playwright).
-- **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with Markdig and YamlDotNet. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, social links) live in `content/site.yml`.
-- **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `tags[]`, `highlights[]`, `cover`, `media[]`, `links[]`.
+- **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with Markdig and YamlDotNet. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, nav, social links) live in `content/site.yml`.
+- **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `type` (`team`, `solo`, `mod` or `thesis`), `tags[]`, `highlights[]`, `cover`, `coverAlt`, `media[]`, `links[]`. The design doc has the required/optional table.
 - **Adding and removing projects (no code changes):**
   - Add: create `content/projects/<slug>/` with `index.md` and a cover, then restart or redeploy.
   - Remove: delete the folder, or set `draft: true` to hide it without losing it.
@@ -42,7 +42,7 @@ Each module has one job and is tested on its own. A change should touch as few m
 | `Content/Repository` | Load all folders at startup, skip drafts and `_` folders, order, expose read-only queries. | Parsing, Validation |
 | `Filtering` | Pure function: projects + query (`role`, `type`) → filtered list and available chips. | Models |
 | `Pages` | Razor Pages and partials (cards, link bar, icons). Render only, no business logic. | Repository, Filtering |
-| `wwwroot/css` | `tokens.css` (all colours), base, components, print. | nothing |
+| `wwwroot/css` | `tokens.css` (all colours, only tokens in use), `base.css`, `components.css`, `pages.css`, print. | nothing |
 | `wwwroot/js` | `filter.js` (mirrors the server filter rules). It works or is absent; it is not required. | nothing |
 | `deploy/` | Dockerfile, compose, Caddyfile, tunnel config. | the built app |
 
@@ -112,7 +112,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Add CI that builds and tests on push (GitHub Actions).
 - [x] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
 - [x] Add a CSS design-token file (colours, spacing, type), dark only.
-- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
+- [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
 - [ ] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
@@ -137,6 +137,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 ## Stage 4: CV page
 - [ ] `/cv` shows Experience and Education as a newest-first journey in layout C (date gutter with end year and "FROM <start year>", spine with square nodes, entry cards with tags). The latest entry of each section (Brygd first in Experience) is marked with a filled `--accent` node. On narrow screens the date stacks above the card and the spine stays on the left. Below Education, a compact "Skills and languages" strip: two plain blocks side by side (stacked on narrow screens), skills grouped with items as tags, languages as name and level, no progress bars or star ratings.
 - [ ] **Download PDF** button with an icon at the top of the page (`download` attribute, file size shown).
+- [x] Owner: upload a `cv.pdf` without email and phone to `content/files/cv.pdf` (served at `/files/cv.pdf`; issue #62).
 - [ ] Print stylesheet.
 - [ ] Tests: the page renders, entries render newest first, the Skills and languages strip renders (skill groups and items, languages with level), no contact details (email, phone) appear, the PDF link resolves with the correct content type, and the button can be reached by keyboard.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
@@ -170,6 +171,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Final proofread against the PhD criteria list.
 - [ ] Check every itch.io link, the media, and the PDF download on mobile.
 - [ ] Put the URL on the CV and application.
+- [ ] Write the repository `README.md`: what the site is, how to run and test it, how to add content (pointing to `content/README.md`), and how to deploy. (#63)
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
 
 ## Separate tasks (not part of the stages above)
@@ -193,7 +195,11 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Footer contact text and fonts: the footer shows the text "email hidden due to spam bots :(" instead of a mailto link (owner's choice, to avoid spam bots); no email address is published in the site or the repo. Fonts are now self-hosted in wwwroot/fonts: Source Serif 4 Regular and Bold (SIL OFL, license shipped as OFL-SourceSerif4.txt) and Pixelta by Blankids Studio (replaces Silkscreen as the pixel font; use approved by the owner on 2026-11-25, and the owner confirmed the license is fine for personal use; the licence terms (personal use only, nothing on web embedding) are summarised in LICENSE-Pixelta.txt; the owner reviewed the terms and accepted them for this site, so the font stays). The pixel font is applied to nav links, the brand tagline and the footer label only. Pixelta lacks the straight apostrophe, so avoid ' in pixel-font text. Follow-ups: woff2 conversion, preload and font size-adjust metrics in Stage 6/7 | Owner decision on the email and owner-supplied fonts; self-hosting avoids third-party requests | 1, 6, 7 |
 | 2026-11-25 | CV page redefined: Experience and Education, drawn as a newest-first journey (layout C, date ledger, tags, latest entry marked, Brygd on top); `CvProfile` holds `experience[]` and `education[]`; no summary, projects, publications or contact details on the page or in the PDF. Skills and languages returned the same day (owner decision) as a compact "Skills and languages" strip below Education; `CvProfile` also holds `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`); summary, projects and publications stay off | Owner wants a journey format with only these two sections; contact details are omitted because the site hides the email | 2, 4 |
 | 2026-11-25 | (a) All unused design tokens, palette and style tokens included, removed from `tokens.css`; they are re-added when a feature needs them, since the front end may change in the final stages. (b) Tests trimmed to behaviour and rules (status codes, landmarks, safe links, no colours outside tokens, `var()` resolution, contrast of used pairs, fonts served); styling tests pinning exact values dropped. (c) The Pixelta licence text supplied by the owner says PERSONAL USE ONLY, NO COMMERCIAL USE and says nothing about web embedding or redistribution; the summary is in `wwwroot/fonts/LICENSE-Pixelta.txt`. Owner decision: the terms were reviewed and accepted for this personal portfolio, so the font stays. | Avoid dead tokens and brittle tests; flag a licence risk | 1, 3, 5, 6 |
+| 2026-11-25 | Docs audit after Stage 1: plan item added for the CV PDF upload (#62); project fields list gained `type` and `coverAlt` and `site.yml` gained `nav` to match the design doc; Open items rewritten; the Stage 0 notes' stale thesis/CV-publication line and team-project count corrected; prompt stage descriptions and questions updated for the CV page | Keep plan, prompt, notes and design doc consistent | 1, 2, 4 |
+| 2026-11-25 | Repository README added to the plan as a Stage 8 item (#63) | Owner agreed; no README existed and none was planned | 8 |
 
 ## Open items
-- **Owner, before Stage 4:** upload a `cv.pdf` without email and phone to `content/files/cv.pdf`.- Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
+- **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
+- **Owner, before Stage 3:** cover images, alt text and media per game (#60).
+- **Owner, Stage 2:** the CV content for `cv.yml` (#22), content only, no email or phone.
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.

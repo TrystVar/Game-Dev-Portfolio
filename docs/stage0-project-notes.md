@@ -1,7 +1,7 @@
 # Stage 0: Project notes
 
 Source: the developer's own answers. "TBD" means not yet provided.
-This file feeds `content/projects/*.md` in Stage 2.
+This file feeds `content/projects/<slug>/index.md` in Stage 2.
 
 ## Summary
 
@@ -89,9 +89,9 @@ Note: the thesis was made in Unreal Engine, so the site should not present the d
 ## Observations against the PhD criteria
 - **Playtesting and analysis:** ESSOMENIC (interviews with about 10 players, a qualitative method) and Terrestrial Truckin' Tetris (sessions with middle school children).
 - **External stakeholders:** ESSOMENIC (stakeholders and investors) and Terrestrial Truckin' Tetris (school children as stakeholders).
-- **Interdisciplinary teams:** 8 team projects with 3 to 7 people, covering art, audio, design, programming and management.
+- **Interdisciplinary teams:** 7 team projects with 3 to 7 people, covering art, audio, design, programming and management.
 - **Documented recognition:** ESSOMENIC was nominated at SGA 2025.
 - **Process:** Entomo shows Agile methods, and ESSOMENIC shows scope management.
 - **Qualitative methods:** all project playtesting was qualitative, focused on player experience and game feel (e.g. ESSOMENIC interviews, Terrestrial Truckin' Tetris sessions with children). Describe it that way on the project pages.
-- **Quantitative methods:** covered by the thesis, not the games. Add the thesis after the site is built (a CV publication entry, or its own page).
+- **Quantitative methods:** covered by the thesis, not the games. Add the thesis as a project entry (`content/projects/thesis/`, hidden with `draft: true` until its content is supplied); the CV page has no publications.
 - **Still missing:** tool development and UX design.

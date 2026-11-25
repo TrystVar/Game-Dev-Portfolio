@@ -2,7 +2,7 @@
 
 Date: 2026-11-24
 Status: approved 2026-11-24 (visual direction: option 2, Tower of Sacrifice palette with Game Boy green accent)
-Companion docs: `docs/plan.md` (staged checklist), `docs/stage0-project-notes.md` (content source)
+Companion docs: `docs/plan.md` (staged checklist), `docs/stage0-project-notes.md` (content source), `docs/git-workflow.md` (branches, issues, commits), `docs/implementation-prompt.md` (session prompt)
 
 ## Intent
 
@@ -150,9 +150,9 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
 - **Signature details (from the approved mockup):** a 2px checker dither over the whole background, a denser `--dusk` dither fading down from the top like the cover's sky, 2px solid borders, a hard offset shadow and a 2px "pixel step" lift on card hover, and a dashed or solid pixel-style Download PDF button with an inline SVG icon.
 - **Tags and chips:** `--night-2` fill with a 2px `--dusk` border, and `--bone` or `--accent` text (8.33:1 and 7.37:1). Decided by the developer on 2026-11-25.
 - **Single theme:** the site has one dark theme, with no theme toggle and no `prefers-color-scheme` handling (developer's decision, 2026-11-25).
-- **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Pixelta (pixel font) only for small labels, tags, chips and buttons, never for body copy. Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
+- **Type:** Source Serif 4 for the name and headings, a system sans for body text, and Pixelta (pixel font) only for small labels, tags, chips and buttons, never for body copy (personal-use licence accepted by the owner, see `wwwroot/fonts/LICENSE-Pixelta.txt`). Fonts are self-hosted in `wwwroot/fonts/` (no Google Fonts requests, consistent with no third-party tracking).
 - **Motion:** minimal, e.g. a 1–2px "pixel step" lift on card hover. Off when `prefers-reduced-motion` is set.
-- All colours live in `tokens.css`, so the palette can change without touching anything else.
+- All colours live in `tokens.css`, so the palette can change without touching anything else. Tokens that nothing uses are not kept: `--moss` and the like are added to `tokens.css` when a feature first needs them (decided 2026-11-25).
 
 ### Frontend
 - CSS: `tokens.css` (colours, type and spacing), `base.css`, `components.css`, `pages.css`. No preprocessor.
@@ -185,6 +185,6 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 
 ## Open decisions (the developer's)
 - Thesis content: title, write-up and link (supplied later).
-- CV content: prompted for before Stage 4.
+- CV content for `cv.yml`: prompted for before Stage 2 (#22). The contact-free CV PDF: before Stage 4 (#62).
 - Cover images and media: prompted for before Stage 3.
 - Domain and exposure: before Stage 7.
