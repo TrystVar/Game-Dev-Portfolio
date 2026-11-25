@@ -1,14 +1,52 @@
+@{
+    var page = ViewContext.RouteData.Values["page"] as string;
+    var onHome = string.Equals(page, "/Index", StringComparison.OrdinalIgnoreCase);
+    var onCv = string.Equals(page, "/Cv", StringComparison.OrdinalIgnoreCase);
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Portfolio</title>
+    <title>@ViewData["Title"] - Parsa Fadaeikhedmat</title>
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
 </head>
 <body>
-    <main>
+    <header class="site-header">
+        <div class="site-header__inner">
+            <div class="site-brand">
+                <a class="site-brand__name" href="/">Parsa Fadaeikhedmat</a>
+                <span class="site-brand__sub">TrystVar on itch.io</span>
+            </div>
+            <nav class="site-nav" aria-label="Main">
+                <ul class="site-nav__list">
+                    <li><a class="site-nav__link" href="/" aria-current="@(onHome ? "page" : null)">Projects</a></li>
+                    <li><a class="site-nav__link" href="/cv" aria-current="@(onCv ? "page" : null)">CV</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <main id="main" class="site-main" tabindex="-1">
         @RenderBody()
     </main>
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <p class="site-footer__label">Contact</p>
+            <ul class="site-footer__list">
+                <li>
+                    <a class="link" href="https://trystvar.itch.io/" target="_blank" rel="noopener noreferrer">TrystVar on itch.io<span class="visually-hidden"> (opens in a new tab)</span></a>
+                </li>
+                <li>
+                    <a class="link" href="https://github.com/TrystVar" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
+                </li>
+                <li>
+                    <a class="link" href="https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>
+                </li>
+                <li class="site-footer__note">email hidden due to spam bots :(</li>
+            </ul>
+        </div>
+    </footer>
 </body>
 </html>

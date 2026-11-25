@@ -25,9 +25,9 @@ Source of games: https://trystvar.itch.io/
   - `/projects/{slug}`: a detail page that can be linked to directly, with media first, then roles, team, engine and context, highlights, the write-up, a "What I learned" section, and the project's links (itch.io, Steam, GitHub, video, press, and so on).
   - `/cv`: the CV as its own page, with a **Download PDF** button and icon at the top.
 - **Filtering:** by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod), generated from the content. Filtering happens on the server via the query string (e.g. `/?role=audio`), so it works without JS and the links can be shared. JS only makes it instant, without reloading the page.
-- **Frontend:** plain CSS with design tokens, and small ES modules for filtering and the theme toggle. No framework and no build step. Icons are inline SVG.
+- **Frontend:** plain CSS with design tokens, and a small ES module for filtering. No framework and no build step. Icons are inline SVG.
 - **Media:** cover images and GIFs or clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
-- **Privacy:** no analytics and no cookies. The theme choice is stored only in the visitor's browser (`localStorage`).
+- **Privacy:** no analytics and no cookies.
 - **CV PDF:** a file the developer uploads to `wwwroot/files/`. The site doesn't generate it.
 - **Hosting:** Docker with Caddy (HTTPS and security headers) and Cloudflare Tunnel with edge caching to cover short outages. Uptime monitoring with alerts. A static backup copy is optional.
 
@@ -43,7 +43,7 @@ Each module has one job and is tested on its own. A change should touch as few m
 | `Filtering` | Pure function: projects + query (`role`, `type`) → filtered list and available chips. | Models |
 | `Pages` | Razor Pages and partials (cards, link bar, icons). Render only, no business logic. | Repository, Filtering |
 | `wwwroot/css` | `tokens.css` (all colours), base, components, print. | nothing |
-| `wwwroot/js` | `filter.js` (mirrors the server filter rules), `theme.js`. Each works or is absent; neither is required. | nothing |
+| `wwwroot/js` | `filter.js` (mirrors the server filter rules). It works or is absent; it is not required. | nothing |
 | `deploy/` | Dockerfile, compose, Caddyfile, tunnel config. | the built app |
 
 ## Workflow (every feature)
@@ -110,8 +110,8 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
 - [x] Add `.gitignore`, `.editorconfig`, nullable, and analyzers treated as errors.
 - [x] Add CI that builds and tests on push (GitHub Actions).
-- [ ] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
-- [x] Add a CSS design-token file (colours, spacing, type) with light and dark themes.
+- [x] Set up the shared layout, header and nav (Projects, CV), and footer with contact links.
+- [x] Add a CSS design-token file (colours, spacing, type), dark only.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-1-done`.
 
 ## Stage 2: Content model (test-first)
@@ -143,10 +143,9 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 5: Interactivity and UX
 - [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
-- [ ] Light/dark toggle that saves the choice and respects `prefers-color-scheme`.
 - [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (GIFs paused or swapped for a still).
 - [ ] Responsive from 320px to desktop.
-- [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter, theme toggle and CV download.
+- [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
 
 ## Stage 6: Quality gates (before launch)
@@ -180,14 +179,18 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | Date | Change | Reason | Stages affected |
 |------|--------|--------|-----------------|
 | 2026-11-24 | Visual direction set: Option A, dark dithered background, retro Game Boy / Tower of Sacrifice accents | Developer's choice after mockups | 1, 3, 5 |
-| 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts | Chosen from the second round of mockups | 1, 3, 5 |
+| 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts (superseded: Silkscreen replaced by Pixelta, see the 2026-11-25 'Footer contact text and fonts' row) | Chosen from the second round of mockups | 1, 3, 5 |
 | 2026-11-25 | Added module boundaries, agent roles, a reflection-based feature loop and git checkpoints (per-feature commits, `stage-N-done` tags, rollback rules); replaces the old "Working rules" | Make each change reviewable, testable in isolation and reversible | All |
 | 2026-11-25 | Tester runs after the base implementation (and first, for bug reproduction); every commit, merge and tag needs the human developer's approval | Tests target real behaviour; the owner keeps control of history | All |
 | 2026-11-25 | Added `docs/git-workflow.md`: GitHub issues per plan item, milestones per stage, project board statuses tied to the feature loop; pushing also needs approval | Track progress outside the repo and keep Git steps consistent | All |
 | 2026-11-25 | Aligned plan, implementation prompt and git workflow: gates defined once, resume procedure (any stage), branch names per stage, rules for test, checkpoint and human-owned issues, plan ticks and board kept in step | The prompt can be pasted at any point and continue from the repo and board state | All |
 | 2026-11-25 | Start a new, empty session after every feature and stage checkpoint; the implementation prompt resumes from Git and GitHub | Keep each session's context small and focused; the repo and board hold all state | All |
 | 2026-11-25 | Checkpoints (approval and new session) only for large features and stages; small issues are committed and pushed to the stage branch automatically once gates and reviewer are green | Fewer interruptions for small changes; rollback points stay at meaningful boundaries | All |
-| 2026-11-25 | Design tokens: the light theme adds tokens (`--paper`, `--paper-2`, `--paper-3`, `--link-ink`, `--moss-deep`) beyond the seven approved palette values, because the design doc only says "paper-like". Raw `--accent` fails AA on paper (1.85:1), so light uses `--link-ink` for links. Text on `--dusk` fails AA (bone 4.48, mist 2.82, accent 3.96), so tag styling needs a decision before Stage 3 cards. Self-hosted fonts (Source Serif 4, Silkscreen) are still TBD; fallbacks are in use | Contrast computed against WCAG AA | 1, 3 |
+| 2026-11-25 | Design tokens: the light theme adds tokens (`--paper`, `--paper-2`, `--paper-3`, `--link-ink`, `--moss-deep`) beyond the seven approved palette values, because the design doc only says "paper-like". Raw `--accent` fails AA on paper (1.85:1), so light uses `--link-ink` for links. Text on `--dusk` fails AA (bone 4.48, mist 2.82, accent 3.96), so tag styling needs a decision before Stage 3 cards (superseded: decided, see the tag styling row and the design doc). Self-hosted fonts (Source Serif 4, Silkscreen) are still TBD; fallbacks are in use (superseded: see the 2026-11-25 'Footer contact text and fonts' row) | Contrast computed against WCAG AA | 1, 3 |
+| 2026-11-25 | Shared layout: the footer ships with itch.io, GitHub (https://github.com/TrystVar) and LinkedIn (https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/), supplied by the owner on 2026-11-25; the contact email is not published (the footer shows plain text instead, see the 2026-11-25 'Footer contact text and fonts' row). The links move into `site.yml` in Stage 2. The home page and `/cv` are labelled placeholders. `public partial class Program;` removed from `Program.cs` (ASP0027, not needed in .NET 10; tests still use `WebApplicationFactory<Program>`). The layout header is transparent with solid brand and nav panels so the dusk dither fade shows. Known: the light-theme fade has no tonal difference (from #13) | Facts only from the Stage 0 notes; visual direction | 1, 2 |
+| 2026-11-25 | Tag styling decided by the owner: tags/chips use `--night-2` as fill with a 2px `--dusk` border and `--bone`/`--accent` text (8.33:1 / 7.37:1), never text on a `--dusk` fill (bone 4.48, mist 2.82, accent 3.96 fail AA). This overrides the design doc's "dusk for tag backgrounds" wording; the design doc is not edited here (pending wording update, owner to request) (superseded: design doc updated 2026-11-25, see the Dark only row) | WCAG AA | 3, 5 |
+| 2026-11-25 | Dark only: light theme, theme toggle, `theme.js` and `prefers-color-scheme` handling removed from the design doc, plan, prompt and issues (#37 closed as not planned, #13 retitled); the tag styling decision (night-2 fill, 2px dusk border) is now in the design doc. Existing light-theme tokens in `tokens.css`, `base.css` `color-scheme` and their tests are removed by a follow-up code change in #12 | Owner can't preview or use a light theme; single theme keeps the site simple | 1, 5 |
+| 2026-11-25 | Footer contact text and fonts: the footer shows the text "email hidden due to spam bots :(" instead of a mailto link (owner's choice, to avoid spam bots); no email address is published in the site or the repo. Fonts are now self-hosted in wwwroot/fonts: Source Serif 4 Regular and Bold (SIL OFL, license shipped as OFL-SourceSerif4.txt) and Pixelta by Blankids Studio (replaces Silkscreen as the pixel font; use approved by the owner on 2026-11-25, and the owner confirmed the license is fine for personal use; the license text is not in the repo, see LICENSE-Pixelta.txt, to be re-verified for web embedding). The pixel font is applied to nav links, the brand tagline and the footer label only. Pixelta lacks the straight apostrophe, so avoid ' in pixel-font text. Follow-ups: woff2 conversion, preload and font size-adjust metrics in Stage 6/7 | Owner decision on the email and owner-supplied fonts; self-hosting avoids third-party requests | 1, 6, 7 |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).

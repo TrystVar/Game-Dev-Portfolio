@@ -31,14 +31,11 @@ public class TokensCssTests(WebApplicationFactory<Program> factory) : IClassFixt
     }
 
     [Fact]
-    public async Task Tokens_css_defines_dark_default_and_both_light_blocks()
+    public async Task Tokens_css_defines_the_dark_default_on_root()
     {
         var css = await GetTokensAsync();
 
         Assert.Contains(":root {", css);
-        Assert.Contains(":root[data-theme=\"light\"]", css);
-        Assert.Contains("@media (prefers-color-scheme: light)", css);
-        Assert.Contains(":root:not([data-theme=\"dark\"])", css);
     }
 
     [Fact]

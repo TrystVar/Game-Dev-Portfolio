@@ -14,26 +14,23 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         "--bg", "--surface", "--text", "--text-muted", "--border", "--link", "--focus-ring", "--on-accent", "--shadow-hard",
     ];
 
-    public static TheoryData<string> Themes => [.. TokenSheet.Themes];
-
-    public static TheoryData<string, string, string, double> ContrastPairs()
+    public static TheoryData<string, string, double> ContrastPairs()
     {
-        var data = new TheoryData<string, string, string, double>();
-        foreach (var theme in TokenSheet.Themes)
+        var data = new TheoryData<string, string, double>();
         {
-            data.Add(theme, "--text", "--bg", 4.5);
-            data.Add(theme, "--text", "--surface", 4.5);
-            data.Add(theme, "--text", "--surface-raised", 4.5);
-            data.Add(theme, "--text-muted", "--bg", 4.5);
-            data.Add(theme, "--text-muted", "--surface", 4.5);
-            data.Add(theme, "--text-muted", "--surface-raised", 4.5);
-            data.Add(theme, "--link", "--bg", 4.5);
-            data.Add(theme, "--link", "--surface", 4.5);
-            data.Add(theme, "--link", "--surface-raised", 4.5);
-            data.Add(theme, "--on-accent", "--accent-fill", 4.5);
-            data.Add(theme, "--focus-ring", "--bg", 3.0);
-            data.Add(theme, "--focus-ring", "--surface", 3.0);
-            data.Add(theme, "--border-strong", "--bg", 3.0);
+            data.Add("--text", "--bg", 4.5);
+            data.Add("--text", "--surface", 4.5);
+            data.Add("--text", "--surface-raised", 4.5);
+            data.Add("--text-muted", "--bg", 4.5);
+            data.Add("--text-muted", "--surface", 4.5);
+            data.Add("--text-muted", "--surface-raised", 4.5);
+            data.Add("--link", "--bg", 4.5);
+            data.Add("--link", "--surface", 4.5);
+            data.Add("--link", "--surface-raised", 4.5);
+            data.Add("--on-accent", "--accent-fill", 4.5);
+            data.Add("--focus-ring", "--bg", 3.0);
+            data.Add("--focus-ring", "--surface", 3.0);
+            data.Add("--border-strong", "--bg", 3.0);
         }
 
         return data;
@@ -98,7 +95,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     {
         var sheet = await GetSheetAsync();
 
-        Assert.Equal(hex, sheet.Own(TokenSheet.Dark)[name].ToLowerInvariant());
+        Assert.Equal(hex, sheet.Root()[name].ToLowerInvariant());
     }
 
     public static TheoryData<string, string> PaletteData => new()
@@ -112,62 +109,12 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         { "--accent", "#9bbc0f" },
     };
 
-    [Theory]
-    [InlineData(TokenSheet.LightExplicit)]
-    [InlineData(TokenSheet.LightMedia)]
-    public async Task Light_blocks_do_not_redefine_approved_palette(string theme)
-    {
-        var sheet = await GetSheetAsync();
-
-        Assert.Empty(sheet.Own(theme).Keys.Intersect(PaletteNames));
-    }
-
-    [Theory]
-    [MemberData(nameof(Themes))]
-    public async Task Required_semantic_tokens_are_defined_in_every_theme(string theme)
-    {
-        var effective = (await GetSheetAsync()).Effective(theme);
-
-        Assert.All(RequiredSemantic, name => Assert.True(effective.ContainsKey(name), $"{name} missing in {theme}"));
-    }
-
-    [Theory]
-    [InlineData(TokenSheet.LightExplicit)]
-    [InlineData(TokenSheet.LightMedia)]
-    public async Task Light_block_overrides_every_dark_semantic_alias(string theme)
-    {
-        // Dark semantic tokens are aliases (value is exactly var(--x)). A token missing from light would silently inherit dark.
-        var sheet = await GetSheetAsync();
-        var aliases = sheet.Own(TokenSheet.Dark)
-            .Where(kv => Regex.IsMatch(kv.Value, @"^var\(--[\w-]+\)$"))
-            .Select(kv => kv.Key)
-            .ToList();
-
-        var missing = aliases.Except(sheet.Own(theme).Keys).ToList();
-
-        Assert.Empty(missing);
-    }
-
-    [Theory]
-    [InlineData(TokenSheet.LightExplicit)]
-    [InlineData(TokenSheet.LightMedia)]
-    public async Task Light_block_defines_nothing_dark_does_not(string theme)
-    {
-        var sheet = await GetSheetAsync();
-
-        Assert.Empty(sheet.Own(theme).Keys.Except(sheet.Own(TokenSheet.Dark).Keys));
-    }
-
     [Fact]
-    public async Task Light_explicit_and_light_media_blocks_are_identical()
+    public async Task Required_semantic_tokens_are_defined()
     {
-        var sheet = await GetSheetAsync();
+        var root = (await GetSheetAsync()).Root();
 
-        var explicitBlock = sheet.Own(TokenSheet.LightExplicit).OrderBy(kv => kv.Key).ToList();
-        var mediaBlock = sheet.Own(TokenSheet.LightMedia).OrderBy(kv => kv.Key).ToList();
-
-        Assert.NotEmpty(explicitBlock);
-        Assert.Equal(explicitBlock, mediaBlock);
+        Assert.All(RequiredSemantic, name => Assert.True(root.ContainsKey(name), $"{name} missing"));
     }
 
     [Fact]
@@ -186,12 +133,10 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         Assert.Empty(undefinedNames);
     }
 
-    [Theory]
-    [MemberData(nameof(Themes))]
-    public async Task Every_var_reference_resolves_in_every_theme(string theme)
+    [Fact]
+    public async Task Every_var_reference_resolves()
     {
-        var sheet = await GetSheetAsync();
-        var effective = sheet.Effective(theme);
+        var effective = (await GetSheetAsync()).Root();
 
         var unresolved = new List<string>();
         foreach (var (name, value) in effective)
@@ -221,6 +166,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     [Fact]
     public async Task Tokens_css_has_no_font_face_or_imports_or_urls()
     {
+        // @font-face and url() belong in base.css; tokens.css stays pure custom properties.
         var css = await GetCssAsync();
 
         Assert.DoesNotContain("@font-face", css, StringComparison.OrdinalIgnoreCase);
@@ -228,16 +174,45 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         Assert.DoesNotContain("url(", css, StringComparison.OrdinalIgnoreCase);
     }
 
-    [Fact]
-    public void No_font_files_are_shipped()
+    [Theory]
+    [InlineData("SourceSerif4-Regular.ttf")]
+    [InlineData("SourceSerif4-Bold.ttf")]
+    [InlineData("Pixelta.ttf")]
+    public async Task Font_file_exists_on_disk_and_is_served_as_a_font(string file)
     {
-        var fontExtensions = new[] { ".woff", ".woff2", ".ttf", ".otf", ".eot" };
-        var wwwroot = Path.Combine(RepoPaths.WebRoot, "wwwroot");
+        Assert.True(File.Exists(Path.Combine(RepoPaths.WebRoot, "wwwroot", "fonts", file)));
 
-        var fonts = Directory.EnumerateFiles(wwwroot, "*", SearchOption.AllDirectories)
-            .Where(f => fontExtensions.Contains(Path.GetExtension(f).ToLowerInvariant()));
+        var response = await factory.CreateClient().GetAsync("/fonts/" + file);
 
-        Assert.Empty(fonts);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("font", response.Content.Headers.ContentType?.MediaType, StringComparison.OrdinalIgnoreCase);
+        Assert.True((await response.Content.ReadAsByteArrayAsync()).Length > 1000);
+    }
+
+    [Fact]
+    public async Task Base_css_declares_all_font_faces_with_swap_and_relative_urls()
+    {
+        var css = await factory.CreateClient().GetStringAsync("/css/base.css");
+
+        Assert.Equal(3, Regex.Count(css, "@font-face"));
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Source Serif 4"";[^}]*url\(""\.\./fonts/SourceSerif4-Regular\.ttf""\)[^}]*font-weight:\s*400;[^}]*font-style:\s*normal;[^}]*font-display:\s*swap", css);
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Source Serif 4"";[^}]*url\(""\.\./fonts/SourceSerif4-Bold\.ttf""\)[^}]*font-weight:\s*700;[^}]*font-style:\s*normal;[^}]*font-display:\s*swap", css);
+        Assert.Matches(@"@font-face\s*\{[^}]*font-family:\s*""Pixelta"";[^}]*url\(""\.\./fonts/Pixelta\.ttf""\)[^}]*font-weight:\s*400;[^}]*font-display:\s*swap", css);
+        Assert.DoesNotContain("fonts.googleapis", css, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Tokens_and_base_css_have_no_light_theme()
+    {
+        var client = factory.CreateClient();
+
+        foreach (var path in new[] { "/css/tokens.css", "/css/base.css" })
+        {
+            var css = await client.GetStringAsync(path);
+            Assert.DoesNotContain("data-theme", css, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("prefers-color-scheme", css, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotMatch(@"(?i)\blight\b", css);
+        }
     }
 
     [Fact]
@@ -253,7 +228,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     [Fact]
     public async Task Scales_and_font_tokens_exist_with_fallbacks()
     {
-        var root = (await GetSheetAsync()).Own(TokenSheet.Dark);
+        var root = (await GetSheetAsync()).Root();
 
         Assert.Equal("2px", root["--border-width"]);
         Assert.Contains("--dither-size", root.Keys);
@@ -261,7 +236,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         Assert.EndsWith("serif", root["--font-heading"]);
         Assert.StartsWith("system-ui", root["--font-body"]);
         Assert.EndsWith("sans-serif", root["--font-body"]);
-        Assert.StartsWith("\"Silkscreen\",", root["--font-label"]);
+        Assert.StartsWith("\"Pixelta\",", root["--font-label"]);
         Assert.EndsWith("monospace", root["--font-label"]);
         Assert.Contains(root.Keys, k => k.StartsWith("--space-", StringComparison.Ordinal));
         Assert.Contains(root.Keys, k => k.StartsWith("--text-", StringComparison.Ordinal) && root[k].EndsWith("rem", StringComparison.Ordinal));
@@ -270,7 +245,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
     [Fact]
     public async Task Spacing_scale_is_strictly_increasing()
     {
-        var root = (await GetSheetAsync()).Own(TokenSheet.Dark);
+        var root = (await GetSheetAsync()).Root();
 
         var values = root.Where(kv => kv.Key.StartsWith("--space-", StringComparison.Ordinal))
             .OrderBy(kv => int.Parse(kv.Key["--space-".Length..], System.Globalization.CultureInfo.InvariantCulture))
@@ -282,13 +257,13 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
 
     [Theory]
     [MemberData(nameof(ContrastPairs))]
-    public async Task Documented_pair_meets_wcag_contrast(string theme, string foreground, string background, double minimum)
+    public async Task Documented_pair_meets_wcag_contrast(string foreground, string background, double minimum)
     {
         var sheet = await GetSheetAsync();
 
-        var ratio = Wcag.Contrast(sheet.Resolve(theme, foreground), sheet.Resolve(theme, background));
+        var ratio = Wcag.Contrast(sheet.Resolve(foreground), sheet.Resolve(background));
 
-        Assert.True(ratio >= minimum, $"{theme}: {foreground} on {background} is {ratio:0.00}:1, needs {minimum}:1");
+        Assert.True(ratio >= minimum, $"{foreground} on {background} is {ratio:0.00}:1, needs {minimum}:1");
     }
 
     [Fact]
@@ -297,7 +272,7 @@ public partial class TokensCssCriteriaTests(WebApplicationFactory<Program> facto
         var sheet = await GetSheetAsync();
 
         // Figures recorded in the issue #13 criteria comment.
-        Assert.Equal(8.96, Wcag.Contrast(sheet.Resolve(TokenSheet.Dark, "--bone"), sheet.Resolve(TokenSheet.Dark, "--night")), 2);
+        Assert.Equal(8.96, Wcag.Contrast(sheet.Resolve("--bone"), sheet.Resolve("--night")), 2);
         Assert.Equal(21.0, Wcag.Contrast("#000000", "#ffffff"), 2);
     }
 

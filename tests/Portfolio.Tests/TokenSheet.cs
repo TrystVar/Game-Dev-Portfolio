@@ -6,19 +6,9 @@ namespace Portfolio.Tests;
 /// <summary>One CSS style rule: the at-rule it sits in ("" at top level), its selector and its declarations.</summary>
 internal sealed record CssRule(string Context, string Selector, IReadOnlyList<KeyValuePair<string, string>> Declarations);
 
-/// <summary>A minimal parser for tokens.css (style rules and one level of at-rule nesting) with var() resolution per theme.</summary>
+/// <summary>A minimal parser for tokens.css (style rules and one level of at-rule nesting) with var() resolution.</summary>
 internal sealed partial class TokenSheet
 {
-    public const string Dark = "dark";
-    public const string LightExplicit = "light-explicit";
-    public const string LightMedia = "light-media";
-
-    public static readonly string[] Themes = [Dark, LightExplicit, LightMedia];
-
-    private const string LightExplicitSelector = ":root[data-theme=\"light\"]";
-    private const string LightMediaContext = "@media (prefers-color-scheme: light)";
-    private const string LightMediaSelector = ":root:not([data-theme=\"dark\"])";
-
     private TokenSheet(string source, IReadOnlyList<CssRule> rules)
     {
         Source = source;
@@ -38,31 +28,22 @@ internal sealed partial class TokenSheet
         return new TokenSheet(text, rules);
     }
 
-    /// <summary>Custom properties declared by the theme's own blocks only (not inherited from the default).</summary>
-    public Dictionary<string, string> Own(string theme) => theme switch
+    /// <summary>Custom properties declared on the top-level :root rule (the only theme).</summary>
+    public Dictionary<string, string> Root()
     {
-        Dark => Collect(r => r.Context == string.Empty && r.Selector == ":root"),
-        LightExplicit => Collect(r => r.Context == string.Empty && r.Selector == LightExplicitSelector),
-        LightMedia => Collect(r => r.Context == LightMediaContext && r.Selector == LightMediaSelector),
-        _ => throw new ArgumentOutOfRangeException(nameof(theme)),
-    };
-
-    /// <summary>What the cascade yields for the theme: the dark default overlaid with the theme's own values.</summary>
-    public Dictionary<string, string> Effective(string theme)
-    {
-        var merged = Own(Dark);
-        foreach (var (name, value) in Own(theme))
+        var result = new Dictionary<string, string>();
+        foreach (var declaration in Rules.Where(r => r.Context == string.Empty && r.Selector == ":root").SelectMany(r => r.Declarations))
         {
-            merged[name] = value;
+            result[declaration.Key] = declaration.Value;
         }
 
-        return merged;
+        return result;
     }
 
-    public string Resolve(string theme, string name)
+    public string Resolve(string name)
     {
-        var effective = Effective(theme);
-        var value = effective[name];
+        var root = Root();
+        var value = root[name];
         for (var depth = 0; depth < 20; depth++)
         {
             var match = WholeVarPattern().Match(value);
@@ -71,7 +52,7 @@ internal sealed partial class TokenSheet
                 return value;
             }
 
-            value = effective[match.Groups[1].Value];
+            value = root[match.Groups[1].Value];
         }
 
         throw new InvalidOperationException($"var() cycle while resolving {name}");
@@ -79,17 +60,6 @@ internal sealed partial class TokenSheet
 
     public IEnumerable<string> AllDeclaredNames() =>
         Rules.SelectMany(r => r.Declarations).Select(d => d.Key).Distinct();
-
-    private Dictionary<string, string> Collect(Func<CssRule, bool> filter)
-    {
-        var result = new Dictionary<string, string>();
-        foreach (var declaration in Rules.Where(filter).SelectMany(r => r.Declarations))
-        {
-            result[declaration.Key] = declaration.Value;
-        }
-
-        return result;
-    }
 
     private static void ParseBlock(string text, ref int index, string context, List<CssRule> rules, bool nested)
     {

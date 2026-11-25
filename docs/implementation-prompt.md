@@ -100,7 +100,7 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 - **Stage 2, Content model:** the loader, validation and the _template folder exist. The home page lists all non-draft projects as plain text cards (title, roles, links) in the right order. Breaking a field in a project makes startup fail with a clear message.
 - **Stage 3, Projects:** the styled card grid with covers, server-side filters (?role=, ?type=), and /projects/{slug} detail pages with media, highlights, write-up and the link bar. Unknown slugs and drafts return 404. Playwright and axe run in CI.
 - **Stage 4, CV:** the /cv page with the Download PDF button and icon at the top, and a print stylesheet.
-- **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, the light/dark toggle, skip link and focus states, reduced motion, and a responsive layout down to 320px.
+- **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, skip link and focus states, reduced motion, and a responsive layout down to 320px.
 - **Stage 6, Quality gates:** zero axe violations, Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.
 - **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, tunnel and DNS placeholders, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
 - **Stage 8, Launch:** meta and Open Graph tags, favicon, and a final link and content check.
