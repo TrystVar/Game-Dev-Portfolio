@@ -21,7 +21,7 @@ Rules:
 - Filtering must work server-side without JS; JS only makes it instant.
 - Never invent project content. Missing facts stay "TBD" and get flagged.
 - Unfinished features are absent, never broken. The site must run after every change.
-- Never commit, merge, tag, revert or reset without explicit approval from the human developer. When ready, show the gate output and a proposed commit message, then wait.
+- Never commit, push, merge, tag, revert or reset without explicit approval from the human developer. When ready, show the gate output and a proposed commit message, then wait.
 - Docs belong to the documenter; only tick plan items you verified.
 
 Before reporting done, run and show real output for `dotnet build` (0 warnings), `dotnet test` and `dotnet format --verify-no-changes`.

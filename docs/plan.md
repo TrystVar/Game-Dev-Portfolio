@@ -48,7 +48,7 @@ Each module has one job and is tested on its own. A change should touch as few m
 
 ## Workflow (every feature)
 
-**Commit rule (always true):** nothing is committed, merged or tagged without explicit approval from the human developer (the site owner). Agents prepare the change, show the gate output and the proposed commit message, then ask. No agent commits on its own.
+**Commit rule (always true):** nothing is committed, pushed, merged or tagged without explicit approval from the human developer (the site owner). Agents prepare the change, show the gate output and the proposed commit message, then ask. No agent commits on its own.
 
 ### Agent roles (multi-agent collaboration)
 Each agent owns one responsibility and hands off to the next. No agent does another's job. "Developer agent" below means `.claude/agents/developer.md`; "the human developer" means the site owner.
@@ -74,6 +74,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 Bug fixes use the same loop from step 5: the tester first reproduces the bug as a failing test, the developer agent fixes the root cause, then review, document and checkpoint.
 
 ### Checkpointing (rollback points)
+Git and GitHub details (branches, board statuses, issues, commit messages) are in `docs/git-workflow.md`. Each unchecked item below has a matching GitHub issue.
 - Work on a branch per stage: `stage-N-<topic>`. `main` only ever holds validated states.
 - **Feature checkpoint:** once step 8 is done, the gates are green (build, tests, format) and the reviewer verdict is Yes, the proposed commit is shown to the human developer and made only after they approve it. Never commit a red state; work in progress stays uncommitted.
 - **Stage checkpoint:** at the end of each stage, run the refactoring pass (remove duplication, fix naming, clear analyzer warnings, `dotnet format`, all tests green with no behaviour change), have the reviewer review `git diff main...HEAD`, then, with the human developer's approval, merge to `main` and tag it `stage-N-done`.
@@ -167,6 +168,7 @@ Bug fixes use the same loop from step 5: the tester first reproduces the bug as 
 | 2026-11-24 | Final palette: Tower of Sacrifice colours with a Game Boy green accent (#9bbc0f), plus self-hosted Source Serif 4 and Silkscreen fonts | Chosen from the second round of mockups | 1, 3, 5 |
 | 2026-11-25 | Added module boundaries, agent roles, a reflection-based feature loop and git checkpoints (per-feature commits, `stage-N-done` tags, rollback rules); replaces the old "Working rules" | Make each change reviewable, testable in isolation and reversible | All |
 | 2026-11-25 | Tester runs after the base implementation (and first, for bug reproduction); every commit, merge and tag needs the human developer's approval | Tests target real behaviour; the owner keeps control of history | All |
+| 2026-11-25 | Added `docs/git-workflow.md`: GitHub issues per plan item, milestones per stage, project board statuses tied to the feature loop; pushing also needs approval | Track progress outside the repo and keep Git steps consistent | All |
 
 ## Open items
 - Roles are recorded. Team, engine, duration and criteria evidence are still needed (Stage 0).
