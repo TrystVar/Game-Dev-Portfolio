@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Portfolio.Web.Content.Media;
+using Portfolio.Web.Content.Repository;
 
 namespace Portfolio.Tests;
 
@@ -25,7 +26,7 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_dir, "sub"));
         File.WriteAllText(
             Path.Combine(_dir, "index.md"),
-            "---\ntitle: alpha\nslug: alpha\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.webp\ncoverAlt: a\ndraft: false\n---\nBody\n");
+            "---\ntitle: alpha\nslug: alpha\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.png\ncoverAlt: a\ndraft: false\n---\nBody\n");
         File.WriteAllBytes(Path.Combine(_dir, "cover.png"), _png);
     }
 
@@ -249,7 +250,7 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
     }
 
     [SkippableOnWindowsFact]
-    public async Task A_symlinked_slug_folder_is_not_served()
+    public void A_symlinked_slug_folder_is_not_served()
     {
         var real = Path.Combine(_outside, "real-project");
         Directory.CreateDirectory(real);
@@ -258,9 +259,53 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
         Directory.Delete(_dir, recursive: true);
         Directory.CreateSymbolicLink(_dir, real);
 
-        var response = await Client().GetAsync("/media/alpha/cover.png");
+        // The project's cover now passes through a link, so startup refuses (nothing is ever served).
+        var ex = Assert.ThrowsAny<Exception>(() => Client());
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var inner = Flatten(ex).OfType<ContentValidationException>().Single();
+        var error = Assert.Single(inner.Errors);
+        Assert.Equal("cover", error.Field);
+        Assert.Contains("symbolic link", error.Message);
+    }
+
+    [SkippableOnWindowsFact]
+    public async Task A_valid_project_with_a_symlinked_unreferenced_subfolder_and_file_serves_only_real_files()
+    {
+        Directory.CreateSymbolicLink(Path.Combine(_dir, "linked-dir"), _outside);
+        File.CreateSymbolicLink(Path.Combine(_dir, "linked.png"), Path.Combine(_outside, "outside.png"));
+
+        var client = Client();
+
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/media/alpha/cover.png")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/alpha/linked.png")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/alpha/linked-dir/outside.png")).StatusCode);
+    }
+
+    [SkippableOnWindowsFact]
+    public void The_provider_itself_refuses_a_symlinked_slug_folder()
+    {
+        var projects = Path.Combine(_root, "projects");
+        var real = Path.Combine(_outside, "real-project");
+        Directory.CreateDirectory(real);
+        File.WriteAllBytes(Path.Combine(real, "cover.png"), _png);
+        Directory.CreateSymbolicLink(Path.Combine(projects, "linked"), real);
+
+        using var provider = new ProjectMediaFileProvider(projects, _ => true);
+
+        Assert.False(provider.GetFileInfo("/linked/cover.png").Exists);
+        Assert.True(provider.GetFileInfo("/alpha/cover.png").Exists);
+    }
+
+    private static IEnumerable<Exception> Flatten(Exception ex)
+    {
+        for (var e = ex; e is not null; e = e.InnerException!)
+        {
+            yield return e;
+            if (e.InnerException is null)
+            {
+                yield break;
+            }
+        }
     }
 
     [SkippableOnWindowsFact]
@@ -313,13 +358,13 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
     public async Task Traversal_from_one_project_slug_does_not_reach_another_projects_files()
     {
         // A second project's file must not be reachable through the first project's slug.
-        var other = Path.Combine(_root, "projects", "beta");
+        var other = Path.Combine(_root, "projects", "_beta");
         Directory.CreateDirectory(other);
         File.WriteAllBytes(Path.Combine(other, "secret.png"), _png);
 
-        // HttpClient/Kestrel may collapse ".." before routing, so the URL can end up as /media/beta/secret.png;
-        // beta has no index.md and so is not a visible project. Either way the answer is 404.
-        var response = await Client().GetAsync("/media/alpha/../beta/secret.png");
+        // HttpClient or Kestrel may collapse ".." before routing, so the request can become /media/_beta/secret.png.
+        // Either way the answer must be 404.
+        var response = await Client().GetAsync("/media/alpha/../_beta/secret.png");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

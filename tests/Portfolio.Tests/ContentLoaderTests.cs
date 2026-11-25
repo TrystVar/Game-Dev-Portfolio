@@ -22,6 +22,7 @@ public sealed class ContentLoaderTests : IDisposable
         File.WriteAllText(
             Path.Combine(dir, "index.md"),
             $"---\ntitle: {(title == "" ? slug : title)}\nslug: {slug}\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.webp\ncoverAlt: a\n{extra}\n---\nBody of {slug}\n");
+        File.WriteAllText(Path.Combine(dir, "cover.webp"), "bytes");
     }
 
     private IContentStore LoadClean()

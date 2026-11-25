@@ -27,8 +27,11 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
     private static string Index(string slug, string title = "", string extra = "") =>
         $"---\ntitle: {(title == "" ? slug : title)}\nslug: {slug}\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.webp\ncoverAlt: a\n{extra}\n---\nBody {slug}\n";
 
-    private void AddProject(string folder, string slug, string title = "", string extra = "") =>
+    private void AddProject(string folder, string slug, string title = "", string extra = "")
+    {
         Write($"projects/{folder}/index.md", Index(slug, title, extra));
+        Write($"projects/{folder}/cover.webp", "bytes");
+    }
 
     // --- file encodings on disk -----------------------------------------------------------
 
@@ -39,6 +42,7 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
         Write("site.yml", "name: Åsa\r\ntagline: T\r\nintro: I\r\n", bom);
         Write("cv.yml", "experience:\r\n  - {title: T, organisation: O, place: P, start: 2020, end: Present}\r\n", bom);
         Write("projects/a/index.md", Index("a", extra: "year: 2024").Replace("\n", "\r\n"), bom);
+        Write("projects/a/cover.webp", "bytes");
 
         var result = ContentLoader.Load(_root);
 
@@ -52,12 +56,12 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
     [Fact]
     public void Unicode_titles_and_folder_names_load()
     {
-        AddProject("spel-åäö", "spel", "Ärlig Spelare 🎮");
+        AddProject("spel-åäö", "spel-åäö", "Ärlig Spelare 🎮");
 
         var result = ContentLoader.Load(_root);
 
         Assert.Empty(result.Errors);
-        Assert.Equal("Ärlig Spelare 🎮", result.Store.GetProject("spel")!.Title);
+        Assert.Equal("Ärlig Spelare 🎮", result.Store.GetProject("spel-åäö")!.Title);
     }
 
     // --- folder handling ------------------------------------------------------------------
@@ -380,14 +384,19 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
     }
 
     [Fact]
-    public void Duplicate_slugs_are_not_an_error_here_and_lookup_returns_the_first_in_display_order()
+    public void Duplicate_slugs_are_reported_and_lookup_returns_the_first_in_display_order()
     {
         AddProject("a", "dup", "Zed");
         AddProject("b", "dup", "Alpha");
 
         var result = ContentLoader.Load(_root);
 
-        Assert.Empty(result.Errors);
+        // Folders "a" and "b" both claim slug "dup": two slug-mismatch errors plus one separate duplicate error.
+        Assert.Equal(3, result.Errors.Count);
+        Assert.All(result.Errors, e => Assert.Equal("slug", e.Field));
+        Assert.Equal(2, result.Errors.Count(e => e.Message.Contains("must match the folder name", StringComparison.Ordinal)));
+        var duplicate = Assert.Single(result.Errors, e => e.Message.Contains("duplicate", StringComparison.Ordinal));
+        Assert.EndsWith("b/index.md", duplicate.File.Replace('\\', '/'));
         Assert.Equal(2, result.Store.Projects.Count);
         Assert.Equal("Alpha", result.Store.GetProject("dup")!.Title);
     }

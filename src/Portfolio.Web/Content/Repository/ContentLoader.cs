@@ -1,5 +1,6 @@
 using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Parsing;
+using Portfolio.Web.Content.Validation;
 
 namespace Portfolio.Web.Content.Repository;
 
@@ -23,6 +24,13 @@ public static class ContentLoader
     private static List<Project> LoadProjects(string projectsDir, List<ContentError> errors)
     {
         var projects = new List<Project>();
+        var sources = new List<ProjectSource>();
+        if (File.Exists(projectsDir))
+        {
+            errors.Add(new ContentError(projectsDir, string.Empty, "must be a folder, but it is a file"));
+            return projects;
+        }
+
         if (!Directory.Exists(projectsDir))
         {
             return projects;
@@ -68,10 +76,13 @@ public static class ContentLoader
             errors.AddRange(result.Errors);
             if (!result.IsDraft && result.Project is not null)
             {
-                projects.Add(result.Project with { Folder = Path.GetFileName(dir) });
+                var project = result.Project with { Folder = Path.GetFileName(dir) };
+                projects.Add(project);
+                sources.Add(new ProjectSource(file, dir, project));
             }
         }
 
+        errors.AddRange(ContentValidator.ValidateProjects(sources, File.Exists));
         return projects;
     }
 

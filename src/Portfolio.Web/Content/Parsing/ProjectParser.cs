@@ -98,6 +98,12 @@ public static class ProjectParser
         var label = f.RequiredString("label");
         var url = f.RequiredString("url");
         var kind = f.RequiredEnum<LinkKind>("kind");
+        if (url is not null && !(Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0))
+        {
+            f.Error("url", "must be an absolute https:// URL");
+            return null;
+        }
+
         return label is null || url is null || kind is null ? null : new ProjectLink { Label = label, Url = url, Kind = kind.Value };
     }
 

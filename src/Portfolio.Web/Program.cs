@@ -9,11 +9,16 @@ builder.Services.AddRazorPages();
 var contentRoot = ProjectMediaExtensions.ResolveContentRoot(
     builder.Configuration, builder.Environment.ContentRootPath);
 
-// Errors are ignored here; #18 (content validation) reuses this store and decides how to report them.
-var content = ContentLoader.Load(contentRoot).Store;
+// Throws (so the site does not start) when content has errors; the message names every file and field.
+var content = ContentStartup.LoadOrThrow(contentRoot);
 builder.Services.AddSingleton(content);
 
 var app = builder.Build();
+
+if (!ContentStartup.IsConfigured(contentRoot))
+{
+    ContentStartup.LogNotConfigured(app.Logger, Path.Combine(contentRoot, "projects"));
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

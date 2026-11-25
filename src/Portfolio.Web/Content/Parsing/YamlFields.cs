@@ -194,5 +194,5 @@ internal sealed class YamlFields
 
     private bool HasKey(string name) => _node.Children.ContainsKey(name);
 
-    private void Error(string name, string message) => _errors.Add(new ContentError(_file, _prefix + name, message));
+    internal void Error(string name, string message) => _errors.Add(new ContentError(_file, _prefix + name, message));
 }

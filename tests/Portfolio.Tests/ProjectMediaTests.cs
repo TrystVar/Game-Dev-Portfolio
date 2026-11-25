@@ -35,7 +35,7 @@ public sealed class ProjectMediaTests : IDisposable
         Directory.CreateDirectory(Path.Combine(dir, "sub"));
         File.WriteAllText(
             Path.Combine(dir, "index.md"),
-            $"---\ntitle: {slug}\nslug: {slug}\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.webp\ncoverAlt: a\ndraft: {(draft ? "true" : "false")}\n---\nBody\n");
+            $"---\ntitle: {slug}\nslug: {slug}\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\ncover: cover.png\ncoverAlt: a\ndraft: {(draft ? "true" : "false")}\n---\nBody\n");
         File.WriteAllBytes(Path.Combine(dir, "cover.png"), _png);
         File.WriteAllBytes(Path.Combine(dir, "clip.mp4"), _png);
         File.WriteAllBytes(Path.Combine(dir, "sub", "shot.webp"), _png);
@@ -131,23 +131,22 @@ public sealed class ProjectMediaTests : IDisposable
     }
 
     [Fact]
-    public async Task Does_not_serve_a_draft_folder_through_the_slug_of_a_published_project_in_another_folder()
+    public async Task Does_not_serve_a_draft_folder()
     {
-        AddProject("foo", "bar");
-        AddProject("bar", "bar-draft", draft: true);
+        AddProject("bar", "bar");
+        AddProject("foo", "foo", draft: true);
 
-        Assert.Equal(HttpStatusCode.NotFound, (await Client().GetAsync("/media/bar/cover.png")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client().GetAsync("/media/foo/cover.png")).StatusCode);
     }
 
     [Fact]
-    public async Task Does_not_serve_a_published_project_whose_slug_differs_from_its_folder()
+    public void Does_not_start_when_a_slug_differs_from_its_folder()
     {
         AddProject("foo", "bar");
 
-        var client = Client();
+        var ex = Assert.ThrowsAny<Exception>(() => Client());
 
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/foo/cover.png")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/bar/cover.png")).StatusCode);
+        Assert.Contains("field 'slug'", ex.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]

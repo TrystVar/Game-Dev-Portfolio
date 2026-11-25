@@ -118,7 +118,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
 - [x] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
 - [x] Serve project images from `content/projects/<slug>/` through a static-file mapping. Served at `/media/<slug>/<file>` from `Content:Root` (default `content`, Development `../../content`, env var `Content__Root`). Only `.webp .jpg .jpeg .png .gif .mp4`; never drafts, `_`-prefixed folders, hidden files or symlinks; 30-day cache.
-- [ ] Add startup validation that refuses to start on bad content and names the file and field.
+- [x] Add startup validation that refuses to start on bad content and names the file and field. Startup throws one aggregated `ContentValidationException` (file and field per error). Checks: https URLs, slug equals folder name, duplicate slug, solo/team rule, team format, cover and media exist, allowed media extension, path segment rules, no symlinks. TEMPORARY exemption: a missing `content/projects` folder starts empty with a warning; to be removed in #22 (the design says startup fails on bad content).
 - [ ] Unit tests: happy path, missing fields, bad or non-https URL, unknown link kind, duplicate slug, missing cover, draft hidden, ordering and featured, empty folder.
 - [ ] Integration test: adding a fixture project folder makes it appear, and removing it makes it disappear, with no code change.
 - [ ] Write `content/README.md` with field docs and a copy-paste project template.
@@ -199,6 +199,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Repository README added to the plan as a Stage 8 item (#63) | Owner agreed; no README existed and none was planned | 8 |
 | 2026-11-25 | `site.yml` gets a `tagline` ("Game developer") replacing the hard-coded "TrystVar on itch.io" line under the name; LinkedIn is a `website` link (no new link kind); validation requires `team: solo` when `type: solo` | Owner decisions while building Stage 2 models | 2, 3 |
 | 2026-11-25 | Markdig is not added in Stage 2: `Content/Parsing` uses YamlDotNet only and keeps the raw Markdown body in `Project.Body`; Markdig and sanitised rendering move to the Stage 3 Pages work | Avoid an unused dependency | 2, 3 |
+| 2026-11-25 | Deviation from the design (startup fails on bad content): a missing `content/projects` folder temporarily starts the site empty with a warning; to be removed in #22 | Stage 1 and test setups have no content yet | 2 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
