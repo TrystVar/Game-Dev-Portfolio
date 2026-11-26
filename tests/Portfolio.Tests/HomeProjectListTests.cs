@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
+using Portfolio.Web.Content.Media;
 using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Repository;
 
@@ -66,7 +67,7 @@ public class HomeProjectListTests(WebApplicationFactory<Program> factory) : ICla
         foreach (var (project, card) in Store.Projects.Where(p => p.Size == ProjectSize.Full).Zip(cards))
         {
             var img = Regex.Match(card, @"<img\s([^>]*)>").Groups[1].Value;
-            Assert.Equal($"/media/{project.Slug}/{project.Cover}", TestSite.Attr(img, "src"));
+            Assert.Equal(MediaUrl.For(project.Slug, project.Cover!), TestSite.Attr(img, "src"));
             Assert.Equal(project.CoverAlt, WebUtility.HtmlDecode(TestSite.Attr(img, "alt")));
             Assert.Equal("lazy", TestSite.Attr(img, "loading"));
             Assert.Equal("1280", TestSite.Attr(img, "width"));

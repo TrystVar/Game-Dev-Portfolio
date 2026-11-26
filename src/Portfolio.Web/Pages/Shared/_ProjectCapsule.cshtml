@@ -2,7 +2,7 @@
 @model Project
 
 <article class="project-capsule">
-    <h3 class="project-capsule__title"><a class="project-capsule__link" href="/projects/@Model.Slug">@Model.Title</a></h3>
+    <h3 class="project-capsule__title"><a class="project-capsule__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h3>
     @if (Model.Roles.Count > 0)
     {
         <ul class="project-capsule__roles">

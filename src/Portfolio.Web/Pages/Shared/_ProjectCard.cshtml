@@ -1,13 +1,14 @@
+@using Portfolio.Web.Content.Media
 @using Portfolio.Web.Content.Models
 @model Project
 
 <article class="project-card">
     @if (Model.Cover is not null)
     {
-        <img class="project-card__cover" src="/media/@Model.Slug/@Model.Cover" alt="@Model.CoverAlt" width="1280" height="720" loading="lazy">
+        <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="lazy">
     }
     <div class="project-card__body">
-        <h2 class="project-card__title"><a class="project-card__link" href="/projects/@Model.Slug">@Model.Title</a></h2>
+        <h2 class="project-card__title"><a class="project-card__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h2>
         @if (Model.Roles.Count > 0)
         {
             <ul class="project-card__roles">

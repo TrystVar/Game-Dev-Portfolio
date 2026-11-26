@@ -17,7 +17,7 @@ public static class MediaBlock
 
         var items = new List<MediaBlockItem>();
         var hasCover = !string.IsNullOrWhiteSpace(project.Cover);
-        var poster = hasCover ? Url(project.Slug, project.Cover!) : null;
+        var poster = hasCover ? MediaUrl.For(project.Slug, project.Cover!) : null;
         if (hasCover)
         {
             items.Add(new MediaBlockItem(MediaKind.Image, poster!, AltOrFallback(project.CoverAlt, project.Title), null));
@@ -30,15 +30,12 @@ public static class MediaBlock
                 continue;
             }
 
-            var src = media.Kind == MediaKind.Youtube ? media.Src : Url(project.Slug, media.Src);
+            var src = media.Kind == MediaKind.Youtube ? media.Src : MediaUrl.For(project.Slug, media.Src);
             items.Add(new MediaBlockItem(media.Kind, src, AltOrFallback(media.Alt, project.Title), media.Kind == MediaKind.Video ? poster : null));
         }
 
         return items;
     }
-
-    private static string Url(string slug, string file) =>
-        $"{ProjectMediaExtensions.RequestPath}/{Uri.EscapeDataString(slug)}/{string.Join('/', file.Split('/').Select(Uri.EscapeDataString))}";
 
     private static string AltOrFallback(string? alt, string title) =>
         string.IsNullOrWhiteSpace(alt) ? title : alt;
