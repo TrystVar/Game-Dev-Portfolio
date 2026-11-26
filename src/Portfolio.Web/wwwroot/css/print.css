@@ -18,6 +18,7 @@ body {
 
 body::before,
 body::after,
+.dither-bg,
 .site-header,
 .site-footer,
 .skip-link,

@@ -6,17 +6,19 @@
 
 :root {
   /* Palette (approved, do not edit without the design doc) */
-  --night: #171a24;
-  --night-2: #1d2030;
-  /* Text on --dusk fails AA (bone 4.48, mist 2.82, accent 3.96): never a fill behind text; used for borders, shadow and the dither fade (design doc, Visual direction). */
-  --dusk: #4f485e;
-  --bone: #bebc99;
-  --mist: #95919e;
-  --accent: #9bbc0f;
+  --night: #13222b;
+  --night-2: #1b303b;
+  --night-0: #0a1318;
+  /* Border teal: a fill behind text is never used. Also the dither colour's base hue. */
+  --dusk: #5f8a99;
+  --dither: #2a4d5e;
+  --bone: #dce6e0;
+  --mist: #98b0b6;
+  --accent: #f0a860;
 
   /* Semantic colours */
   --bg: var(--night);
-  --bg-dither: var(--night-2);
+  --bg-dither: var(--dither);
   --dither-fade: var(--dusk);
   --surface: var(--night);
   --text: var(--bone);
@@ -25,7 +27,7 @@
   --border-strong: var(--mist);
   --link: var(--accent);
   --focus-ring: var(--accent);
-  --shadow-color: var(--dusk);
+  --shadow-color: var(--night-0);
   --shadow-hard: 4px 4px 0 var(--shadow-color);
 
   /* Spacing (4px base) */
@@ -54,6 +56,10 @@
   --border-width: 2px;
   --dither-tile: 4px;
   --step: 2px;
+  --dither-cell: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
 }
 
 /*
@@ -64,6 +70,8 @@
   :root {
     --night: #fff;
     --night-2: #fff;
+    --night-0: #fff;
+    --dither: #fff;
     --dusk: #999;
     --bone: #000;
     --mist: #444;

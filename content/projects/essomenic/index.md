@@ -7,6 +7,7 @@ roles:
   - Sound designer
   - Project manager
   - Programmer
+  - Game designer
 team: 4
 engine: Godot
 context: "Brygd Interactive, a longer project built on Requisition: Nostalgium"
