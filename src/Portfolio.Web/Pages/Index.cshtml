@@ -17,6 +17,7 @@ else
 {
     <p class="intro-lead">@Model.Intro</p>
 }
+<div id="project-view">
 @if (Model.RoleChips.Count > 0 || Model.TypeChips.Count > 0)
 {
     <div class="filter-bar" role="group" aria-label="Filter projects">
@@ -65,3 +66,4 @@ else
         </div>
     </section>
 }
+</div>
