@@ -37,6 +37,7 @@ public class HomeProjectListTests(WebApplicationFactory<Program> factory) : ICla
     public void Full_and_mini_lists_are_disjoint_and_together_are_every_visible_project()
     {
         var model = new Portfolio.Web.Pages.IndexModel(Store);
+        model.OnGet(null, null);
 
         Assert.Empty(model.FullProjects.Select(p => p.Slug).Intersect(model.MiniProjects.Select(p => p.Slug)));
         Assert.Equal(
@@ -109,7 +110,8 @@ public class HomeProjectListTests(WebApplicationFactory<Program> factory) : ICla
     {
         var main = await MainAsync();
 
-        Assert.Equal(Store.Projects.Count, TestSite.Anchor().Count(main));
+        Assert.Equal(Store.Projects.Count, TestSite.Anchor().Matches(main).Count(m => TestSite.Attr(m.Groups[1].Value, "href").StartsWith("/projects/", StringComparison.Ordinal)));
+        Assert.DoesNotContain("href=\"http", main);
         Assert.DoesNotContain("target=\"_blank\"", main);
     }
 }

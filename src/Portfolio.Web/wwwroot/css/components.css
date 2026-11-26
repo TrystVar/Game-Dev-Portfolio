@@ -324,3 +324,76 @@
     transform: translateY(calc(-1 * var(--step)));
   }
 }
+
+/* Filter bar: server-side links (work without JS); the active chip is marked with aria-current. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block: var(--space-4);
+}
+
+.filter-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-bar__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-label);
+}
+
+.filter-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  text-decoration: none;
+}
+
+.filter-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.filter-chip[aria-current="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--night);
+}
+
+.filter-chip:focus-visible,
+.filter-bar__clear:focus-visible,
+.filter-empty a:focus-visible {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--step);
+}
+
+.filter-bar__clear {
+  color: var(--link);
+  font-family: var(--font-label);
+}
+
+.filter-empty {
+  margin-block: var(--space-5);
+  color: var(--text-muted);
+}
+
+.filter-empty a {
+  color: var(--link);
+}

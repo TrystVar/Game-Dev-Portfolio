@@ -146,7 +146,7 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 A fixed map in code: Design (game designer, concept artist), Programming (programmer, developer), Art (3D artist, artist), Audio (sound designer, composer), Management (project manager). Unknown roles are still shown on cards but don't produce a filter. The validator logs a warning for them.
 
 ### Filtering
-`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server and renders the result, so it works without JS and the links can be shared. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
+`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server and renders the result, so it works without JS and the links can be shared. A parameter can be repeated (`?role=audio&role=art`): values within one group combine with OR (a project matches if it fits any of them), and the two groups (role, type) combine with AND. Chips toggle: an inactive chip adds its value, an active chip removes only its own value. Unknown values are ignored. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
 
 ### Visual direction (chosen: "A, dark and dithered")
 - **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.

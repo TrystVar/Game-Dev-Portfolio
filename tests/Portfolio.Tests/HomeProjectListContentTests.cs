@@ -220,11 +220,13 @@ public sealed class HomeProjectListContentTests : IDisposable
         var (status, main) = await GetHomeAsync(FactoryWithProjects(p => p with { Roles = [], Tags = [], Links = [] }));
 
         Assert.Equal(HttpStatusCode.OK, status);
+        // Skip the intro/filter markup: only the project cards are checked for stray lists and labels.
+        var projects = main[main.IndexOf("<article", StringComparison.Ordinal)..];
         Assert.Equal("Bare Project", Assert.Single(Headings(main)));
-        Assert.DoesNotContain("Roles", main);
-        Assert.DoesNotContain("<ul", main);
-        Assert.DoesNotContain("<li", main);
-        Assert.Single(TestSite.Anchor().Matches(main));
+        Assert.DoesNotContain("Roles", projects);
+        Assert.DoesNotContain("<ul", projects);
+        Assert.DoesNotContain("<li", projects);
+        Assert.Single(TestSite.Anchor().Matches(projects));
     }
 
     [Fact]

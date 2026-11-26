@@ -60,11 +60,11 @@ Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count 
 | `title` | yes | text | Project name. |
 | `slug` | yes | text | Must equal the folder name exactly, and be unique. Used in the URL `/projects/<slug>`. |
 | `tagline` | yes | text | One line. |
-| `roles` | yes | list of text | Your roles, at least one, for example `Programmer`. Roles feed the role filters. |
+| `roles` | yes | list of text | Your roles, at least one, for example `Programmer`. Roles feed the role filters through a fixed role-to-group map (design doc); a role not in the map still shows on cards but makes no chip. Matching ignores letter case and surrounding spaces. |
 | `team` | yes | `solo` or whole number | Team size. `solo` (lower-case only, compared case-sensitively), or a whole number of 1 or more. |
 | `engine` | yes | text | Free text, for example `Godot`. |
 | `context` | yes | text | Where it was made, for example a jam or course name. |
-| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter (chips Solo, Team, Mod, Thesis). Any letter case is accepted. `solo` requires `team: solo`. |
+| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter (chips Solo, Team, Mod, Thesis; a chip appears only if a published project has that type, so Thesis shows once the thesis is no longer a draft). Shared links can repeat a parameter (for example `?role=audio&role=art`) to match any of those values. Any letter case is accepted. `solo` requires `team: solo`. |
 | `size` | no | `full` or `mini` | Default `full`. A `mini` project has no cover or media: it shows as a small capsule below the card grid and links to a detail page without images. Any other value fails startup. |
 | `cover` | yes for `full` | file name | Cover image, a file inside the project folder (see Media files). Optional for `mini`, where it is never shown; if set, the file must still exist. |
 | `coverAlt` | yes for `full` | text | Alt text for the cover. Optional for `mini`. |
@@ -115,7 +115,7 @@ Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file t
 
 Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type`, `size` or link/media `kind`; a missing `cover` or `coverAlt` on a `full` project; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file (also on a `mini` project that sets one); a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
 
-Not enforced by the code yet: unknown `roles` are accepted (the design says they show on cards but make no filter, with a log warning; that arrives with the role map).
+Not enforced by the code: unknown `roles` are accepted and make no filter chip. The design's log warning for them is not implemented yet.
 
 ### Copy-paste template
 
