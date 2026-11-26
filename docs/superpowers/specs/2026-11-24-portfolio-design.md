@@ -116,7 +116,7 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 `content/README.md` repeats these steps and documents every field.
 
 ### Home intro banner
-- **Content:** the CV summary, verbatim from the owner's CV, in `site.yml` as `summary` (optional text; the banner is omitted when it is empty). The existing approved `intro` stays as the banner's lead line. Owner decision (2026-11-26): the banner is on the home page for now; whether it replaces `intro`, or also appears on `/cv`, is left open until the owner has seen it.
+- **Content:** the CV summary, verbatim from the owner's CV, in `site.yml` as `summary` (optional text; the banner is omitted when it is empty). The existing approved `intro` stays as the banner's lead line. Owner decision (2026-11-26, option B): the banner is on the home page only, with the `intro` as its lead line above the `summary`. It does not replace `intro` and does not appear on `/cv`.
 - **Layout:** a full-width panel between the header and the project grid. A small Pixelta label ("ABOUT") on top, the `intro` as a Source Serif 4 lead line in `--bone`, and the `summary` as body text below it (max line length about 70 characters). On narrow screens it stacks and keeps the same order.
 - **Style:** `--night-2` fill, 2px `--dusk` border, the hard offset shadow of the cards (no hover lift, it is not a link), and a 4px `--accent` bar on the left edge. Text is `--bone` on `--night-2` (AA). No new colour tokens. Reduced motion: nothing animates.
 - **Semantics:** a `<section>` with an accessible name (the label), the lead line as a paragraph, not a second `<h1>`. No images, no buttons.
