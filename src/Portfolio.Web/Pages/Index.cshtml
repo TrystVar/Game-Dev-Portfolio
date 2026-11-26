@@ -41,9 +41,9 @@
 @if (Model.FullProjects.Count > 0)
 {
     <div class="project-grid" hidden="@(Model.FullProjects.Any(p => Model.MatchingSlugs.Contains(p.Slug)) ? null : "hidden")">
-        @foreach (var project in Model.FullProjects)
+        @foreach (var (project, index) in Model.FullProjects.Select((p, i) => (p, i)))
         {
-            <partial name="_ProjectCard" model="project" view-data='new ViewDataDictionary(ViewData) { ["Hidden"] = !Model.MatchingSlugs.Contains(project.Slug) }' />
+            <partial name="_ProjectCard" model="project" view-data='new ViewDataDictionary(ViewData) { ["Hidden"] = !Model.MatchingSlugs.Contains(project.Slug), ["Eager"] = index < 2 }' />
         }
     </div>
 }

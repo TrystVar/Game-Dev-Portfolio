@@ -150,15 +150,11 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
   - Note: `filter.js` must match the server rules: values are group names, case-insensitive and trimmed, unknown or blank values ignored one by one, OR within a group, AND between role and type, chips toggle additively (an active chip removes only its own value, several can be active, each `aria-current`).
 - [x] Skip link, visible focus states, and `prefers-reduced-motion` support (clips and any GIFs not autoplaying, or swapped for a still). Verified (#38): `Pages/Shared/_Layout.cshtml`, `_MediaItem.cshtml`, `Content/Media/MediaBlock.cs`, `base.css`, `print.css`; `SkipLinkTests`, `MediaBlockTests`, `GifMediaIntegrationTests`; build 0 warnings, 306 tests pass; reviewer ready (2 rounds). A gif swaps to the project cover under reduced motion; clips never autoplay.
 - [x] Responsive from 320px to desktop. Verified (#39): CSS only (`base.css`, `components.css`, `tokens.css` `--touch-target`); long strings wrap, controls are 44px on narrow or coarse-pointer screens; build 0 warnings, 306 tests pass; reviewer ready (2 rounds); browser check at 320px by the owner pending.
-- [ ] ~~Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.~~ Dropped (2026-11-26 test cleanup).
-- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
+- [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
 
 ## Stage 6: Quality gates (before launch)
-- [ ] ~~Axe checks at zero violations (WCAG AA).~~ Dropped (2026-11-26 test cleanup); check manually.
 - [ ] Lighthouse at 90+ in every category (manual).
-- [ ] Keyboard-only and screen reader pass.
-- [ ] Browsers: Chrome, Firefox, Safari/WebKit and mobile.
-- [ ] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped.
+- [x] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped. Verified (#46): removed unused `--dither-fade`, `--dither-tile` and `.intro-lead`; 306 tests unchanged; reviewer ready.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-6-done`.
 
 ## Stage 7: Deployment (home server)
@@ -220,6 +216,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Playwright smoke tests and axe checks added to CI (#29); they run the site in Development because Production without a publish serves empty gzip CSS. Added a Stage 7 item: container smoke check against the published image in Production (fingerprinted CSS with gzip/br, `/`, 404, `/Error` 500; optional E2E against the container) | E2E in Development hides production-only paths | 3, 7 |
 | 2026-11-26 | Test cleanup: removed Playwright/axe E2E, stylesheet, token, markup and edge-case tests (969 → 275 tests), the Playwright/axe packages and the CI browser steps; the tester agent now writes only necessary tests and no front-end or style tests. Earlier Verified counts and file names for removed tests (e.g. #29, banner, card grid) no longer apply | Front-end tests were brittle and costly; keep only logic coverage | All |
 | 2026-11-26 | Home page renders every visible project with non-matching ones `hidden` (plus data attributes) so `filter.js` can filter on the client | Instant filtering needs the data on the page; no-JS result unchanged | 3, 5 |
+| 2026-11-26 | Removed from the plan: JS filter unit/Playwright tests (#40), axe check (#42), keyboard and screen reader pass (#44), cross-browser check (#45). Issues closed as not planned. Stage 6 keeps Lighthouse (#43), final cleanup (#46) and the checkpoint | Owner decision: no extra automated or manual quality passes beyond Lighthouse and cleanup | 5, 6 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
