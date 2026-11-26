@@ -52,3 +52,18 @@
   --dither-tile: 4px;
   --step: 2px;
 }
+
+/*
+  Print: remap the palette to dark text on white. Only the palette changes;
+  semantic tokens follow. print.css contains no colour values.
+*/
+@media print {
+  :root {
+    --night: #fff;
+    --night-2: #fff;
+    --dusk: #999;
+    --bone: #000;
+    --mist: #444;
+    --accent: #1f2a00;
+  }
+}

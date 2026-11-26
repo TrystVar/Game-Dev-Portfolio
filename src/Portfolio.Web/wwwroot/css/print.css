@@ -1,0 +1,68 @@
+/* Print stylesheet (linked with media="print"). Colours come from tokens.css only. */
+
+@page {
+  margin: 1.5cm;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  display: block;
+  min-height: 0;
+  background-image: none;
+  font-size: 11pt;
+  line-height: 1.4;
+}
+
+body::before,
+body::after,
+.site-header,
+.site-footer,
+.cv-actions,
+.btn {
+  display: none;
+}
+
+.site-main {
+  padding-block: 0;
+  margin-block: 0;
+}
+
+/* Flat boxes: borders carry the structure, shadows are dropped. */
+.site-main,
+.journey__card,
+.tag {
+  box-shadow: none;
+}
+
+/* Chrome and Edge drop background colours in print unless told otherwise. */
+.journey::before,
+.journey__item--latest::before {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Keep links readable on paper without relying on colour alone. */
+a {
+  text-decoration: underline;
+}
+
+/* Never split an entry, a skill group or a language row across pages. */
+.journey__item,
+.journey__card,
+.cv-skill-group,
+.cv-languages li,
+.cv-strip__block {
+  break-inside: avoid;
+}
+
+h1,
+h2,
+h3,
+h4,
+.cv-section__title,
+.cv-strip__heading {
+  break-after: avoid;
+}

@@ -26,6 +26,11 @@ app.UseRouting();
 app.UseProjectMedia(contentRoot, folder => content.Projects.Any(p =>
     string.Equals(p.Folder, folder, StringComparison.Ordinal) && string.Equals(p.Slug, folder, StringComparison.Ordinal)));
 
+app.MapGet(CvPdf.UrlPath, () =>
+    CvPdf.Find(contentRoot) is { } pdf
+        ? Results.File(pdf.PhysicalPath, "application/pdf", enableRangeProcessing: true)
+        : Results.NotFound());
+
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
