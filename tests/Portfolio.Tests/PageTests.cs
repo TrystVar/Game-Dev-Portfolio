@@ -138,7 +138,9 @@ public partial class PageTests(WebApplicationFactory<Program> factory) : IClassF
 
         // The contact note is plain text, and no other absolute link or address exists on the page.
         Assert.Matches(@"<li class=""site-footer__note"">" + Regex.Escape(TestSite.NoteText) + "</li>", footer);
-        var hrefs = Regex.Matches(html, @"href=""([^""]*)""").Select(m => m.Groups[1].Value).ToList();
+        // <main> is excluded because project links live there; only site chrome is checked.
+        var outsideMain = Regex.Replace(html, "(?s)<main.*?</main>", "");
+        var hrefs = Regex.Matches(outsideMain, @"href=""([^""]*)""").Select(m => m.Groups[1].Value).ToList();
         Assert.Equal(TestSite.FooterHrefs, hrefs.Where(h => h.Contains("://", StringComparison.Ordinal)).ToArray());
         Assert.DoesNotContain("mailto:", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("tel:", html, StringComparison.OrdinalIgnoreCase);
