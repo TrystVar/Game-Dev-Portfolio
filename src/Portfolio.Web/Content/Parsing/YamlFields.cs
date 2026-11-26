@@ -111,7 +111,7 @@ internal sealed class YamlFields
         return false;
     }
 
-    public TEnum? RequiredEnum<TEnum>(string name, string scope = "")
+    public TEnum? RequiredEnum<TEnum>(string name)
         where TEnum : struct, Enum
     {
         var text = RequiredString(name);

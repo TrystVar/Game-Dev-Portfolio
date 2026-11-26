@@ -62,14 +62,9 @@ public static class ContentLoader
                 continue;
             }
 
-            string text;
-            try
+            var text = TryReadText(file, errors);
+            if (text is null)
             {
-                text = File.ReadAllText(file);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                errors.Add(new ContentError(file, string.Empty, $"cannot be read: {ex.Message}"));
                 continue;
             }
 
@@ -97,19 +92,27 @@ public static class ContentLoader
             return null;
         }
 
-        string text;
-        try
+        var text = TryReadText(path, errors);
+        if (text is null)
         {
-            text = File.ReadAllText(path);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            errors.Add(new ContentError(path, string.Empty, $"cannot be read: {ex.Message}"));
             return null;
         }
 
         var result = parse(path, text);
         errors.AddRange(result.Errors);
         return result.Value;
+    }
+
+    private static string? TryReadText(string path, List<ContentError> errors)
+    {
+        try
+        {
+            return File.ReadAllText(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            errors.Add(new ContentError(path, string.Empty, $"cannot be read: {ex.Message}"));
+            return null;
+        }
     }
 }
