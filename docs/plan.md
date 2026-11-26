@@ -10,23 +10,23 @@ Source of games: https://trystvar.itch.io/
 
 - **Solution:** `Portfolio.Web` (Razor Pages) and `Portfolio.Tests` (xUnit, `WebApplicationFactory`, Playwright).
 - **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with YamlDotNet (Stage 2); Markdig renders the body in Stage 3. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, nav, social links) live in `content/site.yml`.
-- **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `type` (`team`, `solo`, `mod` or `thesis`), `tags[]`, `highlights[]`, `cover`, `coverAlt`, `media[]`, `links[]`. The design doc has the required/optional table.
+- **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `type` (`team`, `solo`, `mod` or `thesis`), `size` (`full` default, or `mini`), `tags[]`, `highlights[]`, `cover`, `coverAlt`, `media[]`, `links[]`. A `mini` project has no cover or media. The design doc has the required/optional table.
 - **Adding and removing projects (no code changes):**
   - Add: create `content/projects/<slug>/` with `index.md` and a cover, then restart or redeploy.
   - Remove: delete the folder, or set `draft: true` to hide it without losing it.
   - Reorder: change `order`. `featured: true` puts a project in the top row.
-  - Filters are built from the tags and roles present in the content, so new roles or tags show up automatically.
+  - Filter chips are built from the roles and types present in the content, using the fixed role-to-group map (design doc, "Roles to filter groups"). Unknown roles still show on cards but make no chip; tags are not filters.
   - A `README` in `content/` documents every field with a copy-paste template.
-- **Links to other websites:** `links[]` on each project is a list of `{ label, url, kind }`, where `kind` is one of `itch`, `steam`, `github`, `video`, `press`, `website` or `other`. `kind` picks the icon, and anything unknown falls back to a generic link icon. `site.yml` holds the site-wide links (itch.io profile, GitHub, LinkedIn, email). External links open in a new tab with `rel="noopener noreferrer"`, an external-link icon, and screen-reader text. Validation requires absolute `https` URLs.
+- **Links to other websites:** `links[]` on each project is a list of `{ label, url, kind }`, where `kind` is one of `itch`, `steam`, `github`, `video`, `press`, `website` or `other`. `kind` picks the icon, and anything unknown falls back to a generic link icon. `site.yml` holds the site-wide links (itch.io profile, GitHub, LinkedIn; no email is published). External links open in a new tab with `rel="noopener noreferrer"`, an external-link icon, and screen-reader text. Validation requires absolute `https` URLs.
 - **Extensible pages:** new top-level pages (e.g. a Research or Thesis page later) are a new Razor Page plus a nav entry in `site.yml`.
 - **Validation:** content is loaded and validated at startup (required fields, valid URLs, unique slugs, cover file exists, known `kind` values), and the app refuses to start on bad content. The error message names the file and field.
 - **Pages:**
   - `/`: an intro banner (the `intro` lead line plus the CV `summary` from `site.yml`, see the design doc's "Home intro banner"), then the project grid.
   - `/projects/{slug}`: a detail page that can be linked to directly, with media first, then roles, team, engine and context, highlights, the write-up, a "What I learned" section, and the project's links (itch.io, Steam, GitHub, video, press, and so on).
   - `/cv`: the CV as its own page, with a **Download PDF** button and icon at the top, then Experience and Education, drawn as a newest-first journey (layout C, "date ledger"), then a compact "Skills and languages" strip below Education. No summary, projects, publications or contact details.
-- **Filtering:** by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod), generated from the content. Filtering happens on the server via the query string (e.g. `/?role=audio`), so it works without JS and the links can be shared. JS only makes it instant, without reloading the page.
+- **Filtering:** by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod, Thesis), generated from the content. Filtering happens on the server via the query string (e.g. `/?role=audio`), so it works without JS and the links can be shared. JS only makes it instant, without reloading the page.
 - **Frontend:** plain CSS with design tokens, and a small ES module for filtering. No framework and no build step. Icons are inline SVG.
-- **Media:** cover images and GIFs or clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
+- **Media:** cover images and MP4 clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
 - **Privacy:** no analytics and no cookies.
 - **CV PDF:** a file the developer uploads to `content/files/cv.pdf` (served at `/files/cv.pdf`). The site doesn't generate it.
 - **Hosting:** Docker with Caddy (HTTPS and security headers) and Cloudflare Tunnel with edge caching to cover short outages. Uptime monitoring with alerts. A static backup copy is optional.
@@ -59,7 +59,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 
 | Agent | Owns | Never does |
 |-------|------|------------|
-| **developer** | Requirements analysis, codebase study, base implementation with its test-first unit tests, refinement | Commit without approval, tick unverified items, edit docs |
+| **developer** | Requirements analysis, codebase study, base implementation with its test-first unit tests, refinement | Commit, tick unverified items, edit docs |
 | **tester** | Broadening tests once a base implementation exists (failure paths, integration, Playwright and axe), reproducing bugs as failing tests | Change production code, weaken tests, commit |
 | **reviewer** | Read-only reflection: checks code and tests against requirements, spec and rules | Edit files, commit |
 | **documenter** | `plan.md` ticks, change log, `content/README.md`, README | Change code or tests, edit the design doc, commit |
@@ -96,7 +96,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - Content (`content/`) and the CV PDF are backed up separately (Stage 7), so code rollback never loses content.
 - **New session after every checkpoint:** once a large-feature or stage checkpoint is committed and pushed (and the board updated), the session stops and reminds the human developer to start a new, empty Claude Code session and paste `docs/implementation-prompt.md`. Work never continues past a checkpoint in the same session; small issues do not end the session. The new session resumes from Git and GitHub alone ("Resuming" in `docs/git-workflow.md`), so nothing from the previous chat is needed.
 
-## Stage 0: Content and decisions (blocks everything else)
+## Stage 0: Content and decisions (owner items)
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
 - [x] Team size, engine and context for all games.
 - [x] Playtest data confirmed as qualitative (player experience and game feel). Quantitative methods come from the thesis.
@@ -132,7 +132,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Mini-projects (`size: mini`, no cover or media): model and validation (cover optional for mini; unknown `size` fails startup), loader ordering, and content/README.md field docs.
 - [ ] Card grid with cover, title, roles, tags, and a link to the detail page; mini-projects as smaller capsules below the grid, linking to their detail page. (Plain-text cards already exist from Stage 2 in `Pages/Index.cshtml`; replace them. `HomeProjectListTests` asserts the page has no `/projects/` link and must be flipped to expect the detail links.)
 - [ ] Query-string filtering by role and type on the server (applies to cards and capsules).
-- [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up, reflection, and a link bar built from `links[]` with icons per `kind`). An unknown slug or a draft returns 404.
+- [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up rendered with Markdig with raw HTML disabled, reflection, and a link bar built from `links[]` with icons per `kind`; mini-projects have no media). An unknown slug or a draft returns 404.
 - [ ] Tests: filtering logic, integration tests for the 200 and 404 responses and rendered cards.
 - [ ] Add Playwright smoke tests and axe accessibility checks to CI.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-3-done`.
@@ -147,7 +147,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 5: Interactivity and UX
 - [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
-- [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (GIFs paused or swapped for a still).
+- [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (clips and any GIFs not autoplaying, or swapped for a still).
 - [ ] Responsive from 320px to desktop.
 - [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
@@ -207,8 +207,10 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Mini-projects: new optional `size: mini` field; a mini has every project field except cover, coverAlt and media, is shown as a small capsule below the card grid, links to a cover-less detail page, and follows the same filters | Owner's design decision: smaller work doesn't need covers | 2 (model, validation, README), 3 |
 | 2026-11-26 | Media standard: covers are 16:9, 1280x720 WebP (under 150 KB), gameplay clips are 1280x720 MP4 (`kind: video`) converted from the owner's GIFs (up to 183 MB); the 8 full projects now ship with them. Baboons of Babel and Card person are the first mini-projects | Consistent card grid, fast pages (Lighthouse), GIFs too heavy | 3 |
 | 2026-11-26 | Owner-requested Stage 2 home list was missing: added an interim plain-text project list on `/` (non-draft projects: title, roles, links); the styled card grid stays in Stage 3 | Stage 2 description | 2, 3 |
+| 2026-11-26 | Docs tidy: removed stale "before Stage 2/3/4" owner prompts (CV content, covers, CV PDF are done); plan no longer says filters come from tags or that the footer has an email; mini-project cover/media rule made consistent in the design doc (optional, never shown, validated if set); Markdig and video wording aligned with the media standard; agent files say subagents never commit | Consistency audit across design, plan, prompt, notes and agent files | All |
+| 2026-11-26 | Type filter gains a Thesis chip (`?type=thesis`); `content/README.md` and `_template` document `size` (`full`/`mini`) ahead of the Stage 3 code, marked as not yet enforced | Owner decision after the docs tidy | 2 (docs), 3 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
-- **Owner, before Stage 3:** cover images, alt text and media per game (#60).
+- **Owner, content still open:** the thesis cover (with #4). Covers, alt text and media for the 8 full projects (#60) are done; Baboons of Babel and Card person become mini-projects (#65).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.

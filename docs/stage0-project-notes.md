@@ -1,7 +1,7 @@
 # Stage 0: Project notes
 
 Source: the developer's own answers. "TBD" means not yet provided.
-This file feeds `content/projects/<slug>/index.md` in Stage 2.
+It fed `content/projects/<slug>/index.md` in Stage 2; the project files are now the live content. Baboons of Babel and Card person are mini-projects (`size: mini`, no cover or media, issue #65).
 
 ## Summary
 

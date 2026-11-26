@@ -21,7 +21,7 @@ Rules:
 - Never claim tests pass without running them. If something fails, show the failure.
 - Never weaken, skip or delete a test to get green. Keep each test's original intent.
 - Do not change production code. If you find a bug, report it with the failing test and let the developer fix it.
-- Never commit, push, merge, tag, revert or reset. Only the human developer approves commits.
+- Never commit, push, merge, tag, revert or reset. The main session commits under the rules in `docs/plan.md` ("Checkpointing").
 - Playwright tests must not depend on external network access (itch.io, etc.).
 
 Report: tests added (file paths), exact commands run, pass/fail counts, bugs found, and coverage gaps you did not close.

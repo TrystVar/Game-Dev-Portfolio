@@ -91,15 +91,13 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 
 ## Things to ask me, at the right time
 - Cover images and media (issue #60): done for the 8 full projects (16:9 1280x720 WebP covers, MP4 clips). Baboons of Babel and Card person are mini-projects (no cover or media, issue #65). The thesis keeps its placeholder cover until its content arrives (#4).
-- Before Stage 2's content issue (#22): my CV content for `cv.yml` (experience and education newest first, skills, languages; content only, no email or phone).
-- Before Stage 4: the CV PDF without email and phone, at `content/files/cv.pdf` (issue #62).
 - Whenever ready: the thesis content (issue #4; it ships as a draft project until then), the per-game criteria evidence (#5) and write-ups (#6).
 - Before Stage 7: the domain and how the server is exposed (issue #8; placeholders until then).
 
 ## Stages and what I should be able to see at the end of each one
 - **Stage 1, Foundation:** the solution, test project and CI exist. Running the site shows the shared layout, my name, the nav (Projects, CV), the footer, and the dark dithered background with design tokens (dark only: no light theme, no theme toggle). Both pages exist as placeholders.
 - **Stage 2, Content model:** the loader, validation, content/README.md and the _template folder exist, and my projects, `cv.yml` and `site.yml` (including the CV `summary`) are in content/. The home page lists all non-draft projects as plain text cards (title, roles, links) in the right order. Breaking a field in a project makes startup fail with a clear message.
-- **Stage 3, Projects:** the home intro banner (the `intro` lead line plus the CV summary from `site.yml`), the styled card grid with covers, mini-projects (`size: mini`, no cover or media) as smaller capsules below the grid, server-side filters (?role=, ?type=), and /projects/{slug} detail pages with media, highlights, write-up and the link bar. Unknown slugs and drafts return 404. Playwright and axe run in CI.
+- **Stage 3, Projects:** the home intro banner (the `intro` lead line plus the CV summary from `site.yml`), the styled card grid with covers, mini-projects (`size: mini`, no cover or media) as smaller capsules below the grid, server-side filters (?role=, ?type=, with a Thesis type chip), and /projects/{slug} detail pages with media, highlights, write-up and the link bar. Unknown slugs and drafts return 404. Playwright and axe run in CI.
 - **Stage 4, CV:** the /cv page with the Download PDF button and icon at the top (the PDF is served at /files/cv.pdf), Experience and Education as a newest-first journey (layout C, date ledger), a compact Skills and languages strip below, no contact details, and a print stylesheet.
 - **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, skip link and focus states, reduced motion, and a responsive layout down to 320px.
 - **Stage 6, Quality gates:** zero axe violations, Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.

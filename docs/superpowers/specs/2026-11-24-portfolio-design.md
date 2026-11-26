@@ -50,11 +50,11 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 - The home page opens with this intro:
   > I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
 - The home page also shows an **intro banner** built from the CV summary (owner decision, 2026-11-26; see "Home intro banner"). The summary text lives in `site.yml` (`summary`), not in `cv.yml`.
-- Filters by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod).
+- Filters by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod, Thesis). The Thesis chip shows the `type: thesis` project (owner decision, 2026-11-26).
 - A general portfolio that takes the PhD criteria into account through tags and highlights, not PhD wording.
 - Playtesting is described as qualitative (player experience and game feel). Quantitative methods will come from the thesis, which is added later.
 - One folder per project. External links are a list of `{label, url, kind}`.
-- Cover images are a separate task, prompted for before Stage 3.
+- Cover images and media are a separate task, done 2026-11-26 for the 8 full projects (see "Left to the builder" for the media standard).
 - Hosting details are placeholders.
 - The site shows the developer's real name, Parsa Fadaeikhedmat, with the `tagline` from `site.yml` ("Game developer") as a secondary line. The itch.io profile stays in the footer social links.
 - The thesis is a project like the games (`type: thesis`), with the same card, detail page and links. Its engine is Unreal Engine.
@@ -137,16 +137,16 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 - Markdown is rendered with Markdig, with raw HTML disabled.
 
 ### Mini-projects
-- **Decision (owner, 2026-11-26):** a project with `size: mini` has all the fields of a project (title, slug, tagline, roles, team, engine, context, type, tags, highlights, links, body) except `cover`, `coverAlt` and `media[]`, which are optional and ignored. It lives in `content/projects/<slug>/` like any other project.
+- **Decision (owner, 2026-11-26):** a project with `size: mini` has all the fields of a project (title, slug, tagline, roles, team, engine, context, type, tags, highlights, links, body) except `cover`, `coverAlt` and `media[]`, which are optional and never shown. It lives in `content/projects/<slug>/` like any other project.
 - **Home page:** mini-projects do not appear in the card grid. They show below all full projects as smaller capsules (title, roles, a few tags), in the same order rules (featured, `order`, title). Each capsule links to `/projects/{slug}`, which shows facts, highlights, write-up and the link bar, with no cover or media.
 - **Filters:** `?role=` and `?type=` apply to both the card grid and the capsule row. An empty group is hidden.
-- **Validation:** a `mini` project with a `cover` or `media` that is missing still fails startup only if the field is set and the file does not exist; unset is fine. An unknown `size` value fails startup.
+- **Validation:** `cover` and `media` are not required for `mini`. If one is set, its file must still exist (a missing file fails startup); it is just never shown. An unknown `size` value fails startup.
 
 ### Roles to filter groups
 A fixed map in code: Design (game designer, concept artist), Programming (programmer, developer), Art (3D artist, artist), Audio (sound designer, composer), Management (project manager). Unknown roles are still shown on cards but don't produce a filter. The validator logs a warning for them.
 
 ### Filtering
-`GET /?role=audio&type=team` filters on the server and renders the result, so it works without JS and the links can be shared. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
+`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server and renders the result, so it works without JS and the links can be shared. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
 
 ### Visual direction (chosen: "A, dark and dithered")
 - **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.
@@ -200,6 +200,5 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 
 ## Open decisions (the developer's)
 - Thesis content: title, write-up and link (supplied later).
-- CV content for `cv.yml`: prompted for before Stage 2 (#22). The contact-free CV PDF: before Stage 4 (#62).
-- Cover images and media: prompted for before Stage 3.
+- Cover images and media for the 8 full projects, the CV content for `cv.yml` (#22) and the contact-free CV PDF (#62) are done. Still open: the thesis cover (with the thesis content), and the per-game write-ups and criteria evidence (#5, #6).
 - Domain and exposure: before Stage 7.

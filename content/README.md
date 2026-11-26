@@ -64,16 +64,17 @@ Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count 
 | `team` | yes | `solo` or whole number | Team size. `solo` (lower-case only, compared case-sensitively), or a whole number of 1 or more. |
 | `engine` | yes | text | Free text, for example `Godot`. |
 | `context` | yes | text | Where it was made, for example a jam or course name. |
-| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter. Any letter case is accepted. `solo` requires `team: solo`. |
-| `cover` | yes | file name | Cover image, a file inside the project folder (see Media files). |
-| `coverAlt` | yes | text | Alt text for the cover. |
+| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter (chips Solo, Team, Mod, Thesis). Any letter case is accepted. `solo` requires `team: solo`. |
+| `size` | no | `full` or `mini` | Default `full`. A `mini` project has no cover or media: it shows as a small capsule below the card grid and links to a detail page without images. **Not enforced yet:** `size` is added in Stage 3; until then it is ignored and every project needs a cover. |
+| `cover` | yes for `full` | file name | Cover image, a file inside the project folder (see Media files). Not used for `mini`; if set, the file must still exist. |
+| `coverAlt` | yes for `full` | text | Alt text for the cover. Not used for `mini`. |
 | `year` | no | whole number | Year of the project. |
 | `order` | no | whole number | Lower numbers come first. Ties sort by title. |
 | `featured` | no | `true` / `false` | Featured projects come first. Default `false`. |
 | `draft` | no | `true` / `false` | `true` hides the project. Default `false`. |
 | `tags` | no | list of text | For example `Playtesting`. |
 | `highlights` | no | list of text | Short notable facts, for example an award. |
-| `media` | no | list | See below. |
+| `media` | no | list | See below. Not used for `mini`. |
 | `links` | no | list | See below. |
 
 Unknown extra fields are not rejected by the parser.
@@ -131,7 +132,7 @@ team: solo
 engine: Engine or tool name
 context: Where this project was made (jam, course, personal project)
 type: solo
-cover: cover.webp
+cover: cover.webp   # full projects only; omit for size: mini
 coverAlt: Describe the cover image for screen readers.
 
 # Optional
@@ -139,6 +140,7 @@ year: 2026
 order: 10
 featured: false
 draft: false
+size: full   # full (default) or mini; mini has no cover or media (Stage 3)
 tags:
   - Playtesting
 highlights:
