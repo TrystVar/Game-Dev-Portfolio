@@ -254,3 +254,8 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* The capsules heading must not replay its entrance when JS un-hides the section. */
+#project-view.is-filtering .project-capsules__heading {
+  animation: none;
+}

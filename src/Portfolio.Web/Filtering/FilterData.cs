@@ -9,5 +9,6 @@ public static class FilterData
     public static string Roles(Project project) =>
         string.Join(' ', project.Roles.Select(RoleGroups.FromRole).OfType<RoleGroup>().Distinct().Order().Select(RoleGroups.QueryValue));
 
+    /// <summary>The project's type in query-string form.</summary>
     public static string Type(Project project) => FilterQuery.TypeQueryValue(project.Type);
 }

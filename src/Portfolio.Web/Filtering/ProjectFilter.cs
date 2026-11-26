@@ -13,10 +13,10 @@ public static class ProjectFilter
         var presentTypes = projects.Select(p => p.Type).ToHashSet();
 
         var roleChips = Enum.GetValues<RoleGroup>().Where(presentRoles.Contains)
-            .Select(g => Chip(g.ToString(), query.Roles.Contains(g), Toggle(query.Roles, g), query.Types))
+            .Select(g => Chip(g.ToString(), RoleGroups.QueryValue(g), query.Roles.Contains(g), Toggle(query.Roles, g), query.Types))
             .ToList();
         var typeChips = FilterQuery.TypeOrder.Where(presentTypes.Contains)
-            .Select(t => Chip(t.ToString(), query.Types.Contains(t), query.Roles, Toggle(query.Types, t)))
+            .Select(t => Chip(t.ToString(), FilterQuery.TypeQueryValue(t), query.Types.Contains(t), query.Roles, Toggle(query.Types, t)))
             .ToList();
 
         return new FilterResult(matches, roleChips, typeChips);
@@ -35,8 +35,8 @@ public static class ProjectFilter
     private static List<T> Toggle<T>(IReadOnlyList<T> values, T value) =>
         values.Contains(value) ? values.Where(v => !EqualityComparer<T>.Default.Equals(v, value)).ToList() : [.. values, value];
 
-    private static FilterChip Chip(string label, bool active, IReadOnlyList<RoleGroup> roles, IReadOnlyList<ProjectType> types) =>
-        new(label, active, Href(roles, types));
+    private static FilterChip Chip(string label, string value, bool active, IReadOnlyList<RoleGroup> roles, IReadOnlyList<ProjectType> types) =>
+        new(label, value, active, Href(roles, types));
 
     private static bool Matches(Project p, FilterQuery q) =>
         (q.Types.Count == 0 || q.Types.Contains(p.Type)) &&

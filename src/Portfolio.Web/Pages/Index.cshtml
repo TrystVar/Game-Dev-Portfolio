@@ -18,6 +18,7 @@ else
     <p class="intro-lead">@Model.Intro</p>
 }
 <div id="project-view" data-roles="@Model.ActiveRoles" data-types="@Model.ActiveTypes">
+<p class="visually-hidden" role="status" id="filter-status"></p>
 @if (Model.RoleChips.Count > 0 || Model.TypeChips.Count > 0)
 {
     <div class="filter-bar" role="group" aria-label="Filter projects">

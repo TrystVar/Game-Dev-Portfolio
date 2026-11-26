@@ -14,6 +14,7 @@
     const grid = view.querySelector('.project-grid');
     const capsules = view.querySelector('.project-capsules');
     const bar = view.querySelector('.filter-bar');
+    const status = view.querySelector('#filter-status');
 
     const matches = (item) =>
         (state.type.size === 0 || state.type.has(item.dataset.type)) &&
@@ -69,13 +70,13 @@
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const timers = new WeakMap();
 
-    function setVisible(el, show, fade) {
+    function setVisible(el, show) {
         clearTimeout(timers.get(el));
         const animate = !reduceMotion.matches;
         if (show) {
             if (el.hidden) {
                 el.hidden = false;
-                if (fade && animate) {
+                if (animate) {
                     el.classList.add('is-fading');
                     void el.offsetWidth; // commit the faded state so removing the class transitions
                 }
@@ -83,7 +84,7 @@
             el.classList.remove('is-fading');
         } else if (el.hidden) {
             el.classList.remove('is-fading');
-        } else if (fade && animate) {
+        } else if (animate) {
             el.classList.add('is-fading');
             timers.set(el, setTimeout(() => { el.hidden = true; el.classList.remove('is-fading'); }, FADE_MS));
         } else {
@@ -97,14 +98,14 @@
         let shown = 0, shownFull = 0, shownMini = 0;
         for (const item of items) {
             const show = matches(item);
-            setVisible(item, show, true);
+            setVisible(item, show);
             if (show) {
                 shown++;
                 if (item.classList.contains('project-card')) shownFull++; else shownMini++;
             }
         }
-        if (grid) setVisible(grid, shownFull > 0, true);
-        if (capsules) setVisible(capsules, shownMini > 0, true);
+        if (grid) setVisible(grid, shownFull > 0);
+        if (capsules) setVisible(capsules, shownMini > 0);
 
         for (const chip of chips) {
             const active = state[chip.dataset.group].has(chip.dataset.value);
@@ -113,6 +114,7 @@
         }
         ensureClear();
         ensureEmpty(shown > 0);
+        if (status) status.textContent = shown === 0 ? 'No projects match' : `${shown} ${shown === 1 ? 'project' : 'projects'} shown`;
 
         // replaceState, not pushState: filtering is a view tweak, not navigation, and it never scrolls.
         history.replaceState(history.state, '', href('role', state.role));
