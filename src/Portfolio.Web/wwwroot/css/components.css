@@ -632,3 +632,189 @@
 .ext-link__icon {
   flex: none;
 }
+
+/* CV page (design doc, "CV page"): layout C, date ledger. */
+.cv-actions {
+  margin-block-end: var(--space-5);
+}
+
+.cv-section {
+  margin-block-end: var(--space-5);
+}
+
+.cv-section__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.journey {
+  --gutter: 7rem;
+  --node: 1rem;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The spine: a 2px line running through the node column. */
+.journey::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--gutter) + var(--space-4) + var(--node) / 2 - var(--border-width) / 2);
+  width: var(--border-width);
+  background-color: var(--border);
+}
+
+.journey__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr;
+  column-gap: calc(var(--space-4) * 2 + var(--node));
+  margin-block-end: var(--space-5);
+}
+
+/* Square node on the spine; filled with the accent for the latest entry. */
+.journey__item::before {
+  content: "";
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: calc(var(--gutter) + var(--space-4));
+  width: var(--node);
+  height: var(--node);
+  background-color: var(--night);
+  border: var(--border-width) solid var(--border-strong);
+}
+
+.journey__item--latest::before {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+.journey__date {
+  margin: 0;
+  padding-block-start: var(--space-2);
+  text-align: end;
+}
+
+.journey__end {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.journey__from {
+  display: block;
+  font-family: var(--font-label);
+  color: var(--text-muted);
+}
+
+.journey__card {
+  min-width: 0;
+  padding: var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.journey__latest {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-label);
+  color: var(--accent);
+}
+
+.journey__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.journey__org,
+.journey__note {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+}
+
+.journey__points {
+  margin: var(--space-3) 0 0;
+  padding-inline-start: var(--space-5);
+}
+
+.journey__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 40rem) {
+  .journey {
+    --gutter: 0rem;
+  }
+
+  .journey::before {
+    inset-inline-start: calc(var(--node) / 2 - var(--border-width) / 2);
+  }
+
+  .journey__item {
+    grid-template-columns: 1fr;
+    padding-inline-start: calc(var(--node) + var(--space-4));
+    column-gap: 0;
+  }
+
+  .journey__item::before {
+    inset-inline-start: 0;
+  }
+
+  .journey__date {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin-block-end: var(--space-2);
+    padding-block-start: 0;
+    text-align: start;
+  }
+}
+
+.cv-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-5);
+}
+
+.cv-strip__block {
+  min-width: 0;
+}
+
+.cv-strip__heading {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-label);
+  color: var(--text-muted);
+}
+
+.cv-skill-group {
+  margin-block-end: var(--space-3);
+}
+
+.cv-skill-group__label {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.cv-languages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-languages__level {
+  color: var(--text-muted);
+}

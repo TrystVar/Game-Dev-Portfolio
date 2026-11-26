@@ -5,4 +5,48 @@
 }
 
 <h1>CV</h1>
-<p>Placeholder: CV: coming in Stage 4.</p>
+
+@* Download PDF button goes here (issue #32). *@
+<div class="cv-actions"></div>
+
+<partial name="_CvJourney" model='new CvJourneyModel("experience", "Experience", Model.Cv.Experience)' />
+<partial name="_CvJourney" model='new CvJourneyModel("education", "Education", Model.Cv.Education)' />
+
+@if (Model.Cv.Skills.Count > 0 || Model.Cv.Languages.Count > 0)
+{
+    <section class="cv-section" aria-labelledby="cv-skills">
+        <h2 id="cv-skills" class="cv-section__title">Skills and languages</h2>
+        <div class="cv-strip">
+            @if (Model.Cv.Skills.Count > 0)
+            {
+                <div class="cv-strip__block">
+                    <h3 class="cv-strip__heading">Skills</h3>
+                    @foreach (var group in Model.Cv.Skills)
+                    {
+                        <div class="cv-skill-group">
+                            <h4 class="cv-skill-group__label">@group.Group</h4>
+                            <ul class="journey__tags">
+                                @foreach (var item in group.Items)
+                                {
+                                    <li class="tag">@item</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                </div>
+            }
+            @if (Model.Cv.Languages.Count > 0)
+            {
+                <div class="cv-strip__block">
+                    <h3 class="cv-strip__heading">Languages</h3>
+                    <ul class="cv-languages">
+                        @foreach (var lang in Model.Cv.Languages)
+                        {
+                            <li><span class="cv-languages__name">@lang.Name</span> <span class="cv-languages__level">@lang.Level</span></li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+    </section>
+}

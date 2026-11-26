@@ -1,0 +1,51 @@
+@* One journey (Experience or Education). Entries are shown in file order; the first is the latest. *@
+@using Portfolio.Web.Content.Models
+@model CvJourneyModel
+@if (Model.Entries.Count > 0)
+{
+    <section class="cv-section" aria-labelledby="cv-@Model.Id">
+        <h2 id="cv-@Model.Id" class="cv-section__title">@Model.Heading</h2>
+        <ol class="journey">
+            @for (var i = 0; i < Model.Entries.Count; i++)
+            {
+                var e = Model.Entries[i];
+                <li class="journey__item@(i == 0 ? " journey__item--latest" : "")">
+                    <p class="journey__date">
+                        <span class="journey__end">@CvDates.YearOf(e.End)</span>
+                        <span class="journey__from">FROM @CvDates.YearOf(e.Start)</span>
+                    </p>
+                    <article class="journey__card">
+                        @if (i == 0)
+                        {
+                            <p class="journey__latest">Latest</p>
+                        }
+                        <h3 class="journey__title">@e.Title</h3>
+                        <p class="journey__org">@e.Organisation, @e.Place</p>
+                        @if (!string.IsNullOrWhiteSpace(e.Note))
+                        {
+                            <p class="journey__note">@e.Note</p>
+                        }
+                        @if (e.Points.Count > 0)
+                        {
+                            <ul class="journey__points">
+                                @foreach (var point in e.Points)
+                                {
+                                    <li>@point</li>
+                                }
+                            </ul>
+                        }
+                        @if (e.Tags.Count > 0)
+                        {
+                            <ul class="journey__tags">
+                                @foreach (var tag in e.Tags)
+                                {
+                                    <li class="tag">@tag</li>
+                                }
+                            </ul>
+                        }
+                    </article>
+                </li>
+            }
+        </ol>
+    </section>
+}
