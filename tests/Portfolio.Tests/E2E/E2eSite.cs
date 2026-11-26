@@ -176,7 +176,9 @@ public sealed partial class E2eSite : IAsyncLifetime
         _server.BeginErrorReadLine();
 
         var exited = _server.WaitForExitAsync();
-        var finished = await Task.WhenAny(url.Task, exited, Task.Delay(TimeSpan.FromSeconds(60)));
+        using var timeout = new CancellationTokenSource();
+        var finished = await Task.WhenAny(url.Task, exited, Task.Delay(TimeSpan.FromSeconds(60), timeout.Token));
+        await timeout.CancelAsync();
         if (finished != url.Task)
         {
             string output;
