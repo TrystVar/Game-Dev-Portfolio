@@ -139,3 +139,38 @@
 .link:hover {
   text-decoration-thickness: var(--border-width);
 }
+
+/* Home intro banner (design doc, "Home intro banner"). Not a link: no hover, no motion. */
+.intro-banner {
+  margin-block-end: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+  box-shadow: var(--shadow-hard);
+}
+
+.intro-banner__label {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.intro-banner__lead,
+.intro-lead {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.intro-banner__summary {
+  max-width: 70ch;
+  margin: 0;
+}
+
+.intro-banner__lead {
+  max-width: 40ch;
+}

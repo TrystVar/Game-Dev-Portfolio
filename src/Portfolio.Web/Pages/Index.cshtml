@@ -5,6 +5,18 @@
 }
 
 <h1>Portfolio</h1>
+@if (Model.Summary is not null)
+{
+    <section class="intro-banner" aria-labelledby="intro-banner-label">
+        <p class="intro-banner__label" id="intro-banner-label">ABOUT</p>
+        <p class="intro-banner__lead">@Model.Intro</p>
+        <p class="intro-banner__summary">@Model.Summary</p>
+    </section>
+}
+else
+{
+    <p class="intro-lead">@Model.Intro</p>
+}
 @foreach (var project in Model.Projects)
 {
     <article>

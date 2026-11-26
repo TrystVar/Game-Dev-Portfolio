@@ -175,7 +175,7 @@ What you took away from it.
 | `name` | yes | Your name, shown as the site title. |
 | `tagline` | yes | Secondary line under the name. |
 | `intro` | yes | Intro text for the home page. |
-| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner. Do not put an email or phone number here. |
+| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner: the `intro` shows as a plain paragraph instead. Do not put an email or phone number here. |
 | `nav` | no | List of `{label, path}`, both required. |
 | `social` | no | List of links with the same fields as `links[]` (`label`, `url` https only, `kind`). A LinkedIn link uses kind `website`. |
 
