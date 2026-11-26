@@ -1,7 +1,17 @@
+using Portfolio.Web.Content.Media;
+using Portfolio.Web.Content.Repository;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+var contentRoot = ProjectMediaExtensions.ResolveContentRoot(
+    builder.Configuration, builder.Environment.ContentRootPath);
+
+// Throws (so the site does not start) when content has errors; the message names every file and field.
+var content = ContentStartup.LoadOrThrow(contentRoot);
+builder.Services.AddSingleton(content);
 
 var app = builder.Build();
 
@@ -12,6 +22,9 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseRouting();
+
+app.UseProjectMedia(contentRoot, folder => content.Projects.Any(p =>
+    string.Equals(p.Folder, folder, StringComparison.Ordinal) && string.Equals(p.Slug, folder, StringComparison.Ordinal)));
 
 app.MapStaticAssets();
 app.MapRazorPages()

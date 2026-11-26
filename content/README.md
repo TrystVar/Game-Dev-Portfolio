@@ -1,0 +1,234 @@
+# Content guide
+
+Everything the site shows comes from files in this folder. Adding, hiding, removing and reordering projects needs no code change.
+
+The content loads once, when the app starts. After any change, restart the app (`docker compose restart web`; `dotnet watch` restarts by itself).
+
+If anything is wrong, the app refuses to start and the log lists every error with the file and the field, for example:
+
+```
+Content validation failed with 1 error(s):
+  - content/projects/demo/index.md: field 'links[0].url': must be an absolute https:// URL
+```
+
+The file path in the message can be longer, or absolute, depending on `Content:Root`.
+
+Fix the named field and start again. A broken entry never reaches visitors.
+
+## Folder layout
+
+```
+content/
+  README.md          this file
+  site.yml           name, tagline, intro, summary, nav, social links
+  cv.yml             experience, education, skills, languages
+  files/cv.pdf       the CV download (the route is not built yet)
+  projects/
+    _template/       copy this to add a project (never loaded)
+      index.md
+      cover.webp
+    <slug>/          one folder per project; the folder name is the slug
+      index.md       YAML header between '---' lines, then the Markdown write-up
+      cover.webp     the cover and any other media files
+```
+
+The content folder is `content` by default. The setting `Content:Root` (environment variable `Content__Root`) changes it.
+
+## Add, hide, remove, reorder a project
+
+1. **Add:** copy `content/projects/_template/` to `content/projects/<new-slug>/`. Edit `index.md`. Set `slug` to the folder name. Replace `cover.webp` with a real image (or point `cover` at your own file).
+2. **Edit:** change `index.md` or swap files in the folder.
+3. **Hide:** set `draft: true`. The project is hidden everywhere and its media is not served. Other fields of a draft are not checked, so a half-written placeholder is fine. The file must still have a valid `---` header and valid YAML.
+4. **Remove:** delete the folder.
+5. **Reorder:** order is featured first, then `order` (lower first, projects without `order` last), then title (case-insensitive). Set `featured` and `order` to move a project.
+6. **Restart** the app.
+
+Every folder under `projects/` must contain an `index.md`, or startup fails. Only folders whose name starts with `_` are skipped completely: not loaded, not validated, not served. Use that for templates or notes. A folder starting with `.` is not skipped and also needs an `index.md`.
+
+## Project `index.md`
+
+A YAML header between two `---` lines, then the Markdown write-up. Use `## Overview`, `## My role` and `## What I learned` as the sections. The write-up is not rendered yet. Raw HTML will be disabled when Markdown rendering is added (Stage 3).
+
+### Header fields
+
+Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count as missing.
+
+| Field | Required | Type | Meaning |
+|---|---|---|---|
+| `title` | yes | text | Project name. |
+| `slug` | yes | text | Must equal the folder name exactly, and be unique. Used in the URL `/projects/<slug>`. |
+| `tagline` | yes | text | One line. |
+| `roles` | yes | list of text | Your roles, at least one, for example `Programmer`. Roles feed the role filters. |
+| `team` | yes | `solo` or whole number | Team size. `solo` (lower-case only, compared case-sensitively), or a whole number of 1 or more. |
+| `engine` | yes | text | Free text, for example `Godot`. |
+| `context` | yes | text | Where it was made, for example a jam or course name. |
+| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter. Any letter case is accepted. `solo` requires `team: solo`. |
+| `cover` | yes | file name | Cover image, a file inside the project folder (see Media files). |
+| `coverAlt` | yes | text | Alt text for the cover. |
+| `year` | no | whole number | Year of the project. |
+| `order` | no | whole number | Lower numbers come first. Ties sort by title. |
+| `featured` | no | `true` / `false` | Featured projects come first. Default `false`. |
+| `draft` | no | `true` / `false` | `true` hides the project. Default `false`. |
+| `tags` | no | list of text | For example `Playtesting`. |
+| `highlights` | no | list of text | Short notable facts, for example an award. |
+| `media` | no | list | See below. |
+| `links` | no | list | See below. |
+
+Unknown extra fields are not rejected by the parser.
+
+### `media[]`
+
+Each item has three required fields:
+
+| Field | Meaning |
+|---|---|
+| `kind` | One of `image`, `gif`, `video`, `youtube`. |
+| `src` | A file inside the project folder (see Media files). For `youtube` the file check is skipped. TBD: what a `youtube` `src` holds (video ID or URL) is not defined or checked yet; the design doc and the code are silent, and it will be decided with the Stage 3 media rendering. |
+| `alt` | Alt text. |
+
+### `links[]`
+
+Each item has three required fields:
+
+| Field | Meaning |
+|---|---|
+| `label` | The link text. |
+| `url` | An absolute `https://` URL. `http://`, relative and other schemes are refused. |
+| `kind` | One of `itch`, `steam`, `github`, `video`, `press`, `website`, `other`. |
+
+### Media files
+
+`cover` and each non-`youtube` `media[].src` must:
+
+- be a path inside the project folder (subfolders allowed, written with `/`; no `..`, no absolute paths);
+- have no path segment starting with `.` or `_`, and no `\` or `:` in it;
+- end in one of `.webp .jpg .jpeg .png .gif .mp4` (any letter case);
+- exist;
+- not be, or sit inside, a symbolic link or junction.
+
+Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file types are served; `index.md`, drafts, `_` folders and hidden files are not.
+
+### Validation rules at a glance
+
+Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type` or link/media `kind`; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file; a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
+
+Not enforced by the code yet: unknown `roles` are accepted (the design says they show on cards but make no filter, with a log warning; that arrives with the role map).
+
+### Copy-paste template
+
+The same text lives in `content/projects/_template/index.md`.
+
+```markdown
+---
+title: Project Title
+slug: your-project-slug
+tagline: One line that says what the project is.
+roles:
+  - Programmer
+team: solo
+engine: Engine or tool name
+context: Where this project was made (jam, course, personal project)
+type: solo
+cover: cover.webp
+coverAlt: Describe the cover image for screen readers.
+
+# Optional
+year: 2026
+order: 10
+featured: false
+draft: false
+tags:
+  - Playtesting
+highlights:
+  - Short notable fact (award, result)
+media:
+  - kind: image
+    src: cover.webp
+    alt: Describe the media.
+links:
+  - label: Play on itch.io
+    url: https://example.com/
+    kind: itch
+---
+
+## Overview
+
+What the project is and what it does.
+
+## My role
+
+What you personally did.
+
+## What I learned
+
+What you took away from it.
+```
+
+## `site.yml`
+
+| Field | Required | Meaning |
+|---|---|---|
+| `name` | yes | Your name, shown as the site title. |
+| `tagline` | yes | Secondary line under the name. |
+| `intro` | yes | Intro text for the home page. |
+| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner. Do not put an email or phone number here. |
+| `nav` | no | List of `{label, path}`, both required. |
+| `social` | no | List of links with the same fields as `links[]` (`label`, `url` https only, `kind`). A LinkedIn link uses kind `website`. |
+
+```yaml
+name: Your Name
+tagline: Game developer
+intro: A short paragraph about you.
+summary: Optional longer text for the home intro banner.
+nav:
+  - label: Projects
+    path: /
+  - label: CV
+    path: /cv
+social:
+  - label: itch.io
+    url: https://example.com/
+    kind: itch
+```
+
+## `cv.yml`
+
+All four sections are optional, but the file must exist and be a YAML mapping. Entries show in the order written, so write them newest first; nothing is re-sorted. Do not put an email address or phone number in `cv.yml` or in the PDF.
+
+| Section | Item fields |
+|---|---|
+| `experience`, `education` | Required: `title`, `organisation`, `place`, `start`, `end`. Optional: `note` (text, for example a status line), `points` (list of text), `tags` (list of text). |
+| `skills` | Required: `group`. Optional: `items` (list of text). |
+| `languages` | Required: `name`, `level`. |
+
+`start` and `end` are plain text and are not checked. Use `YYYY`, `YYYY-MM`, or `Present`.
+```yaml
+experience:
+  - title: Job title
+    organisation: Company
+    place: City, Country
+    start: "2024-01"
+    end: Present
+    note: Optional status line
+    points:
+      - What you did
+    tags:
+      - Unity
+education:
+  - title: Degree
+    organisation: University
+    place: City, Country
+    start: "2020"
+    end: "2024"
+skills:
+  - group: Game development
+    items:
+      - Level design
+languages:
+  - name: English
+    level: Fluent
+```
+
+## CV PDF
+
+Put the PDF at `content/files/cv.pdf`. The design serves it at `/files/cv.pdf`. TBD: that route does not exist in the code yet. It must not contain your email address or phone number. Replace the file and restart to update it.

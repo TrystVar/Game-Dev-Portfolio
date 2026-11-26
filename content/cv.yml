@@ -1,0 +1,88 @@
+# CV data. Entries show in the order written (newest first); nothing is re-sorted.
+# Converted from content/files/cv.pdf. No email, phone, projects or publications; the summary lives in site.yml.
+
+experience:
+  - title: Co-founder, 3D Artist, Sound Designer, Project Manager
+    organisation: Brygd Interactive
+    place: Gothenburg, Sweden
+    start: October 2025
+    end: September 2026
+    points:
+      - "Co-founded a 4-person studio and developed ESSOMENIC in Godot, nominated for the Swedish Game Awards 2025 (Outside the Box, top 9 of 200 entries). The game grew out of the jam game Requisition: Nostalgium."
+      - Playtested with about 10 players through interviews.
+      - Met with stakeholders and discussed the game with potential investors; adapted the scope (about 1 hour of gameplay) to time and stakeholder constraints.
+
+  - title: Teaching Assistant
+    organisation: University of Gothenburg
+    place: Gothenburg, Sweden
+    start: September 2025
+    end: April 2026
+    points:
+      - Supported roughly 70 students across Game Research, Computer Graphics and Game Engine Architecture, helping them understand game research and real-time rendering through C++ projects.
+
+  - title: Game programmer
+    organisation: Rhino Games
+    place: Tehran, Iran
+    start: April 2023
+    end: October 2023
+    points:
+      - Reworked game menu interactions and visual polish while holding 30 FPS on mobile; implemented features using state machines and object-oriented programming.
+
+  - title: Fullstack developer
+    organisation: Shanikala
+    place: Tehran, Iran
+    start: June 2021
+    end: April 2022
+    points:
+      - Built a retry queue and a nopCommerce feature end to end for a commerce site; applied dependency injection and optimized queries.
+      - Worked in an Agile team using Git; agreed deliverables directly with stakeholders and executives.
+
+education:
+  - title: MSc Game Design and Technology
+    organisation: Chalmers University of Technology and University of Gothenburg
+    place: Gothenburg, Sweden
+    start: September 2024
+    end: December 2026
+    note: Graduating, available from spring 2027
+    points:
+      - "Thesis: psychogeography in virtual reality, built in Unreal Engine to investigate what makes an environment awe-inspiring. Evaluated with 7 participants through surveys, with ratings analysed quantitatively."
+
+  - title: BSc Computer Engineering
+    organisation: Shahid Beheshti University
+    place: Tehran, Iran
+    start: September 2018
+    end: September 2023
+    points:
+      - "Thesis: a VR escape room that helps students learn by solving puzzles based on their school material."
+
+skills:
+  - group: Game development
+    items:
+      - Godot
+      - Unreal Engine
+      - C++
+      - C#
+      - Game design
+      - 3D art
+      - Sound design and composition
+  - group: Player experience
+    items:
+      - Interview and survey playtesting
+      - Qualitative analysis
+      - Quantitative analysis
+  - group: Programming
+    items:
+      - .NET
+      - SQL Server
+      - Java
+      - Python
+      - Git
+      - Agile/Scrum
+
+languages:
+  - name: English
+    level: IELTS 8.5
+  - name: Swedish
+    level: Intermediate
+  - name: Persian
+    level: Native

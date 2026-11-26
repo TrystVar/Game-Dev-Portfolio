@@ -1,0 +1,35 @@
+---
+title: Lords of the Wood's Land
+slug: lords-of-the-woods-land
+tagline: A humorous weekend jam game with voice acting.
+roles:
+  - Sound designer
+  - Composer
+team: 4
+engine: Godot
+context: Weekend jam, Xmas Jam 2024
+type: team
+cover: cover.png
+coverAlt: The game title text over a map.
+year: 2024
+order: 7
+tags:
+  - Interdisciplinary team
+  - Voice acting
+links:
+  - label: Play on itch.io
+    url: https://edneedsbread.itch.io/xmas-jam-2024
+    kind: itch
+---
+
+## Overview
+
+A humorous game with voice acting, made over a weekend at Xmas Jam 2024 by a team of 4. More detail TBD.
+
+## My role
+
+Sound designer and composer in a team of 4.
+
+## What I learned
+
+Music composition for video games.

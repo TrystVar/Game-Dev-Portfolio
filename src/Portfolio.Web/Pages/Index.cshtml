@@ -5,4 +5,22 @@
 }
 
 <h1>Portfolio</h1>
-<p>Placeholder: projects will be listed here soon.</p>
+@foreach (var project in Model.Projects)
+{
+    <article>
+        <h2>@project.Title</h2>
+        @if (project.Roles.Count > 0)
+        {
+            <p>Roles: @string.Join(", ", project.Roles)</p>
+        }
+        @if (project.Links.Count > 0)
+        {
+            <ul>
+                @foreach (var link in project.Links)
+                {
+                    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                }
+            </ul>
+        }
+    </article>
+}
