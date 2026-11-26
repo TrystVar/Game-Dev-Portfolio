@@ -37,6 +37,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background-color: var(--bg);
 }
 
 body {
@@ -50,35 +51,30 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-body);
   color: var(--text);
-  background-color: var(--bg);
   image-rendering: pixelated;
 }
 
-/* 2px checker dither over the whole page. A fixed layer, oversized by two tile periods, drifting by
-   whole pixels with a compositor-only transform (cheap). It sits above the canvas colour and below the
-   body's stacking context. Screen only; the print sheet needs no pattern. */
+/* 2px checker dither over the whole canvas. It is the root element's own background, fixed to the
+   viewport, so it always fills the viewport and the whole document at any size (no pseudo-element
+   edges to expose). The body background is transparent for the same reason. Screen only. */
 @media screen {
-  html::before {
-    content: "";
-    position: fixed;
-    inset: calc(-2 * var(--dither-tile));
-    z-index: -1;
-    pointer-events: none;
+  html {
     background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
     background-size: var(--dither-tile) var(--dither-tile);
+    background-attachment: fixed;
     image-rendering: pixelated;
   }
 }
 
+/* One tile period per cycle is seamless; 4 steps keeps the pixel feel. ~2.5px/s diagonally. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  html::before {
-    will-change: transform;
-    animation: dither-drift 8s steps(8) infinite;
+  html {
+    animation: dither-drift 1.6s steps(4) infinite;
   }
 
   @keyframes dither-drift {
     to {
-      transform: translate(calc(2 * var(--dither-tile)), calc(2 * var(--dither-tile)));
+      background-position: var(--dither-tile) var(--dither-tile);
     }
   }
 
