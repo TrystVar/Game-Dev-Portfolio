@@ -5,18 +5,10 @@
 }
 
 <h1>Portfolio</h1>
-@if (Model.Summary is not null)
-{
-    <section class="intro-banner" aria-labelledby="intro-banner-label">
-        <p class="intro-banner__label" id="intro-banner-label">ABOUT</p>
-        <p class="intro-banner__lead">@Model.Intro</p>
-        <p class="intro-banner__summary">@Model.Summary</p>
-    </section>
-}
-else
-{
-    <p class="intro-lead">@Model.Intro</p>
-}
+<section class="intro-banner" aria-labelledby="intro-banner-label">
+    <p class="intro-banner__label" id="intro-banner-label">ABOUT</p>
+    <p class="intro-banner__lead">@Model.Intro</p>
+</section>
 <div id="project-view" data-roles="@Model.ActiveRoles" data-types="@Model.ActiveTypes">
 <p class="visually-hidden" role="status" id="filter-status"></p>
 @if (Model.RoleChips.Count > 0 || Model.TypeChips.Count > 0)

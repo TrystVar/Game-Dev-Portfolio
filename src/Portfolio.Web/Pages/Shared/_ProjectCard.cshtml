@@ -4,6 +4,7 @@
 @model Project
 
 <article class="project-card" data-roles="@FilterData.Roles(Model)" data-type="@FilterData.Type(Model)" hidden="@(ViewData["Hidden"] is true ? "hidden" : null)">
+    <div class="project-card__titlebar" aria-hidden="true"><i></i><i></i><i></i><span>@Model.Slug</span></div>
     @if (Model.Cover is not null)
     {
         <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="lazy">

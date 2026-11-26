@@ -54,30 +54,8 @@ body {
   image-rendering: pixelated;
 }
 
-/* 2px checker dither over the whole canvas. It is the root element's own background, fixed to the
-   viewport, so it always fills the viewport and the whole document at any size (no pseudo-element
-   edges to expose). The body background is transparent for the same reason. Screen only. */
-@media screen {
-  html {
-    background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
-    background-size: var(--dither-tile) var(--dither-tile);
-    background-attachment: fixed;
-    image-rendering: pixelated;
-  }
-}
-
-/* One tile period per cycle is seamless; 4 steps keeps the pixel feel. ~2.5px/s diagonally. */
+/* Page transitions and entrance animations. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  html {
-    animation: dither-drift 1.6s steps(4) infinite;
-  }
-
-  @keyframes dither-drift {
-    to {
-      background-position: var(--dither-tile) var(--dither-tile);
-    }
-  }
-
   /* Text fades in line by line. fill-mode backwards: the hidden start state applies only during the
      delay, so the natural (visible) style is what remains if an animation never runs or is cancelled.
      Cards and capsules have their own entrance (components.css), so their inner text is excluded. */
@@ -129,31 +107,18 @@ body {
   }
 }
 
-/* Denser dither fading down from the top, in two steps: a 50% checker over the
-   first 6rem, then a sparser 25% pattern down to 18rem. The header is
-   transparent so the fade shows behind it; text sits on solid --surface panels. */
-body::before,
-body::after {
-  content: "";
+/* Bayer-dithered gradient, drawn by dither.js: densest at the top of the page, clear by the bottom.
+   Behind everything (body is an isolated stacking context); text sits on solid --surface panels.
+   Without JS the page is the plain --bg colour. */
+.dither-bg {
   position: absolute;
+  top: 0;
   left: 0;
-  right: 0;
+  width: 100%;
+  height: 100%;
   z-index: -1;
   pointer-events: none;
   image-rendering: pixelated;
-  background-size: var(--dither-tile) var(--dither-tile);
-}
-
-body::before {
-  top: 0;
-  height: 6rem;
-  background-image: conic-gradient(var(--dither-fade) 25%, transparent 0 50%, var(--dither-fade) 0 75%, transparent 0);
-}
-
-body::after {
-  top: 6rem;
-  height: 12rem;
-  background-image: conic-gradient(var(--dither-fade) 25%, transparent 0);
 }
 
 h1,

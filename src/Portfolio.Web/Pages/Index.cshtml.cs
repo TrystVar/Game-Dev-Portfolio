@@ -29,11 +29,8 @@ public class IndexModel(IContentStore content) : PageModel
     /// <summary>True when at least one valid role or type filter is applied.</summary>
     public bool IsFiltered { get; private set; }
 
-    /// <summary>The approved intro: the banner's lead line, or plain text when there is no summary.</summary>
+    /// <summary>The approved intro: the banner's lead line.</summary>
     public string Intro { get; } = content.Site.Intro;
-
-    /// <summary>The CV summary, trimmed. Null when blank, which omits the banner.</summary>
-    public string? Summary { get; } = string.IsNullOrWhiteSpace(content.Site.Summary) ? null : content.Site.Summary.Trim();
 
     public void OnGet(string[]? role, string[]? type)
     {

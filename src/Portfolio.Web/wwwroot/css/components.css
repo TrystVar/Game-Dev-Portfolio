@@ -166,13 +166,9 @@
   color: var(--text);
 }
 
-.intro-banner__summary {
-  max-width: 70ch;
-  margin: 0;
-}
-
 .intro-banner__lead {
-  max-width: 40ch;
+  max-width: none;
+  margin: 0;
 }
 
 /* Project card grid (design doc, "Home page"). The title link is stretched over the card. */
@@ -968,4 +964,78 @@
 .cv-skill-group__label,
 .cv-languages {
   overflow-wrap: anywhere;
+}
+
+/* Shapes: rounded corners, window-style project cards. Appended last so radii apply everywhere. */
+.site-brand,
+.site-nav,
+.btn,
+.ext-link,
+.filter-chip,
+.tag {
+  border-radius: var(--radius-sm);
+}
+
+.site-main,
+.intro-banner,
+.project-facts,
+.journey__card,
+.media-block__item,
+.prose pre,
+.prose blockquote {
+  border-radius: var(--radius-lg);
+}
+
+.project-card,
+.project-capsule {
+  border-radius: var(--radius-md);
+}
+
+.project-card {
+  overflow: hidden;
+}
+
+.prose code {
+  border-radius: 4px;
+}
+
+.journey__item::before {
+  border-radius: 50%;
+}
+
+.skip-link {
+  border-radius: var(--radius-sm);
+}
+
+.project-card__titlebar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: var(--space-1) var(--space-3);
+  background-color: var(--night);
+  border-block-end: var(--border-width) solid var(--border);
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  overflow: hidden;
+}
+
+.project-card__titlebar i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--border);
+}
+
+.project-card__titlebar i:first-child {
+  background-color: var(--accent);
+}
+
+.project-card__titlebar span {
+  margin-inline-start: auto;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
 }
