@@ -219,9 +219,9 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Cover `src` and project slug `href` are URL-encoded on cards, capsules and media blocks (new `Content/Media/MediaUrl.cs`) | Names like `a#b c.png` or `odd#1 x` passed validation but produced broken URLs in the browser | 3 |
 | 2026-11-26 | Playwright smoke tests and axe checks added to CI (#29); they run the site in Development because Production without a publish serves empty gzip CSS. Added a Stage 7 item: container smoke check against the published image in Production (fingerprinted CSS with gzip/br, `/`, 404, `/Error` 500; optional E2E against the container) | E2E in Development hides production-only paths | 3, 7 |
 | 2026-11-26 | Test cleanup: removed Playwright/axe E2E, stylesheet, token, markup and edge-case tests (969 → 275 tests), the Playwright/axe packages and the CI browser steps; the tester agent now writes only necessary tests and no front-end or style tests. Earlier Verified counts and file names for removed tests (e.g. #29, banner, card grid) no longer apply | Front-end tests were brittle and costly; keep only logic coverage | All |
+| 2026-11-26 | Home page renders every visible project with non-matching ones `hidden` (plus data attributes) so `filter.js` can filter on the client | Instant filtering needs the data on the page; no-JS result unchanged | 3, 5 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
 - **Owner, content still open:** the thesis cover (with #4). Covers, alt text and media for the 8 full projects (#60) are done; Baboons of Babel and Card person become mini-projects (#65).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.
-| 2026-11-26 | Home page renders every visible project with non-matching ones `hidden` (plus data attributes) so `filter.js` can filter on the client | Instant filtering needs the data on the page; no-JS result unchanged | 3, 5 |
