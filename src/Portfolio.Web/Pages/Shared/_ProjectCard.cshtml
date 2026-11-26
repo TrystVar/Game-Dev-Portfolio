@@ -2,12 +2,14 @@
 @using Portfolio.Web.Content.Models
 @using Portfolio.Web.Filtering
 @model Project
+@inject ContentRootPath ContentRoot
 
 <article class="project-card" data-roles="@FilterData.Roles(Model)" data-type="@FilterData.Type(Model)" hidden="@(ViewData["Hidden"] is true ? "hidden" : null)">
     <div class="project-card__titlebar" aria-hidden="true"><i></i><i></i><i></i><span>@Model.Slug</span></div>
     @if (Model.Cover is not null)
     {
-        <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="@(ViewData["Eager"] is true ? "eager" : "lazy")" fetchpriority="@(ViewData["Eager"] is true ? "high" : "auto")" sizes="(min-width: 40rem) 16rem, 100vw">
+        var small = CoverVariant.Find(ContentRoot, Model.Folder, Model.Cover);
+        <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" srcset="@(small is null ? null : $"{MediaUrl.For(Model.Slug, small)} 640w, {MediaUrl.For(Model.Slug, Model.Cover)} 1280w")" alt="@Model.CoverAlt" width="1280" height="720" loading="@(ViewData["Eager"] is true ? "eager" : "lazy")" fetchpriority="@(ViewData["Eager"] is true ? "high" : "auto")" sizes="(min-width: 40rem) 20rem, 100vw">
     }
     <div class="project-card__body">
         <h2 class="project-card__title"><a class="project-card__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h2>

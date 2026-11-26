@@ -13,6 +13,7 @@ var contentRoot = ProjectMediaExtensions.ResolveContentRoot(
 // Throws (so the site does not start) when content has errors; the message names every file and field.
 var content = ContentStartup.LoadOrThrow(contentRoot);
 builder.Services.AddSingleton(content);
+builder.Services.AddSingleton(new ContentRootPath(contentRoot));
 
 var app = builder.Build();
 
