@@ -305,8 +305,8 @@ public sealed class MiniProjectEdgeCaseTests : IDisposable
         var response = await factory.CreateClient().GetAsync("/");
         var html = await response.Content.ReadAsStringAsync();
         var main = TestSite.Between(html, "<main", "</main>");
-        var headings = Regex.Matches(main, @"<h2[^>]*>(.*?)</h2>", RegexOptions.Singleline)
-            .Select(m => WebUtility.HtmlDecode(m.Groups[1].Value.Trim())).ToList();
+        var headings = Regex.Matches(main, @"<h([23])[^>]*>(.*?)</h\1>", RegexOptions.Singleline)
+            .Select(m => WebUtility.HtmlDecode(Regex.Replace(m.Groups[2].Value, "<[^>]+>", "").Trim())).ToList();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var store = ContentLoader.Load(ContentDir).Store;

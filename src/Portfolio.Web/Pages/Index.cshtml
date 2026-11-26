@@ -17,22 +17,24 @@ else
 {
     <p class="intro-lead">@Model.Intro</p>
 }
-@foreach (var project in Model.Projects)
+@if (Model.FullProjects.Count > 0)
 {
-    <article>
-        <h2>@project.Title</h2>
-        @if (project.Roles.Count > 0)
+    <div class="project-grid">
+        @foreach (var project in Model.FullProjects)
         {
-            <p>Roles: @string.Join(", ", project.Roles)</p>
+            <partial name="_ProjectCard" model="project" />
         }
-        @if (project.Links.Count > 0)
-        {
-            <ul>
-                @foreach (var link in project.Links)
-                {
-                    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-                }
-            </ul>
-        }
-    </article>
+    </div>
+}
+@if (Model.MiniProjects.Count > 0)
+{
+    <section class="project-capsules" aria-labelledby="mini-projects-heading">
+        <h2 class="project-capsules__heading" id="mini-projects-heading">Mini projects</h2>
+        <div class="project-capsules__list">
+            @foreach (var project in Model.MiniProjects)
+            {
+                <partial name="_ProjectCapsule" model="project" />
+            }
+        </div>
+    </section>
 }

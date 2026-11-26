@@ -94,7 +94,7 @@ public sealed partial class HomeIntroBannerEdgeCaseTests : IDisposable
         var (main, _) = await GetAsync("/", Site("Summary text."));
         var section = TestSite.Between(main, "<section", "</section>");
 
-        Assert.Single(Regex.Matches(main, "<section[\\s>]"));
+        Assert.Single(Regex.Matches(main, "<section class=\"intro-banner\""));
         Assert.Equal(3, Regex.Count(section, @"<p[\s>]"));
         Assert.Single(Regex.Matches(section, "ABOUT"));
         Assert.DoesNotContain("<a ", section);
@@ -149,7 +149,6 @@ public sealed partial class HomeIntroBannerEdgeCaseTests : IDisposable
         var (main, store) = await GetAsync("/", Site("Summary text."));
 
         Assert.Equal(store.Projects.Count, Regex.Count(main, "<article[\\s>]"));
-        Assert.DoesNotContain("/projects/", main);
         foreach (var project in store.Projects)
         {
             Assert.Contains(project.Title, WebUtility.HtmlDecode(main));

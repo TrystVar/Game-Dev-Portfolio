@@ -6,8 +6,11 @@ namespace Portfolio.Web.Pages;
 
 public class IndexModel(IContentStore content) : PageModel
 {
-    /// <summary>Visible projects in the loader's order (featured, then order, then title).</summary>
-    public IReadOnlyList<Project> Projects { get; } = content.Projects;
+    /// <summary>Visible full projects (the card grid), in the loader's order (featured, then order, then title).</summary>
+    public IReadOnlyList<Project> FullProjects { get; } = content.Projects.Where(p => p.Size == ProjectSize.Full).ToList();
+
+    /// <summary>Visible mini projects (capsules below the grid), in the loader's order.</summary>
+    public IReadOnlyList<Project> MiniProjects { get; } = content.Projects.Where(p => p.Size == ProjectSize.Mini).ToList();
 
     /// <summary>The approved intro: the banner's lead line, or plain text when there is no summary.</summary>
     public string Intro { get; } = content.Site.Intro;

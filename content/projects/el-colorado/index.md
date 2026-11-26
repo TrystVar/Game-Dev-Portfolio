@@ -21,6 +21,7 @@ year: 2026
 order: 4
 tags:
   - Interdisciplinary team
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://edneedsbread.itch.io/elcolorado

@@ -1,0 +1,24 @@
+@using Portfolio.Web.Content.Models
+@model Project
+
+<article class="project-capsule">
+    <h3 class="project-capsule__title"><a class="project-capsule__link" href="/projects/@Model.Slug">@Model.Title</a></h3>
+    @if (Model.Roles.Count > 0)
+    {
+        <ul class="project-capsule__roles">
+            @foreach (var role in Model.Roles)
+            {
+                <li>@role</li>
+            }
+        </ul>
+    }
+    @if (Model.Tags.Count > 0)
+    {
+        <ul class="project-capsule__tags">
+            @foreach (var tag in Model.Tags.Take(3))
+            {
+                <li class="tag">@tag</li>
+            }
+        </ul>
+    }
+</article>

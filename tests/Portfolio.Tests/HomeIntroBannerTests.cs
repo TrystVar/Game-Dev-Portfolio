@@ -74,7 +74,7 @@ public sealed class HomeIntroBannerTests : IDisposable
     {
         var main = await MainAsync("/", Site(summary));
 
-        Assert.DoesNotContain("<section", main);
+        Assert.DoesNotContain("intro-banner", main);
         Assert.DoesNotContain("ABOUT", main);
         Assert.Contains("Lead &lt;b&gt;line&lt;/b&gt; &amp; more.", main);
     }

@@ -20,6 +20,7 @@ order: 7
 tags:
   - Interdisciplinary team
   - Voice acting
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://edneedsbread.itch.io/xmas-jam-2024

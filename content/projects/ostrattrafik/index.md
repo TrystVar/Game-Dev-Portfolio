@@ -18,6 +18,8 @@ media:
     src: gameplay.mp4
     alt: "Gameplay clip of Östrattrafik: moving down a pixelated street."
 order: 8
+tags:
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://trystvar.itch.io/easttrafik

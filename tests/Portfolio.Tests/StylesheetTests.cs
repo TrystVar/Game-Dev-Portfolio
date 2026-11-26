@@ -192,10 +192,13 @@ public partial class StylesheetTests(WebApplicationFactory<Program> factory) : I
         var html = await factory.CreateClient().GetStringAsync(path);
 
         Assert.DoesNotContain("<script", html, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("<img", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("<iframe", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotMatch(@"(?:src|srcset|action)=""(https?:)?//", html);
         Assert.DoesNotMatch(@"<link\s[^>]*href=""(https?:)?//", html);
+        foreach (Match img in Regex.Matches(html, @"<img\s[^>]*?src=""([^""]*)""", RegexOptions.IgnoreCase))
+        {
+            Assert.StartsWith("/media/", img.Groups[1].Value);
+        }
     }
 
     [GeneratedRegex(@"var\(\s*(--[\w-]+)")]

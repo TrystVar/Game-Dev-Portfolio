@@ -17,6 +17,7 @@ tags:
   - Stakeholders
   - Sustainability
   - Educational
+  - Game jam
 highlights:
   - "Playtested by stakeholders: middle school children"
 links:

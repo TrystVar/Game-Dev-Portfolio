@@ -174,3 +174,153 @@
 .intro-banner__lead {
   max-width: 40ch;
 }
+
+/* Project card grid (design doc, "Home page"). The title link is stretched over the card. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+  margin-block-end: var(--space-5);
+}
+
+.project-card,
+.project-capsule {
+  position: relative;
+  min-width: 0;
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.project-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.project-card__title,
+.project-capsule__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.project-card__link,
+.project-capsule__link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.project-card__link::after,
+.project-capsule__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.project-card__link:hover,
+.project-capsule__link:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.project-card__link:focus-visible,
+.project-capsule__link:focus-visible {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+/* Where :has() is supported the ring wraps the whole card instead of just the title text. */
+@supports selector(:has(*)) {
+  .project-card__link:focus-visible,
+  .project-capsule__link:focus-visible {
+    outline: none;
+  }
+
+  .project-card:has(.project-card__link:focus-visible),
+  .project-capsule:has(.project-capsule__link:focus-visible) {
+    outline: var(--border-width) solid var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+}
+
+.project-card__roles,
+.project-capsule__roles,
+.project-card__tags,
+.project-capsule__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card__roles,
+.project-capsule__roles {
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.project-card__tags,
+.project-capsule__tags {
+  gap: var(--space-2);
+}
+
+.tag {
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+/* Capsules: smaller, text-only entries for mini-projects, below the grid. */
+.project-capsules__heading {
+  margin-block: var(--space-5) var(--space-3);
+}
+
+.project-capsules__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.project-capsule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card,
+  .project-capsule {
+    transition: transform 0.1s steps(2);
+  }
+
+  .project-card:hover,
+  .project-capsule:hover {
+    transform: translateY(calc(-1 * var(--step)));
+  }
+}

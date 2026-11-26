@@ -12,6 +12,7 @@ size: mini
 order: 9
 tags:
   - Modding
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://trystvar.itch.io/baboons-of-babel-cyberbaboons

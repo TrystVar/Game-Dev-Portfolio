@@ -18,6 +18,7 @@ media:
 order: 5
 tags:
   - Interdisciplinary team
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://edneedsbread.itch.io/requisition-nostalgium
