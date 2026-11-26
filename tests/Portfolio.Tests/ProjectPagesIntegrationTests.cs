@@ -59,7 +59,7 @@ public class ProjectPagesIntegrationTests(PagesFixture fixture) : IClassFixture<
     {
         var response = await Client.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return TestSite.Between(await response.Content.ReadAsStringAsync(), "<main", "</main>");
+        return TestSite.WithoutHidden(TestSite.Between(await response.Content.ReadAsStringAsync(), "<main", "</main>"));
     }
 
     [Theory]

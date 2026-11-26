@@ -1,7 +1,8 @@
 @using Portfolio.Web.Content.Models
+@using Portfolio.Web.Filtering
 @model Project
 
-<article class="project-capsule">
+<article class="project-capsule" data-roles="@FilterData.Roles(Model)" data-type="@FilterData.Type(Model)" hidden="@(ViewData["Hidden"] is true ? "hidden" : null)">
     <h3 class="project-capsule__title"><a class="project-capsule__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h3>
     @if (Model.Roles.Count > 0)
     {

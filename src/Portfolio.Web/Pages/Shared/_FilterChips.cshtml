@@ -6,7 +6,7 @@
         @foreach (var chip in Model.Chips)
         {
             <li>
-                <a class="filter-chip" href="@chip.Href" aria-current="@(chip.IsActive ? "true" : null)">@chip.Label</a>
+                <a class="filter-chip" data-group="@Model.Group" data-value="@chip.Value" href="@chip.Href" aria-current="@(chip.IsActive ? "true" : null)">@chip.Label</a>
             </li>
         }
     </ul>

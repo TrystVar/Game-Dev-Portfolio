@@ -37,6 +37,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background-color: var(--bg);
 }
 
 body {
@@ -50,11 +51,82 @@ body {
   font-size: var(--text-base);
   line-height: var(--leading-body);
   color: var(--text);
-  background-color: var(--bg);
-  /* 2px checker dither over the whole page */
-  background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
-  background-size: var(--dither-tile) var(--dither-tile);
   image-rendering: pixelated;
+}
+
+/* 2px checker dither over the whole canvas. It is the root element's own background, fixed to the
+   viewport, so it always fills the viewport and the whole document at any size (no pseudo-element
+   edges to expose). The body background is transparent for the same reason. Screen only. */
+@media screen {
+  html {
+    background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
+    background-size: var(--dither-tile) var(--dither-tile);
+    background-attachment: fixed;
+    image-rendering: pixelated;
+  }
+}
+
+/* One tile period per cycle is seamless; 4 steps keeps the pixel feel. ~2.5px/s diagonally. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    animation: dither-drift 1.6s steps(4) infinite;
+  }
+
+  @keyframes dither-drift {
+    to {
+      background-position: var(--dither-tile) var(--dither-tile);
+    }
+  }
+
+  /* Text fades in line by line. fill-mode backwards: the hidden start state applies only during the
+     delay, so the natural (visible) style is what remains if an animation never runs or is cancelled.
+     Cards and capsules have their own entrance (components.css), so their inner text is excluded. */
+  .site-main :is(h1, h2, h3, p, li):not(:is(.project-card, .project-capsule) *) {
+    --line: 0;
+    animation: text-rise 0.5s ease-out backwards;
+    animation-delay: calc(var(--line) * 70ms);
+  }
+
+  .site-main :is(h1, h2, h3, p, li):nth-child(2) { --line: 1; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(3) { --line: 2; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(4) { --line: 3; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(5) { --line: 4; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(6) { --line: 5; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(n + 7) { --line: 6; }
+
+  @keyframes text-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  /* Cross-document view transition between pages (progressive enhancement: ignored where unsupported). */
+  @view-transition {
+    navigation: auto;
+  }
+
+  @keyframes page-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  ::view-transition-old(root) {
+    animation: page-out 0.2s ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 0.3s ease-out 0.1s both;
+  }
 }
 
 /* Denser dither fading down from the top, in two steps: a 50% checker over the
@@ -86,6 +158,14 @@ body::after {
 
 h1,
 h2,
+h3,
+h4,
+li {
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
 h3 {
   font-family: var(--font-heading);
   line-height: var(--leading-tight);
@@ -94,6 +174,12 @@ h3 {
 
 h1 {
   font-size: var(--text-2xl);
+}
+
+@media screen and (max-width: 40rem) {
+  h1 {
+    font-size: var(--text-xl);
+  }
 }
 
 p {
@@ -138,12 +224,38 @@ main:focus {
   border: 0;
 }
 
+/* Off-screen until it receives keyboard focus. Reveals on :focus, not :focus-visible, deliberately: it must show for any focus, including programmatic. */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--night-2);
+  color: var(--link);
+  border: var(--border-width) solid var(--border-strong);
+  font-family: var(--font-label);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* The capsules heading must not replay its entrance when JS un-hides the section. */
+#project-view.is-filtering .project-capsules__heading {
+  animation: none;
 }

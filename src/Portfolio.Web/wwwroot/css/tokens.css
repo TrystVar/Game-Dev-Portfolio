@@ -40,6 +40,9 @@
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-label: "Pixelta", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
 
+  /* Minimum touch target (about 44px) */
+  --touch-target: 2.75rem;
+
   /* Type scale */
   --text-base: 1rem;
   --text-xl: 1.5rem;

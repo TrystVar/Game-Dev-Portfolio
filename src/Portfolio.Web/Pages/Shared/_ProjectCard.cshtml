@@ -1,8 +1,9 @@
 @using Portfolio.Web.Content.Media
 @using Portfolio.Web.Content.Models
+@using Portfolio.Web.Filtering
 @model Project
 
-<article class="project-card">
+<article class="project-card" data-roles="@FilterData.Roles(Model)" data-type="@FilterData.Type(Model)" hidden="@(ViewData["Hidden"] is true ? "hidden" : null)">
     @if (Model.Cover is not null)
     {
         <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="lazy">

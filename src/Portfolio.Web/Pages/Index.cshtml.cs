@@ -7,11 +7,20 @@ namespace Portfolio.Web.Pages;
 
 public class IndexModel(IContentStore content) : PageModel
 {
-    /// <summary>Visible full projects matching the filter (the card grid), in the loader's order (featured, then order, then title).</summary>
+    /// <summary>All visible full projects (the card grid), in the loader's order (featured, then order, then title). Non-matching ones are rendered <c>hidden</c> so filter.js can reveal them.</summary>
     public IReadOnlyList<Project> FullProjects { get; private set; } = [];
 
-    /// <summary>Visible mini projects matching the filter (capsules below the grid), in the loader's order.</summary>
+    /// <summary>All visible mini projects (capsules below the grid), in the loader's order. Non-matching ones are rendered <c>hidden</c>.</summary>
     public IReadOnlyList<Project> MiniProjects { get; private set; } = [];
+
+    /// <summary>Slugs of the projects that match the current filter.</summary>
+    public IReadOnlySet<string> MatchingSlugs { get; private set; } = new HashSet<string>();
+
+    /// <summary>The valid role groups in the query (space-separated), kept by filter.js even when no chip exists for them.</summary>
+    public string ActiveRoles { get; private set; } = "";
+
+    /// <summary>The valid types in the query (space-separated).</summary>
+    public string ActiveTypes { get; private set; } = "";
 
     public IReadOnlyList<FilterChip> RoleChips { get; private set; } = [];
 
@@ -30,8 +39,11 @@ public class IndexModel(IContentStore content) : PageModel
     {
         var query = FilterQuery.Parse(role, type);
         var result = ProjectFilter.Apply(content.Projects, query);
-        FullProjects = result.Projects.Where(p => p.Size == ProjectSize.Full).ToList();
-        MiniProjects = result.Projects.Where(p => p.Size == ProjectSize.Mini).ToList();
+        FullProjects = content.Projects.Where(p => p.Size == ProjectSize.Full).ToList();
+        MiniProjects = content.Projects.Where(p => p.Size == ProjectSize.Mini).ToList();
+        MatchingSlugs = result.Projects.Select(p => p.Slug).ToHashSet();
+        ActiveRoles = string.Join(' ', query.Roles.Select(RoleGroups.QueryValue));
+        ActiveTypes = string.Join(' ', query.Types.Select(FilterQuery.TypeQueryValue));
         RoleChips = result.RoleChips;
         TypeChips = result.TypeChips;
         IsFiltered = query.IsActive;

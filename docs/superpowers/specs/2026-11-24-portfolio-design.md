@@ -146,7 +146,7 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 A fixed map in code: Design (game designer, concept artist), Programming (programmer, developer), Art (3D artist, artist), Audio (sound designer, composer), Management (project manager). Unknown roles are still shown on cards but don't produce a filter. The validator logs a warning for them.
 
 ### Filtering
-`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server and renders the result, so it works without JS and the links can be shared. A parameter can be repeated (`?role=audio&role=art`): values within one group combine with OR (a project matches if it fits any of them), and the two groups (role, type) combine with AND. Chips toggle: an inactive chip adds its value, an active chip removes only its own value. Unknown values are ignored. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
+`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server, so it works without JS and the links can be shared. A parameter can be repeated (`?role=audio&role=art`): values within one group combine with OR (a project matches if it fits any of them), and the two groups (role, type) combine with AND. Chips toggle: an inactive chip adds its value, an active chip removes only its own value. Unknown values are ignored. A JS module intercepts the chip clicks, filters on the client using the same rules. For that the server renders every visible project on every request and marks the non-matching ones `hidden` (cards and capsules carry `data-roles` and `data-type`, chips carry `data-group` and `data-value`, `#project-view` carries the active values), so the no-JS result is unchanged and JS only reveals or hides them, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
 
 ### Visual direction (chosen: "A, dark and dithered")
 - **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.
@@ -173,7 +173,7 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
 - CSS: `tokens.css` (colours, type and spacing), `base.css`, `components.css`, `pages.css`. No preprocessor.
 - JS: one ES module, `filter.js`.
 - Icons: inline SVG partials, one per link `kind`, plus the download and external-link icons.
-- Media: lazy-loaded with fixed `width`/`height`. GIFs and videos respect `prefers-reduced-motion`. YouTube loads through a click-to-play `youtube-nocookie` placeholder, so nothing loads before the click.
+- Media: lazy-loaded with fixed `width`/`height`. GIFs and videos respect `prefers-reduced-motion`. `youtube` media is shown as a plain external link; nothing is embedded or loaded from YouTube.
 - External links use `target="_blank" rel="noopener noreferrer"`, with an external icon and screen-reader text.
 
 ### Serving content assets
