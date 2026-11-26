@@ -64,7 +64,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 
 ### Projects
 - `Portfolio.Web`: Razor Pages app.
-- `Portfolio.Tests`: xUnit unit and integration tests (`WebApplicationFactory`), and Playwright with axe for end-to-end and accessibility checks.
+- `Portfolio.Tests`: xUnit unit and integration tests (`WebApplicationFactory`); no front-end, style, Playwright or axe tests.
 
 ### Content layout
 ```
@@ -188,7 +188,7 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 ## Testing
 - **Unit:** the content parser and validator (every failure case), the role-to-group map, filtering, and ordering, featured and draft handling.
 - **Integration (`WebApplicationFactory`, with a fixture content folder):** 200 and 404 responses, cards rendered, query-string filters, CV page and PDF content type, adding or removing a fixture folder changes the output, and the security headers are present.
-- **End-to-end (Playwright):** filter chips, opening a project, CV download, keyboard navigation, and axe with zero violations.
+- **No front-end tests:** CSS, markup, JS and accessibility are checked by hand (axe and Lighthouse manually); keep automated tests to the few necessary logic and integration cases.
 - **CI:** build, test, and `dotnet format --verify-no-changes` on every push.
 - A short refactoring pass ends each stage. Lighthouse is a manual check before launch.
 

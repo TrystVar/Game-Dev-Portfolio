@@ -8,7 +8,7 @@ Source of games: https://trystvar.itch.io/
 
 ## Architecture
 
-- **Solution:** `Portfolio.Web` (Razor Pages) and `Portfolio.Tests` (xUnit, `WebApplicationFactory`, Playwright).
+- **Solution:** `Portfolio.Web` (Razor Pages) and `Portfolio.Tests` (xUnit, `WebApplicationFactory`; no front-end or style tests).
 - **Content:** one folder per project, `content/projects/<slug>/`, containing `index.md` and its images and media. The YAML header holds the structured fields, and the Markdown body holds the write-up. Parsed with YamlDotNet (Stage 2); Markdig renders the body in Stage 3. CV data lives in `content/cv.yml`, and site-wide settings (name, intro, nav, social links) live in `content/site.yml`.
 - **Project fields:** `title`, `slug`, `tagline`, `roles[]`, `team` (size, or `solo`), `engine`, `context` (e.g. Global Game Jam 2026, course, personal), `year`, `order`, `featured`, `draft`, `type` (`team`, `solo`, `mod` or `thesis`), `size` (`full` default, or `mini`), `tags[]`, `highlights[]`, `cover`, `coverAlt`, `media[]`, `links[]`. A `mini` project has no cover or media. The design doc has the required/optional table.
 - **Adding and removing projects (no code changes):**
@@ -60,7 +60,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 | Agent | Owns | Never does |
 |-------|------|------------|
 | **developer** | Requirements analysis, codebase study, base implementation with its test-first unit tests, refinement | Commit, tick unverified items, edit docs |
-| **tester** | Broadening tests once a base implementation exists (failure paths, integration, Playwright and axe), reproducing bugs as failing tests | Change production code, weaken tests, commit |
+| **tester** | Broadening tests once a base implementation exists (only necessary logic and integration tests; no front-end or style tests), reproducing bugs as failing tests | Change production code, weaken tests, commit |
 | **reviewer** | Read-only reflection: checks code and tests against requirements, spec and rules | Edit files, commit |
 | **documenter** | `plan.md` ticks, change log, `content/README.md`, README | Change code or tests, edit the design doc, commit |
 
@@ -69,7 +69,7 @@ Each agent owns one responsibility and hands off to the next. No agent does anot
 2. **Examine the existing codebase** (developer agent). Read the modules this feature touches and the design doc section for it.
 3. **Identify the classes and dependencies** (developer agent). Name the module(s) from the table above, new types, and their dependencies. If a change crosses more than two modules, split the feature.
 4. **Base implementation** (developer agent). Smallest change that meets the acceptance criteria. Logic (parsing, validation, repository, filtering) is built test-first with unit tests for the happy path. Build, test and `dotnet format` must be green; the site must run.
-5. **Generate tests** (tester). Runs only once the base implementation exists. Tests the behaviour against the acceptance criteria, not the code: failure and edge cases, integration tests (`WebApplicationFactory`), and from Stage 3 Playwright and axe. A bug is reported back to the developer agent as a failing test, never fixed by the tester.
+5. **Generate tests** (tester). Runs only once the base implementation exists. Tests the behaviour against the acceptance criteria, not the code: only the few necessary failure-path and integration tests (`WebApplicationFactory`); no edge-case piles and no Playwright, axe, CSS or markup tests. A bug is reported back to the developer agent as a failing test, never fixed by the tester.
 6. **Reflect: review** (reviewer). Analyse the code and tests for errors and shortcomings, compare them against the acceptance criteria and the design doc, and list missing functionality, wrong assumptions and untested behaviour. Output a verdict.
 7. **Refine** (developer agent, then tester). The developer agent fixes every Critical and Important finding; the tester adds a regression test for each fixed finding and reruns the suite. Then go back to step 6. Stop after the reviewer says "Ready to merge: Yes" or after 3 rounds; if still not ready, stop and ask the human developer for a decision.
 8. **Document** (documenter). Tick verified items, update `content/README.md` if fields changed, add a change-log row for any behaviour or architecture change.
@@ -150,11 +150,11 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
   - Note: `filter.js` must match the server rules: values are group names, case-insensitive and trimmed, unknown or blank values ignored one by one, OR within a group, AND between role and type, chips toggle additively (an active chip removes only its own value, several can be active, each `aria-current`).
 - [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (clips and any GIFs not autoplaying, or swapped for a still).
 - [ ] Responsive from 320px to desktop.
-- [ ] Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.
+- [ ] ~~Small JS unit tests for the filter logic, and Playwright tests for the filter and CV download.~~ Dropped (2026-11-26 test cleanup).
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-5-done`.
 
 ## Stage 6: Quality gates (before launch)
-- [ ] Axe checks at zero violations (WCAG AA).
+- [ ] ~~Axe checks at zero violations (WCAG AA).~~ Dropped (2026-11-26 test cleanup); check manually.
 - [ ] Lighthouse at 90+ in every category (manual).
 - [ ] Keyboard-only and screen reader pass.
 - [ ] Browsers: Chrome, Firefox, Safari/WebKit and mobile.
@@ -167,7 +167,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Caddy reverse proxy: HTTPS, security headers (CSP, HSTS), and compression and caching.
 - [ ] Cloudflare Tunnel, DNS, and edge caching rules.
 - [ ] Uptime monitoring with alerts.
-- [ ] Container smoke check against the published image in Production: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm a thrown exception renders `/Error` with a 500 status; optionally run the E2E suite against the container through a base-URL override. Reason: the E2E suite runs in Development and hides production-only paths.
+- [ ] Container smoke check (E2E suite removed 2026-11-26) against the published image in Production: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm a thrown exception renders `/Error` with a 500 status; optionally run the E2E suite against the container through a base-URL override. Reason: the E2E suite runs in Development and hides production-only paths.
 - [ ] Back up `content/` and the CV PDF.
 - [ ] Optional: a static backup copy on a free host.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-7-done`.
@@ -218,6 +218,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Project detail page (#27): (a) `kind: youtube` media is shown as a plain external link (`src` is the full URL, not validated) until the Stage 5 click-to-play `youtube-nocookie` placeholder; the design's "YouTube loads through a click-to-play placeholder" is not met yet. (b) New validator rule: `kind: video` needs an `.mp4`; `image`, `gif` and `cover` must not be `.mp4`. (c) Write-up body `h1` is demoted to `h2`, learned-section headings one more level; "What I learned" splits on ATX `## What I learned` only. Open note: the design line "GIFs and videos respect `prefers-reduced-motion`" is not implemented for the detail page (videos use `controls` and `preload="none"`, no autoplay); covered by the Stage 5 reduced-motion item | Keep the page light and safe; match the .mp4 media standard | 3, 5 |
 | 2026-11-26 | Cover `src` and project slug `href` are URL-encoded on cards, capsules and media blocks (new `Content/Media/MediaUrl.cs`) | Names like `a#b c.png` or `odd#1 x` passed validation but produced broken URLs in the browser | 3 |
 | 2026-11-26 | Playwright smoke tests and axe checks added to CI (#29); they run the site in Development because Production without a publish serves empty gzip CSS. Added a Stage 7 item: container smoke check against the published image in Production (fingerprinted CSS with gzip/br, `/`, 404, `/Error` 500; optional E2E against the container) | E2E in Development hides production-only paths | 3, 7 |
+| 2026-11-26 | Test cleanup: removed Playwright/axe E2E, stylesheet, token, markup and edge-case tests (969 → 275 tests), the Playwright/axe packages and the CI browser steps; the tester agent now writes only necessary tests and no front-end or style tests. Earlier Verified counts and file names for removed tests (e.g. #29, banner, card grid) no longer apply | Front-end tests were brittle and costly; keep only logic coverage | All |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).

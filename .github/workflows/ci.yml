@@ -33,23 +33,6 @@ jobs:
       - name: Build
         run: dotnet build Portfolio.sln -c Release --no-restore -warnaserror
 
-      - name: Get Playwright version
-        id: playwright
-        run: |
-          v=$(grep -oP 'Include="Microsoft.Playwright" Version="\K[^"]+' tests/Portfolio.Tests/Portfolio.Tests.csproj)
-          [ -n "$v" ] || { echo "Could not read the Microsoft.Playwright version from Portfolio.Tests.csproj"; exit 1; }
-          echo "version=$v" >> "$GITHUB_OUTPUT"
-
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
-
-      # Always run: it skips the download when the cache is warm, and still installs the OS libraries (which the cache does not hold).
-      - name: Install Playwright browser and system dependencies
-        run: pwsh tests/Portfolio.Tests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
-
       - name: Test
         run: dotnet test Portfolio.sln -c Release --no-build
 

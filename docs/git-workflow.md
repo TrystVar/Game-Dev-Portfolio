@@ -64,7 +64,7 @@ Stage 0 and "Separate tasks" have no branch; they are `owner:human` items. Each 
 4. **Small issue:** with the feature gates (defined in `plan.md`) green and the reviewer at Yes, commit (ticking the plan item in the same commit), push the stage branch, move the issue to **Done**, and report it in one line (commit hash and summary). Continue with the next issue in the same session.
 5. **Large feature, checkpoint:** show the human developer the feature gates output and the proposed commit message. On approval: commit, push the stage branch, tick the plan item (same commit), move the issue to **Done**. Then **end the session**: tell the human developer the checkpoint is done, name the next issue, and remind them to start a new, empty session and paste `docs/implementation-prompt.md`. Don't start the next issue in this session.
 
-Gates must be green before any commit. Never commit a red state. Board moves, issue comments and small-issue commits and pushes to the stage branch do not need approval; checkpoint commits, PRs, merges, tags, reverts and resets do.
+Gates must be green before any commit (tests are logic and integration only; no front-end or style tests). Never commit a red state. Board moves, issue comments and small-issue commits and pushes to the stage branch do not need approval; checkpoint commits, PRs, merges, tags, reverts and resets do.
 
 ### Stage end
 1. Refactoring pass, then the stage gates (one approved commit if anything changed). From Stage 1 on, CI must be green on the PR.
