@@ -37,4 +37,4 @@ Sound designer and composer in a team of 4.
 
 ## What I learned
 
-Music composition for video games.
+Music composition for video games. 

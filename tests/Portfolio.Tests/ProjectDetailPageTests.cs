@@ -115,9 +115,8 @@ public sealed class ProjectDetailPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/projects/thesis")] // a draft in the real content; the store never contains drafts
     [InlineData("/projects/_template")]
-    public async Task Real_site_draft_and_template_slugs_return_404(string path)
+    public async Task Real_site_template_slug_returns_404(string path)
     {
         var response = await _site.RealFactory().CreateClient().GetAsync(path);
 

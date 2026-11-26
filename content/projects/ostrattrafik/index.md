@@ -36,4 +36,4 @@ Sole developer: artist, game designer and programmer.
 
 ## What I learned
 
-Solo development under time pressure, and using inaccurate physics as a fun gameplay system.
+Solo development under jam pressure, and using inaccurate physics as a fun gameplay system. created 3D art and programming during 48 hours.

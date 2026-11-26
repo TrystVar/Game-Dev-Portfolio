@@ -83,13 +83,13 @@ public sealed class HomeProjectListContentTests : IDisposable
     // --- real content ---
 
     [Fact]
-    public async Task Real_content_lists_every_non_draft_project_and_not_the_draft_thesis()
+    public async Task Real_content_lists_every_non_draft_project_including_the_published_thesis()
     {
         var projectsDir = Path.Combine(ContentDir, "projects");
         var folders = Directory.GetDirectories(projectsDir).Select(Path.GetFileName).Where(f => !f!.StartsWith('_')).ToList();
         var drafts = folders.Where(f => File.ReadLines(Path.Combine(projectsDir, f!, "index.md"))
             .Any(l => l.Trim().Equals("draft: true", StringComparison.OrdinalIgnoreCase))).ToList();
-        Assert.Contains("thesis", drafts);
+        Assert.DoesNotContain("thesis", drafts);
 
         var loaded = ContentLoader.Load(ContentDir).Store.Projects;
         Assert.Equal(folders.Count - drafts.Count, loaded.Count);
@@ -104,7 +104,6 @@ public sealed class HomeProjectListContentTests : IDisposable
         }
 
         Assert.Equal(loaded.Count, headings.Count);
-        Assert.DoesNotContain(headings, h => h.Contains("Thesis", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain("TBD", main);
     }
 

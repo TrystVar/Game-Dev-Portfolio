@@ -100,9 +100,9 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] For each of the 10 games, write your role (done, see `stage0-project-notes.md`).
 - [x] Team size, engine and context for all games.
 - [x] Playtest data confirmed as qualitative (player experience and game feel). Quantitative methods come from the thesis.
-- [ ] Thesis: ships as a hidden project entry (`content/projects/thesis/`, Unreal Engine). Fill in its content and remove `draft: true` when ready.
-- [ ] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative).
-- [ ] Per game, a short write-up and a "what I learned" paragraph.
+- [x] Thesis: project entry `content/projects/thesis/` (Unreal Engine), content filled in and published (`draft: true` removed).
+- [x] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative). Owner accepted the gap: no tool development or UX design evidence.
+- [x] Per game, a short write-up and a "what I learned" paragraph.
 - [x] Home page intro line (see `stage0-project-notes.md`).
 - [x] Domain name and server exposure (issue #8), decided 2026-11-26: site name trystvar, domain `trystvar.com` via Cloudflare Registrar (about $10-11/yr, DNS already on Cloudflare). Hosted on the owner's old always-on laptop, run as a service (systemd for the site and cloudflared) and exposed through Cloudflare Tunnel (no open router ports, free TLS). Fallback: a $4-5 VPS with the same tunnel setup. Running cost: domain plus electricity. **Pending (owner:human): register `trystvar.com` as late as possible, only when Stage 7 deployment starts; not yet registered.**
 

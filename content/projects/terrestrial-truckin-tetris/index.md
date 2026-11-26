@@ -36,4 +36,4 @@ A Tetris mining game made for the Skövde Volvo Jam, an industry partner jam. Ta
 
 ## What I learned
 
-Teamwork with a focus on sustainability.
+Teamwork with a focus on sustainability. Co-op game design. Vehicle 3D Art

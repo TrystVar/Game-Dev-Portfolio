@@ -21,7 +21,7 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
         Regex.Matches(main, @"href=""/projects/([^""]+)""").Select(m => m.Groups[1].Value).ToArray();
 
     private string[] Expected(Func<Portfolio.Web.Content.Models.Project, bool> predicate) =>
-        factory.Services.GetRequiredService<IContentStore>().Projects.Where(predicate).Select(p => p.Slug).ToArray();
+        factory.Services.GetRequiredService<IContentStore>().Projects.Where(predicate).OrderBy(p => p.Size == Portfolio.Web.Content.Models.ProjectSize.Mini).Select(p => p.Slug).ToArray();
 
     [Fact]
     public async Task No_query_renders_every_visible_project_and_no_clear_link()
@@ -112,8 +112,8 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
     [Fact]
     public async Task A_valid_filter_with_no_match_shows_an_empty_state_with_a_clear_link()
     {
-        // The thesis is a draft in the real content, so no visible project has it.
-        var main = await MainAsync("/?type=thesis");
+        // The thesis is not an audio project, so this valid filter matches nothing.
+        var main = await MainAsync("/?role=audio&type=thesis");
 
         Assert.Empty(Slugs(main));
         Assert.Contains("No projects match these filters.", main);
@@ -168,7 +168,7 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Contains(chips, c => c.Text == "Team" && c.Current && c.Href == "/?role=audio");
         Assert.Contains(chips, c => c.Text == "Design" && !c.Current && c.Href == "/?role=design&amp;role=audio&amp;type=team");
         Assert.Contains(chips, c => c.Text == "Clear filters" && c.Href == "/");
-        Assert.DoesNotContain(chips, c => c.Text == "Thesis");
+        Assert.Contains(chips, c => c.Text == "Thesis" && !c.Current);
     }
 
     [Fact]

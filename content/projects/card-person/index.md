@@ -29,4 +29,4 @@ Game designer and programmer, working alone.
 
 ## What I learned
 
-TBD
+Fast paced shooter game design, programming, game design vertical slices.

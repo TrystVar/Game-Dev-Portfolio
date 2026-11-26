@@ -43,4 +43,4 @@ Explore the inside of a patient's memories while keeping them alive. The game gr
 
 ## What I learned
 
-TBD
+Scope management, Retro styled 3D art, CI/CD, Sound Design, Composing, Design documents, team cooridnation, Long project planning, adapability, flexibility to new pipelines
