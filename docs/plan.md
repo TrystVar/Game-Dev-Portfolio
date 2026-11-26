@@ -154,7 +154,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 6: Quality gates (before launch)
 - [ ] Lighthouse at 90+ in every category (manual).
-- [ ] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped.
+- [x] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped. Verified (#46): removed unused `--dither-fade`, `--dither-tile` and `.intro-lead`; 306 tests unchanged; reviewer ready.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-6-done`.
 
 ## Stage 7: Deployment (home server)

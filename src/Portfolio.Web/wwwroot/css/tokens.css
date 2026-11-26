@@ -19,7 +19,6 @@
   /* Semantic colours */
   --bg: var(--night);
   --bg-dither: var(--dither);
-  --dither-fade: var(--dusk);
   --surface: var(--night);
   --text: var(--bone);
   --text-muted: var(--mist);
@@ -54,7 +53,6 @@
 
   /* Borders and dither */
   --border-width: 2px;
-  --dither-tile: 4px;
   --step: 2px;
   --dither-cell: 3px;
   --radius-sm: 6px;
