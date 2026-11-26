@@ -269,10 +269,10 @@ public sealed class ContentValidationEdgeCaseTests : IDisposable
     }
 
     [Fact]
-    public void Media_files_are_checked_by_index_and_youtube_ids_are_not()
+    public void Media_files_are_checked_by_index_and_youtube_urls_are_not_file_checked()
     {
         Basics();
-        Project("alpha", extra: "media:\n  - {kind: image, src: ok.png, alt: a}\n  - {kind: video, src: gone.mp4, alt: a}\n  - {kind: youtube, src: dQw4w9WgXcQ, alt: a}\n  - {kind: gif, src: ../x.gif, alt: a}");
+        Project("alpha", extra: "media:\n  - {kind: image, src: ok.png, alt: a}\n  - {kind: video, src: gone.mp4, alt: a}\n  - {kind: youtube, src: https://www.youtube.com/watch?v=dQw4w9WgXcQ, alt: a}\n  - {kind: gif, src: ../x.gif, alt: a}");
         Write("projects/alpha/ok.png", "x");
 
         var errors = Errors();

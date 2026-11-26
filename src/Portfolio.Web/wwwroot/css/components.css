@@ -566,3 +566,69 @@
 .prose blockquote > :last-child {
   margin-block-end: 0;
 }
+
+/* Detail page media block and link bar. Media is 16:9, scales down, never overflows. */
+.media-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.media-block__item {
+  min-width: 0;
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.media-block__media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.link-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-bar__list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--night-2);
+  color: var(--link);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-label);
+  text-decoration: none;
+}
+
+.ext-link:hover {
+  border-color: var(--border-strong);
+  text-decoration: underline;
+}
+
+.ext-link__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ext-link__icon {
+  flex: none;
+}

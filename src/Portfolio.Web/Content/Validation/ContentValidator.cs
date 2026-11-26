@@ -28,14 +28,21 @@ public static class ContentValidator
             CheckTeam(source, errors);
             if (p.Cover is not null)
             {
-                CheckFile(source, "cover", p.Cover, fileExists, errors);
+                CheckFile(source, "cover", p.Cover, fileExists, errors, FileRole.Picture);
             }
 
             for (var i = 0; i < p.Media.Count; i++)
             {
-                if (p.Media[i].Kind != MediaKind.Youtube)
+                if (p.Media[i].Kind == MediaKind.Youtube)
                 {
-                    CheckFile(source, $"media[{i}].src", p.Media[i].Src, fileExists, errors);
+                    if (!ProjectParser.IsAbsoluteHttpsUrl(p.Media[i].Src))
+                    {
+                        errors.Add(new ContentError(source.File, $"media[{i}].src", "must be an absolute https:// URL"));
+                    }
+                }
+                else
+                {
+                    CheckFile(source, $"media[{i}].src", p.Media[i].Src, fileExists, errors, p.Media[i].Kind == MediaKind.Video ? FileRole.Video : FileRole.Picture);
                 }
             }
         }
@@ -57,7 +64,7 @@ public static class ContentValidator
         }
     }
 
-    private static void CheckFile(ProjectSource source, string field, string relative, Func<string, bool> fileExists, List<ContentError> errors)
+    private static void CheckFile(ProjectSource source, string field, string relative, Func<string, bool> fileExists, List<ContentError> errors, FileRole role)
     {
         var folder = Path.GetFullPath(source.Directory);
         var full = Path.GetFullPath(Path.Combine(folder, relative));
@@ -73,6 +80,12 @@ public static class ContentValidator
         {
             errors.Add(new ContentError(source.File, field, $"'{relative}' must be one of: {string.Join(", ", MediaExtensions.All)}"));
         }
+        else if (IsVideoFile(relative) != (role == FileRole.Video))
+        {
+            errors.Add(new ContentError(source.File, field, role == FileRole.Video
+                ? $"'{relative}' must be an .mp4 file for 'kind: video'"
+                : $"'{relative}' is a video; this field needs an image (use 'kind: video' for .mp4 files, and a picture for the cover)"));
+        }
         else if (!fileExists(full))
         {
             errors.Add(new ContentError(source.File, field, $"file '{relative}' not found in the project folder"));
@@ -81,5 +94,13 @@ public static class ContentValidator
         {
             errors.Add(new ContentError(source.File, field, $"'{relative}' is, or passes through, a symbolic link; links are not allowed in project folders"));
         }
+    }
+
+    private static bool IsVideoFile(string relative) => string.Equals(Path.GetExtension(relative), ".mp4", StringComparison.OrdinalIgnoreCase);
+
+    private enum FileRole
+    {
+        Picture,
+        Video,
     }
 }

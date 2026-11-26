@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Portfolio.Web.Content.Media;
 using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Rendering;
 using Portfolio.Web.Content.Repository;
@@ -20,6 +21,9 @@ public class DetailModel(IContentStore content) : PageModel
 
     /// <summary>"Solo" or "N people"; null when the value is blank.</summary>
     public string? TeamText { get; private set; }
+
+    /// <summary>Cover then media in order; empty for mini-projects.</summary>
+    public IReadOnlyList<MediaBlockItem> MediaItems { get; private set; } = [];
 
     public string TypeText => Project.Type switch
     {
@@ -42,6 +46,7 @@ public class DetailModel(IContentStore content) : PageModel
         var (writeUp, learned) = ProjectBody.Split(project.Body);
         WriteUp = Render(writeUp);
         Learned = Render(learned, demoteHeadings: 1);
+        MediaItems = MediaBlock.For(project);
         TeamText = FormatTeam(project.Team);
         return Page();
     }

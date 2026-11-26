@@ -1,7 +1,9 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Portfolio.Web.Content.Media;
+using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Repository;
 
 namespace Portfolio.Tests;
@@ -33,11 +35,13 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
     public void Dispose()
     {
         _factory?.Dispose();
+        _realFactory?.Dispose();
         Directory.Delete(_root, recursive: true);
         Directory.Delete(_outside, recursive: true);
     }
 
     private WebApplicationFactory<Program>? _factory;
+    private WebApplicationFactory<Program>? _realFactory;
 
     private HttpClient Client()
     {
@@ -442,6 +446,27 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
             Path.Combine(_root, "projects"), slug => slug == "alpha");
 
         Assert.Equal(exists, provider.GetFileInfo(subpath).Exists);
+    }
+
+    [Theory]
+    [InlineData("GET")]
+    [InlineData("HEAD")]
+    public async Task Real_mini_projects_serve_no_media_files(string method)
+    {
+        _realFactory ??= new WebApplicationFactory<Program>();
+        var store = _realFactory.Services.GetRequiredService<IContentStore>();
+        var client = _realFactory.CreateClient();
+        var minis = store.Projects.Where(p => p.Size == ProjectSize.Mini).ToList();
+        Assert.NotEmpty(minis);
+
+        foreach (var mini in minis)
+        {
+            foreach (var file in new[] { "cover.webp", "cover.png", "gameplay.mp4", "index.md" })
+            {
+                var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), $"/media/{mini.Slug}/{file}"));
+                Assert.True(response.StatusCode == HttpStatusCode.NotFound, $"{method} /media/{mini.Slug}/{file} returned {(int)response.StatusCode}");
+            }
+        }
     }
 
     [Fact]

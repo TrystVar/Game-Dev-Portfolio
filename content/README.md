@@ -47,7 +47,9 @@ Every folder under `projects/` must contain an `index.md`, or startup fails. Onl
 
 ## Project `index.md`
 
-A YAML header between two `---` lines, then the Markdown write-up. Use `## Overview`, `## My role` and `## What I learned` as the sections. The write-up is not rendered yet. Raw HTML will be disabled when Markdown rendering is added (Stage 3).
+A YAML header between two `---` lines, then the Markdown write-up. Use `## Overview`, `## My role` and `## What I learned` as the sections. The Markdown is rendered on the project page (`/projects/<slug>`). Raw HTML in the body is not rendered; it is escaped and shown as text. Links in it may only use `http`, `https`, `mailto` or a relative path; `//` links are neutralised. A `#` heading in the body is shown as `##`.
+
+**What I learned:** the page shows this as its own section. It starts at a line `## What I learned` (ATX style, exactly level 2, any letter case) and runs to the next level-2 heading or the end. Setext headings (a line underlined with `---`) are not recognised. Headings inside that section are shown one level lower. Without that heading there is no such section.
 
 ### Header fields
 
@@ -86,7 +88,7 @@ Each item has three required fields:
 | Field | Meaning |
 |---|---|
 | `kind` | One of `image`, `gif`, `video`, `youtube`. |
-| `src` | A file inside the project folder (see Media files). For `youtube` the file check is skipped. TBD: what a `youtube` `src` holds (video ID or URL) is not defined or checked yet; the design doc and the code are silent, and it will be decided with the Stage 3 media rendering. |
+| `src` | A file inside the project folder (see Media files). For `youtube`, `src` is the full external video URL (for example `https://www.youtube.com/watch?v=...`), not a file and not a video ID. It must be an absolute `https://` URL; `http://`, relative values and other schemes are refused (no file check). Until Stage 5 the page shows it as a plain link that opens in a new tab, with `alt` as the label; there is no embedded player yet. |
 | `alt` | Alt text. |
 
 ### `links[]`
@@ -107,13 +109,14 @@ Each item has three required fields:
 - have no path segment starting with `.` or `_`, and no `\` or `:` in it;
 - end in one of `.webp .jpg .jpeg .png .gif .mp4` (any letter case);
 - exist;
+- match the field: `kind: video` needs an `.mp4` file; `kind: image`, `kind: gif` and `cover` must not be `.mp4`;
 - not be, or sit inside, a symbolic link or junction.
 
 Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file types are served; `index.md`, drafts, `_` folders and hidden files are not.
 
 ### Validation rules at a glance
 
-Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type`, `size` or link/media `kind`; a missing `cover` or `coverAlt` on a `full` project; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file (also on a `mini` project that sets one); a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
+Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type`, `size` or link/media `kind`; a missing `cover` or `coverAlt` on a `full` project; a non-https link `url` or `youtube` media `src`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file, a `video` item that is not `.mp4`, or an `.mp4` used as `cover` or as an `image`/`gif` item (also on a `mini` project that sets one); a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
 
 Not enforced by the code: unknown `roles` are accepted and make no filter chip. The design's log warning for them is not implemented yet.
 

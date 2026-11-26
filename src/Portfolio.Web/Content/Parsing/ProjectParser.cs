@@ -99,12 +99,15 @@ public static class ProjectParser
         return kind is null || src is null || alt is null ? null : new ProjectMedia { Kind = kind.Value, Src = src, Alt = alt };
     }
 
+    internal static bool IsAbsoluteHttpsUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0;
+
     internal static ProjectLink? ReadLink(YamlFields f)
     {
         var label = f.RequiredString("label");
         var url = f.RequiredString("url");
         var kind = f.RequiredEnum<LinkKind>("kind");
-        if (url is not null && !(Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0))
+        if (url is not null && !IsAbsoluteHttpsUrl(url))
         {
             f.Error("url", "must be an absolute https:// URL");
             return null;

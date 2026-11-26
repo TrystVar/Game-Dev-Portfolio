@@ -1,4 +1,5 @@
 @page "/projects/{slug}"
+@using Portfolio.Web.Content.Models
 @model Portfolio.Web.Pages.Projects.DetailModel
 @{
     var p = Model.Project;
@@ -14,6 +15,23 @@
             <p class="project-detail__tagline">@p.Tagline</p>
         }
     </header>
+
+    @if (Model.MediaItems.Count > 0)
+    {
+        <section class="media-block" aria-label="Media">
+            @foreach (var item in Model.MediaItems)
+            {
+                @if (item.Kind == MediaKind.Youtube)
+                {
+                    <partial name="_MediaItem" model="item" />
+                }
+                else
+                {
+                    <div class="media-block__item"><partial name="_MediaItem" model="item" /></div>
+                }
+            }
+        </section>
+    }
 
     <dl class="project-facts">
         @if (p.Roles.Count > 0)
@@ -73,4 +91,6 @@
             <div class="prose">@Model.Learned</div>
         </section>
     }
+
+    <partial name="_LinkBar" model="p.Links" />
 </article>

@@ -248,29 +248,10 @@ public sealed class ProjectDetailEdgeCaseTests : IDisposable
         Assert.Contains("<title>T &lt;script&gt;x&lt;/script&gt; &amp; &quot;q&quot; - ", html);
     }
 
-    // ---- mini and media ----
-
-    [Fact]
-    public async Task Mini_project_with_cover_and_media_still_renders_no_img_or_video()
-    {
-        var mini = Make() with
-        {
-            Size = ProjectSize.Mini,
-            Cover = "cover.webp",
-            CoverAlt = "alt",
-            Media = [new ProjectMedia { Src = "a.mp4", Kind = MediaKind.Video, Alt = "v" }, new ProjectMedia { Src = "b.webp", Kind = MediaKind.Image, Alt = "i" }],
-        };
-        var (html, main) = await PageAsync(mini);
-
-        Assert.DoesNotContain("<img", main);
-        Assert.DoesNotContain("<video", main);
-        Assert.DoesNotContain("cover.webp", html);
-    }
-
     // ---- page-wide hygiene ----
 
     [Fact]
-    public async Task Page_has_no_inline_script_or_style_and_no_third_party_urls_other_than_footer_and_prose_links()
+    public async Task Page_has_no_inline_script_or_style()
     {
         var body = "See [the write-up](https://example.com/post).";
         var (html, _) = await PageAsync(Make(body: body));
@@ -278,10 +259,6 @@ public sealed class ProjectDetailEdgeCaseTests : IDisposable
         Assert.DoesNotMatch(@"<script(?![^>]*\ssrc=)[^>]*>", html);
         Assert.DoesNotMatch(@"<style[\s>]", html);
         Assert.DoesNotMatch(@"\sstyle=""", html);
-
-        // Nothing is fetched from a third party: only <a href> may point off-site.
-        var subresources = Regex.Matches(html, @"<(?:script|link|img|video|source|iframe)\s[^>]*(?:src|href)=""(https?:)?//[^""]+""");
-        Assert.Empty(subresources);
     }
 
     [Fact]
