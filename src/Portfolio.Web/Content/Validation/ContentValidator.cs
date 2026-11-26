@@ -26,7 +26,11 @@ public static class ContentValidator
             }
 
             CheckTeam(source, errors);
-            CheckFile(source, "cover", p.Cover, fileExists, errors);
+            if (p.Cover is not null)
+            {
+                CheckFile(source, "cover", p.Cover, fileExists, errors);
+            }
+
             for (var i = 0; i < p.Media.Count; i++)
             {
                 if (p.Media[i].Kind != MediaKind.Youtube)

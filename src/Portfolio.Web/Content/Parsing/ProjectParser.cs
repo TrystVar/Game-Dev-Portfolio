@@ -45,8 +45,11 @@ public static class ProjectParser
         var engine = f.RequiredString("engine");
         var context = f.RequiredString("context");
         var type = f.RequiredEnum<ProjectType>("type");
-        var cover = f.RequiredString("cover");
-        var coverAlt = f.RequiredString("coverAlt");
+        var sizeField = f.OptionalEnum<ProjectSize>("size");
+        var size = sizeField ?? ProjectSize.Full;
+        // Covers are required for full projects; a mini project may have none (a blank value counts as none).
+        var cover = size == ProjectSize.Full ? f.RequiredString("cover") : NullIfBlank(f.OptionalString("cover"));
+        var coverAlt = size == ProjectSize.Full ? f.RequiredString("coverAlt") : NullIfBlank(f.OptionalString("coverAlt"));
         var year = f.OptionalInt("year");
         var order = f.OptionalInt("order");
         var featured = f.OptionalBool("featured");
@@ -56,7 +59,7 @@ public static class ProjectParser
         var links = f.Items("links").Select(ReadLink).OfType<ProjectLink>().ToList();
 
         if (title is null || slug is null || tagline is null || roles.Count == 0 || team is null || engine is null
-            || context is null || type is null || cover is null || coverAlt is null)
+            || context is null || type is null || (size == ProjectSize.Full && (cover is null || coverAlt is null)))
         {
             return null;
         }
@@ -73,6 +76,7 @@ public static class ProjectParser
             Type = type.Value,
             Cover = cover,
             CoverAlt = coverAlt,
+            Size = size,
             Body = body,
             Year = year,
             Order = order,
@@ -84,6 +88,8 @@ public static class ProjectParser
             Links = links,
         };
     }
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
 
     private static ProjectMedia? ReadMedia(YamlFields f)
     {

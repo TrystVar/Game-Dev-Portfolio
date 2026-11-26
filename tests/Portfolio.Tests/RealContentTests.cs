@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Repository;
 
 namespace Portfolio.Tests;
@@ -194,9 +195,9 @@ public sealed class RealContentTests : IDisposable
     [Fact]
     public void Every_visible_project_cover_file_exists_in_its_folder()
     {
-        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects)
+        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects.Where(p => p.Size == ProjectSize.Full))
         {
-            Assert.True(File.Exists(Path.Combine(ContentDir, "projects", p.Folder, p.Cover)), $"{p.Slug}: cover {p.Cover} missing");
+            Assert.True(File.Exists(Path.Combine(ContentDir, "projects", p.Folder, p.Cover!)), $"{p.Slug}: cover {p.Cover} missing");
         }
     }
 
@@ -205,12 +206,12 @@ public sealed class RealContentTests : IDisposable
     {
         var client = Client(ContentDir);
 
-        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects)
+        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects.Where(p => p.Size == ProjectSize.Full))
         {
             var response = await client.GetAsync($"/media/{p.Slug}/{p.Cover}");
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"/media/{p.Slug}/{p.Cover} returned {response.StatusCode}");
             Assert.Equal(
-                await File.ReadAllBytesAsync(Path.Combine(ContentDir, "projects", p.Folder, p.Cover)),
+                await File.ReadAllBytesAsync(Path.Combine(ContentDir, "projects", p.Folder, p.Cover!)),
                 await response.Content.ReadAsByteArrayAsync());
         }
 

@@ -9,8 +9,7 @@ team: solo
 engine: Godot
 context: Personal project
 type: solo
-cover: cover.png
-coverAlt: A red blob enemy with two cards, Slash 2 and Firebolt 3.
+size: mini
 order: 10
 tags:
   - Combat system design

@@ -6,7 +6,7 @@ namespace Portfolio.Tests;
 public class ContentValidatorTests
 {
     private static Project Make(string slug = "alpha", string folder = "alpha", string team = "solo", ProjectType type = ProjectType.Solo,
-        string cover = "cover.webp", IReadOnlyList<ProjectMedia>? media = null) => new()
+        string? cover = "cover.webp", IReadOnlyList<ProjectMedia>? media = null, ProjectSize size = ProjectSize.Full) => new()
         {
             Title = "T",
             Slug = slug,
@@ -17,7 +17,8 @@ public class ContentValidatorTests
             Context = "c",
             Type = type,
             Cover = cover,
-            CoverAlt = "a",
+            CoverAlt = cover is null ? null : "a",
+            Size = size,
             Body = "",
             Folder = folder,
             Media = media ?? [],
@@ -103,6 +104,28 @@ public class ContentValidatorTests
         var error = Assert.Single(Run(p => !p.EndsWith("gone.gif", StringComparison.Ordinal), Make(media: media)));
 
         Assert.Equal("media[1].src", error.Field);
+    }
+
+    [Fact]
+    public void Mini_project_without_cover_or_media_is_valid() =>
+        Assert.Empty(Run(null, Make(cover: null, size: ProjectSize.Mini)));
+
+    [Fact]
+    public void Mini_project_with_a_missing_cover_file_is_still_an_error()
+    {
+        var error = Assert.Single(Run(_ => false, Make(size: ProjectSize.Mini)));
+
+        Assert.Equal("cover", error.Field);
+    }
+
+    [Fact]
+    public void Mini_project_with_a_missing_media_file_is_still_an_error()
+    {
+        var media = new[] { new ProjectMedia { Kind = MediaKind.Image, Src = "gone.png", Alt = "a" } };
+
+        var error = Assert.Single(Run(p => !p.EndsWith("gone.png", StringComparison.Ordinal), Make(cover: null, media: media, size: ProjectSize.Mini)));
+
+        Assert.Equal("media[0].src", error.Field);
     }
 
     [Fact]

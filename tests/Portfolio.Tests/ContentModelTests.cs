@@ -24,6 +24,7 @@ public class ContentModelTests
     {
         var project = MinimalProject();
 
+        Assert.Equal(ProjectSize.Full, project.Size);
         Assert.Null(project.Year);
         Assert.Null(project.Order);
         Assert.False(project.Featured);

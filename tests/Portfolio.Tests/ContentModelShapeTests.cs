@@ -12,7 +12,7 @@ public class ContentModelShapeTests
 {
     private static readonly string[] ExpectedRequired =
     [
-        "Body", "Context", "Cover", "CoverAlt", "Engine", "Roles", "Slug", "Tagline", "Team", "Title", "Type",
+        "Body", "Context", "Engine", "Roles", "Slug", "Tagline", "Team", "Title", "Type",
     ];
 
     [Fact]
@@ -27,6 +27,12 @@ public class ContentModelShapeTests
     public void Media_kind_members_match_the_design_doc()
     {
         Assert.Equal(["Image", "Gif", "Video", "Youtube"], Enum.GetNames<MediaKind>());
+    }
+
+    [Fact]
+    public void Project_size_members_match_the_design_doc()
+    {
+        Assert.Equal(["Full", "Mini"], Enum.GetNames<ProjectSize>());
     }
 
     [Fact]

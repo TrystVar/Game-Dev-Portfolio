@@ -16,7 +16,7 @@ year: 2026
 order: 10
 featured: false
 draft: false
-size: full   # full (default) or mini; mini has no cover or media (Stage 3)
+size: full   # full (default) or mini; a mini needs no cover, coverAlt or media
 tags:
   - Playtesting
 highlights:

@@ -46,6 +46,80 @@ public class ProjectParserTests
     }
 
     [Fact]
+    public void Size_defaults_to_full()
+    {
+        var result = ProjectParser.Parse("p/index.md", Minimal);
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(ProjectSize.Full, result.Project!.Size);
+    }
+
+    [Theory]
+    [InlineData("mini", ProjectSize.Mini)]
+    [InlineData("Mini", ProjectSize.Mini)]
+    [InlineData("full", ProjectSize.Full)]
+    public void Size_is_parsed_case_insensitively(string value, ProjectSize expected)
+    {
+        var result = ProjectParser.Parse("p/index.md", With("size: " + value));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(expected, result.Project!.Size);
+    }
+
+    [Theory]
+    [InlineData("huge")]
+    [InlineData("0")]
+    [InlineData("\"\"")]
+    public void Unknown_or_blank_size_is_an_error_naming_file_and_field(string value)
+    {
+        var result = ProjectParser.Parse("projects/x/index.md", With("size: " + value));
+
+        var error = Assert.Single(result.Errors);
+        Assert.Equal("projects/x/index.md", error.File);
+        Assert.Equal("size", error.Field);
+        Assert.Contains("full", error.Message, StringComparison.Ordinal);
+        Assert.Contains("mini", error.Message, StringComparison.Ordinal);
+        Assert.Null(result.Project);
+    }
+
+    [Theory]
+    [InlineData("cover")]
+    [InlineData("coverAlt")]
+    public void Full_project_still_requires_cover_and_cover_alt(string field)
+    {
+        var result = ProjectParser.Parse("p/index.md", With("size: full").Replace("\n" + field + ":", "\nx" + field + ":", StringComparison.Ordinal));
+
+        var error = Assert.Single(result.Errors);
+        Assert.Equal(field, error.Field);
+    }
+
+    [Fact]
+    public void Mini_project_does_not_need_cover_cover_alt_or_media()
+    {
+        var text = Without("cover");
+        text = string.Join('\n', text.Split('\n').Where(l => !l.StartsWith("coverAlt:", StringComparison.Ordinal)));
+
+        var result = ProjectParser.Parse("p/index.md", text.Replace("\n---", "\nsize: mini\n---"));
+
+        Assert.Empty(result.Errors);
+        var p = result.Project!;
+        Assert.Equal(ProjectSize.Mini, p.Size);
+        Assert.Null(p.Cover);
+        Assert.Null(p.CoverAlt);
+        Assert.Empty(p.Media);
+    }
+
+    [Fact]
+    public void Mini_project_keeps_a_cover_and_media_when_set()
+    {
+        var result = ProjectParser.Parse("p/index.md", With("size: mini\nmedia:\n  - {kind: image, src: a.png, alt: x}"));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal("cover.webp", result.Project!.Cover);
+        Assert.Single(result.Project.Media);
+    }
+
+    [Fact]
     public void Parses_optional_fields_lists_media_and_links()
     {
         var header = """

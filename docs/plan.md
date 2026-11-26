@@ -129,7 +129,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 ## Stage 3: Projects (home and detail)
 (Stage 2 side of the 2026-11-26 banner change: `SiteSettings.Summary` is parsed and `summary` is in `site.yml`; the banner itself is built in Stage 3.)
 - [ ] Home intro banner: the `intro` lead line plus the CV `summary` (from `site.yml`), styled as in the design doc's "Home intro banner"; omitted when `summary` is empty.
-- [ ] Mini-projects (`size: mini`, no cover or media): model and validation (cover optional for mini; unknown `size` fails startup), loader ordering, and content/README.md field docs.
+- [x] Mini-projects (`size: mini`, no cover or media): model and validation (cover optional for mini; unknown `size` fails startup), loader ordering, and content/README.md field docs.
 - [ ] Card grid with cover, title, roles, tags, and a link to the detail page; mini-projects as smaller capsules below the grid, linking to their detail page. (Plain-text cards already exist from Stage 2 in `Pages/Index.cshtml`; replace them. `HomeProjectListTests` asserts the page has no `/projects/` link and must be flipped to expect the detail links.)
 - [ ] Query-string filtering by role and type on the server (applies to cards and capsules).
 - [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up rendered with Markdig with raw HTML disabled, reflection, and a link bar built from `links[]` with icons per `kind`; mini-projects have no media). An unknown slug or a draft returns 404.

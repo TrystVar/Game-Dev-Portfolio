@@ -65,16 +65,16 @@ Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count 
 | `engine` | yes | text | Free text, for example `Godot`. |
 | `context` | yes | text | Where it was made, for example a jam or course name. |
 | `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter (chips Solo, Team, Mod, Thesis). Any letter case is accepted. `solo` requires `team: solo`. |
-| `size` | no | `full` or `mini` | Default `full`. A `mini` project has no cover or media: it shows as a small capsule below the card grid and links to a detail page without images. **Not enforced yet:** `size` is added in Stage 3; until then it is ignored and every project needs a cover. |
-| `cover` | yes for `full` | file name | Cover image, a file inside the project folder (see Media files). Not used for `mini`; if set, the file must still exist. |
-| `coverAlt` | yes for `full` | text | Alt text for the cover. Not used for `mini`. |
+| `size` | no | `full` or `mini` | Default `full`. A `mini` project has no cover or media: it shows as a small capsule below the card grid and links to a detail page without images. Any other value fails startup. |
+| `cover` | yes for `full` | file name | Cover image, a file inside the project folder (see Media files). Optional for `mini`, where it is never shown; if set, the file must still exist. |
+| `coverAlt` | yes for `full` | text | Alt text for the cover. Optional for `mini`. |
 | `year` | no | whole number | Year of the project. |
 | `order` | no | whole number | Lower numbers come first. Ties sort by title. |
 | `featured` | no | `true` / `false` | Featured projects come first. Default `false`. |
 | `draft` | no | `true` / `false` | `true` hides the project. Default `false`. |
 | `tags` | no | list of text | For example `Playtesting`. |
 | `highlights` | no | list of text | Short notable facts, for example an award. |
-| `media` | no | list | See below. Not used for `mini`. |
+| `media` | no | list | See below. Optional for `mini`, where it is never shown; each file must still exist. |
 | `links` | no | list | See below. |
 
 Unknown extra fields are not rejected by the parser.
@@ -113,7 +113,7 @@ Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file t
 
 ### Validation rules at a glance
 
-Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type` or link/media `kind`; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file; a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
+Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type`, `size` or link/media `kind`; a missing `cover` or `coverAlt` on a `full` project; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file (also on a `mini` project that sets one); a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
 
 Not enforced by the code yet: unknown `roles` are accepted (the design says they show on cards but make no filter, with a log warning; that arrives with the role map).
 
@@ -140,7 +140,7 @@ year: 2026
 order: 10
 featured: false
 draft: false
-size: full   # full (default) or mini; mini has no cover or media (Stage 3)
+size: full   # full (default) or mini; a mini needs no cover, coverAlt or media
 tags:
   - Playtesting
 highlights:

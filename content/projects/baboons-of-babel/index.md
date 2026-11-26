@@ -8,8 +8,7 @@ team: solo
 engine: Caves of Qud (XML modding)
 context: Mod made in very limited time
 type: mod
-cover: cover.png
-coverAlt: Three pixel-art baboons, one yellow, one red and one tan.
+size: mini
 order: 9
 tags:
   - Modding

@@ -19,9 +19,12 @@ public sealed record Project
 
     public required ProjectType Type { get; init; }
 
-    public required string Cover { get; init; }
+    /// <summary>Cover file in the project folder. Required for <see cref="ProjectSize.Full"/>; optional and never shown for <see cref="ProjectSize.Mini"/>.</summary>
+    public string? Cover { get; init; }
 
-    public required string CoverAlt { get; init; }
+    public string? CoverAlt { get; init; }
+
+    public ProjectSize Size { get; init; } = ProjectSize.Full;
 
     /// <summary>The Markdown write-up (everything after the YAML header), unrendered.</summary>
     public required string Body { get; init; }
