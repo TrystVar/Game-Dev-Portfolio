@@ -92,7 +92,7 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 ## Things to ask me, at the right time
 - Cover images and media (issue #60): done for the 8 full projects (16:9 1280x720 WebP covers, MP4 clips). Baboons of Babel and Card person are mini-projects (no cover or media, issue #65). The thesis keeps its placeholder cover until its content arrives (#4).
 - Whenever ready: the thesis content (issue #4; it ships as a draft project until then), the per-game criteria evidence (#5) and write-ups (#6).
-- Before Stage 7: the domain and how the server is exposed (issue #8; placeholders until then).
+- Before Stage 7: register `trystvar.com` through Cloudflare Registrar, deliberately as late as possible when Stage 7 deployment starts (owner task, still pending). Decided in issue #8: host on the owner's old laptop (systemd for the site and cloudflared) behind Cloudflare Tunnel; fallback a $4-5 VPS.
 
 ## Stages and what I should be able to see at the end of each one
 - **Stage 1, Foundation:** the solution, test project and CI exist. Running the site shows the shared layout, my name, the nav (Projects, CV), the footer, and the dark dithered background with design tokens (dark only: no light theme, no theme toggle). Both pages exist as placeholders.
@@ -101,7 +101,7 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 - **Stage 4, CV:** the /cv page with the Download PDF button and icon at the top (the PDF is served at /files/cv.pdf), Experience and Education as a newest-first journey (layout C, date ledger), a compact Skills and languages strip below, no contact details, and a print stylesheet.
 - **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, skip link and focus states, reduced motion, and a responsive layout down to 320px.
 - **Stage 6, Quality gates:** zero axe violations, Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.
-- **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, tunnel and DNS placeholders, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
+- **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, Cloudflare Tunnel and DNS for `trystvar.com`, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
 - **Stage 8, Launch:** meta and Open Graph tags, favicon, and a final link and content check.
 
 Start now with "Start here".

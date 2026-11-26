@@ -104,7 +104,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative).
 - [ ] Per game, a short write-up and a "what I learned" paragraph.
 - [x] Home page intro line (see `stage0-project-notes.md`).
-- [ ] Domain name and server exposure: placeholders for now (`example.com`, Cloudflare Tunnel assumed). Decide before Stage 7.
+- [x] Domain name and server exposure (issue #8), decided 2026-11-26: site name trystvar, domain `trystvar.com` via Cloudflare Registrar (about $10-11/yr, DNS already on Cloudflare). Hosted on the owner's old always-on laptop, run as a service (systemd for the site and cloudflared) and exposed through Cloudflare Tunnel (no open router ports, free TLS). Fallback: a $4-5 VPS with the same tunnel setup. Running cost: domain plus electricity. **Pending (owner:human): register `trystvar.com` as late as possible, only when Stage 7 deployment starts; not yet registered.**
 
 ## Stage 1: Foundation
 - [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
@@ -212,6 +212,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Type filter gains a Thesis chip (`?type=thesis`); `content/README.md` and `_template` document `size` (`full`/`mini`) ahead of the Stage 3 code, marked as not yet enforced | Owner decision after the docs tidy | 2 (docs), 3 |
 | 2026-11-26 | Home card grid replaces the interim plain-text list: cards and capsules no longer show external links or the "Roles:" label (roles are a plain list) and link to `/projects/{slug}`, which 404 until the detail page (#27); the blanket no-`<img>` assertion in `Page_makes_no_third_party_requests` was dropped because cards now render cover images (only local `/media/` sources) | Stage 3 card grid (#25) | 3 |
 | 2026-11-26 | Filtering: a repeated query parameter (`?role=audio&role=art`) combines with OR within its group (role, type); the groups still combine with AND. Chips toggle individual values. Replaces the first-value-wins behaviour (#26) | Owner decision | 3, 5 (`filter.js` must match) |
+| 2026-11-26 | Domain and hosting (#8): site name trystvar, domain `trystvar.com` (Cloudflare Registrar, purchase still pending, owner task, deliberately deferred until Stage 7 deployment starts). Hosted on the owner's old always-on laptop (systemd for the site and cloudflared) behind Cloudflare Tunnel, no open router ports; fallback a $4-5 VPS with the same tunnel. Replaces the `example.com` placeholder | Owner decision: lowest cost (domain plus electricity), free TLS | 7 |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
