@@ -9,7 +9,7 @@ Companion docs: `docs/plan.md` (staged checklist), `docs/stage0-project-notes.md
 A personal portfolio site for a game developer. It shows their games, their role on each, and their CV. The immediate use is a PhD application (information technology / game development, Sweden), and the site will stay in use after that. Reviewers should be able to check, within a minute or two, the experience the position asks for: interdisciplinary teamwork, external stakeholders, playtesting, communication across disciplines, and breadth of roles. The site should not read as written for one application.
 
 ## Goals
-- Projects page (home) with an intro line, featured projects first, and filtering by role and team type.
+- Projects page (home) with an intro banner (the CV summary), featured projects first, and filtering by role and team type.
 - A detail page per project that can be linked directly: media, roles, team, engine, context, highlights, write-up, what was learned, and links to external sites.
 - A CV page with a Download PDF button and icon at the top.
 - Adding, removing, hiding and reordering projects by editing content files only, with no code changes.
@@ -49,6 +49,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 - Detail pages are their own URLs, not modals.
 - The home page opens with this intro:
   > I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
+- The home page also shows an **intro banner** built from the CV summary (owner decision, 2026-11-26; see "Home intro banner"). The summary text lives in `site.yml` (`summary`), not in `cv.yml`.
 - Filters by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod).
 - A general portfolio that takes the PhD criteria into account through tags and highlights, not PhD wording.
 - Playtesting is described as qualitative (player experience and game feel). Quantitative methods will come from the thesis, which is added later.
@@ -69,7 +70,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 ```
 content/
   README.md            field docs and a copy-paste template
-  site.yml             name, tagline, intro, nav (`{label, path}`), social links (LinkedIn uses kind `website`)
+  site.yml             name, tagline, intro, summary, nav (`{label, path}`), social links (LinkedIn uses kind `website`)
   cv.yml               CV: experience[], education[], skills[], languages[]
   files/cv.pdf         uploaded CV
   projects/
@@ -114,8 +115,15 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 
 `content/README.md` repeats these steps and documents every field.
 
+### Home intro banner
+- **Content:** the CV summary, verbatim from the owner's CV, in `site.yml` as `summary` (optional text; the banner is omitted when it is empty). The existing approved `intro` stays as the banner's lead line. Owner decision (2026-11-26): the banner is on the home page for now; whether it replaces `intro`, or also appears on `/cv`, is left open until the owner has seen it.
+- **Layout:** a full-width panel between the header and the project grid. A small Pixelta label ("ABOUT") on top, the `intro` as a Source Serif 4 lead line in `--bone`, and the `summary` as body text below it (max line length about 70 characters). On narrow screens it stacks and keeps the same order.
+- **Style:** `--night-2` fill, 2px `--dusk` border, the hard offset shadow of the cards (no hover lift, it is not a link), and a 4px `--accent` bar on the left edge. Text is `--bone` on `--night-2` (AA). No new colour tokens. Reduced motion: nothing animates.
+- **Semantics:** a `<section>` with an accessible name (the label), the lead line as a paragraph, not a second `<h1>`. No images, no buttons.
+- **Not in the banner:** contact details, links to the PDF (the CV page has it).
+
 ### CV page
-- **Sections:** **Experience** and **Education**, each drawn as a journey, newest first, followed by a compact **Skills and languages** strip (owner decision, 2026-11-25). Summary, projects and publications are not on the page, and neither are contact details. The first entry of each journey is marked as the latest.
+- **Sections:** **Experience** and **Education**, each drawn as a journey, newest first, followed by a compact **Skills and languages** strip (owner decision, 2026-11-25). The summary is not on this page (it is the home intro banner); projects and publications are not on the page, and neither are contact details. The first entry of each journey is marked as the latest.
 - **Layout ("C, date ledger"):** a date gutter on the left (large end year, "FROM <start year>" below), a vertical spine with square pixel nodes, and an entry card on the right. The latest entry's node is filled with `--accent`. On narrow screens the date moves above the card and the spine stays on the left. The Download PDF button and icon sit at the top.
 - **Skills and languages strip:** below Education, two plain blocks side by side (stacked on narrow screens). Skills are grouped (Game development, Player experience, Programming), each group a label with its items as tags. Languages are a short list of name and level (for example English, IELTS 8.5). No progress bars or star ratings.
 - **Entry card:** role or degree, organisation and place, an optional status line (for example "Graduating Dec 2026"), one or more bullet points, and small tags in the tag style defined above.

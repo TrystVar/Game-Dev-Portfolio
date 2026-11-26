@@ -21,7 +21,7 @@ Source of games: https://trystvar.itch.io/
 - **Extensible pages:** new top-level pages (e.g. a Research or Thesis page later) are a new Razor Page plus a nav entry in `site.yml`.
 - **Validation:** content is loaded and validated at startup (required fields, valid URLs, unique slugs, cover file exists, known `kind` values), and the app refuses to start on bad content. The error message names the file and field.
 - **Pages:**
-  - `/`: intro with a two-sentence research interest, then the project grid.
+  - `/`: an intro banner (the `intro` lead line plus the CV `summary` from `site.yml`, see the design doc's "Home intro banner"), then the project grid.
   - `/projects/{slug}`: a detail page that can be linked to directly, with media first, then roles, team, engine and context, highlights, the write-up, a "What I learned" section, and the project's links (itch.io, Steam, GitHub, video, press, and so on).
   - `/cv`: the CV as its own page, with a **Download PDF** button and icon at the top, then Experience and Education, drawn as a newest-first journey (layout C, "date ledger"), then a compact "Skills and languages" strip below Education. No summary, projects, publications or contact details.
 - **Filtering:** by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod), generated from the content. Filtering happens on the server via the query string (e.g. `/?role=audio`), so it works without JS and the links can be shared. JS only makes it instant, without reloading the page.
@@ -118,15 +118,16 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Define the `Project`, `ProjectLink`, `CvProfile` and `SiteSettings` models. `CvProfile` holds `experience[]` and `education[]` entries (`title`, `organisation`, `place`, `start`, `end`, optional `note`, `points[]`, `tags[]`), plus `skills[]` (`group`, `items[]`) and `languages[]` (`name`, `level`).
 - [x] Write the folder-per-project loader (skipping `draft: true`), plus the CV and site loaders.
 - [x] Serve project images from `content/projects/<slug>/` through a static-file mapping. Served at `/media/<slug>/<file>` from `Content:Root` (default `content`, Development `../../content`, env var `Content__Root`). Only `.webp .jpg .jpeg .png .gif .mp4`; never drafts, `_`-prefixed folders, hidden files or symlinks; 30-day cache.
-- [x] Add startup validation that refuses to start on bad content and names the file and field. Startup throws one aggregated `ContentValidationException` (file and field per error). Checks: https URLs, slug equals folder name, duplicate slug, solo/team rule, team format, cover and media exist, allowed media extension, path segment rules, no symlinks. TEMPORARY exemption: a missing `content/projects` folder starts empty with a warning; to be removed in #22 (the design says startup fails on bad content).
+- [x] Add startup validation that refuses to start on bad content and names the file and field. Startup throws one aggregated `ContentValidationException` (file and field per error). Checks: https URLs, slug equals folder name, duplicate slug, solo/team rule, team format, cover and media exist, allowed media extension, path segment rules, no symlinks. A missing `content/projects` folder, `site.yml` or `cv.yml` fails startup. (The temporary exemption that let a missing `content/projects` start empty was removed in #22.)
 - [x] Unit tests: happy path, missing fields, bad or non-https URL, unknown link kind, duplicate slug, missing cover, draft hidden, ordering and featured, empty folder.
 - [x] Integration test: adding a fixture project folder makes it appear, and removing it makes it disappear, with no code change. (Content loads at startup, so the test models a restart. The home page assertion is only a 200 until Stage 3 lists projects.)
-- [x] Write `content/README.md` with field docs and a copy-paste project template. (The hidden `content/projects/_template/` folder ships with the content conversion below: creating `content/projects/` ends the temporary startup exemption, which needs `site.yml` and `cv.yml` first.)
-- [ ] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`. `cv.yml` (`experience[]` and `education[]`, newest first, plus `skills[]` and `languages[]`) is filled from the owner's CV, content only: no email or phone.
+- [x] Write `content/README.md` with field docs and a copy-paste project template. (The hidden `content/projects/_template/` folder now exists.)
+- [x] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`. Verified: 469 tests pass and the real content loads; covers copied, the thesis is a draft, `_template` exists; the `summary` field was added to `site.yml` (2026-11-26). `cv.yml` (`experience[]` and `education[]`, newest first, plus `skills[]` and `languages[]`) is filled from the owner's CV, content only: no email or phone.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-2-done`.
 
 ## Stage 3: Projects (home and detail)
-- [ ] Home intro with the research interest.
+(Stage 2 side of the 2026-11-26 banner change: `SiteSettings.Summary` is parsed and `summary` is in `site.yml`; the banner itself is built in Stage 3.)
+- [ ] Home intro banner: the `intro` lead line plus the CV `summary` (from `site.yml`), styled as in the design doc's "Home intro banner"; omitted when `summary` is empty.
 - [ ] Card grid with cover, title, roles, tags, and a link to the detail page.
 - [ ] Query-string filtering by role and type on the server.
 - [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up, reflection, and a link bar built from `links[]` with icons per `kind`). An unknown slug or a draft returns 404.
@@ -199,10 +200,10 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Repository README added to the plan as a Stage 8 item (#63) | Owner agreed; no README existed and none was planned | 8 |
 | 2026-11-25 | `site.yml` gets a `tagline` ("Game developer") replacing the hard-coded "TrystVar on itch.io" line under the name; LinkedIn is a `website` link (no new link kind); validation requires `team: solo` when `type: solo` | Owner decisions while building Stage 2 models | 2, 3 |
 | 2026-11-25 | Markdig is not added in Stage 2: `Content/Parsing` uses YamlDotNet only and keeps the raw Markdown body in `Project.Body`; Markdig and sanitised rendering move to the Stage 3 Pages work | Avoid an unused dependency | 2, 3 |
-| 2026-11-25 | Deviation from the design (startup fails on bad content): a missing `content/projects` folder temporarily starts the site empty with a warning; to be removed in #22 | Stage 1 and test setups have no content yet | 2 |
+| 2026-11-25 | Deviation from the design (startup fails on bad content): a missing `content/projects` folder temporarily started the site empty with a warning; the exemption was removed in #22 (a missing `content/projects`, `site.yml` or `cv.yml` now fails startup) | Stage 1 and test setups have no content yet | 2 |
+| 2026-11-26 | Home intro banner: the CV summary is added to the site as an intro banner on the home page, with the text in `site.yml` (`summary`, optional) and the approved `intro` kept as the lead line. Supersedes, for the home page only, the 2026-11-25 rule that no summary appears (the CV page still has no summary). Design doc (Goals, Decisions, `site.yml`, new "Home intro banner" section, CV page), plan (Pages, Stage 3 item), prompt (Stage 3) and issue #24 updated. The owner will decide after seeing it whether the banner replaces `intro` or also shows on `/cv`. | Owner request: show the CV summary as an intro banner | 2 (model and content), 3 (banner) |
 
 ## Open items
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
 - **Owner, before Stage 3:** cover images, alt text and media per game (#60).
-- **Owner, Stage 2:** the CV content for `cv.yml` (#22), content only, no email or phone.
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.
