@@ -146,7 +146,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
 
 ## Stage 5: Interactivity and UX
-- [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
+- [x] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`). Verified (#36): `wwwroot/js/filter.js`, `Filtering/FilterData.cs`, `Index.cshtml(.cs)`, `_FilterChips`, `_ProjectCard`, `_ProjectCapsule`; the server renders all visible projects with non-matching ones `hidden`; build 0 warnings, 300 tests pass; reviewer ready; browser click-through by the owner pending.
   - Note: `filter.js` must match the server rules: values are group names, case-insensitive and trimmed, unknown or blank values ignored one by one, OR within a group, AND between role and type, chips toggle additively (an active chip removes only its own value, several can be active, each `aria-current`).
 - [ ] Skip link, visible focus states, and `prefers-reduced-motion` support (clips and any GIFs not autoplaying, or swapped for a still).
 - [ ] Responsive from 320px to desktop.
@@ -224,3 +224,4 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
 - **Owner, content still open:** the thesis cover (with #4). Covers, alt text and media for the 8 full projects (#60) are done; Baboons of Babel and Card person become mini-projects (#65).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.
+| 2026-11-26 | Home page renders every visible project with non-matching ones `hidden` (plus data attributes) so `filter.js` can filter on the client | Instant filtering needs the data on the page; no-JS result unchanged | 3, 5 |

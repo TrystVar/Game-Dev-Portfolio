@@ -40,4 +40,15 @@ internal static partial class TestSite
         Assert.True(e > s, $"{end} not found");
         return html[s..e];
     }
+
+    /// <summary>
+    /// What a visitor sees on the home page: the server renders every project and marks the ones the query filters out
+    /// <c>hidden</c> (filter.js reveals them), so drop hidden cards, capsules and wrappers before asserting on a filtered page.
+    /// </summary>
+    public static string WithoutHidden(string html)
+    {
+        html = Regex.Replace(html, @"<section class=""project-capsules""[^>]* hidden[^>]*>.*?</section>", "", RegexOptions.Singleline);
+        html = Regex.Replace(html, @"<article [^>]* hidden=""hidden""[^>]*>.*?</article>", "", RegexOptions.Singleline);
+        return Regex.Replace(html, @"<div class=""project-grid""[^>]* hidden[^>]*>\s*</div>", "");
+    }
 }

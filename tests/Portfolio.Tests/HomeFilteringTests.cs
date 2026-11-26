@@ -14,7 +14,7 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
     {
         var response = await factory.CreateClient().GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return TestSite.Between(await response.Content.ReadAsStringAsync(), "<main", "</main>");
+        return TestSite.WithoutHidden(TestSite.Between(await response.Content.ReadAsStringAsync(), "<main", "</main>"));
     }
 
     private static string[] Slugs(string main) =>
@@ -182,5 +182,101 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
         Assert.Contains(chips, c => c.Text == "Art" && c.Current && c.Href == "/?role=audio");
         Assert.Contains(chips, c => c.Text == "Design" && !c.Current && c.Href == "/?role=design&amp;role=art&amp;role=audio");
         Assert.Contains("Clear filters", main);
+    }
+
+    [Fact]
+    public async Task Every_project_is_rendered_with_filter_data_and_only_non_matching_ones_are_hidden()
+    {
+        var response = await factory.CreateClient().GetAsync("/?type=solo");
+        var html = await response.Content.ReadAsStringAsync();
+        var projects = factory.Services.GetRequiredService<IContentStore>().Projects;
+
+        var articles = Regex.Matches(html, @"<article class=""project-(?:card|capsule)""([^>]*)>");
+        Assert.Equal(projects.Count, articles.Count);
+        foreach (Match a in articles)
+        {
+            var attrs = a.Groups[1].Value;
+            var type = TestSite.Attr(attrs, "data-type");
+            Assert.NotEmpty(type);
+            Assert.Equal(type != "solo", attrs.Contains(" hidden", StringComparison.Ordinal));
+            Assert.Contains("data-roles=", attrs);
+        }
+    }
+
+    private async Task<string> RawAsync(string path)
+    {
+        var response = await factory.CreateClient().GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsStringAsync();
+    }
+
+    [Fact]
+    public async Task Project_view_carries_the_active_roles_and_types_even_when_no_project_matches()
+    {
+        var html = await RawAsync("/?role=audio&role=art&type=thesis");
+
+        var attrs = Regex.Match(html, @"<div id=""project-view""([^>]*)>").Groups[1].Value;
+        Assert.Equal(["art", "audio"], TestSite.Attr(attrs, "data-roles").Split(' ').Order());
+        Assert.Equal("thesis", TestSite.Attr(attrs, "data-types"));
+
+        var none = Regex.Match(await RawAsync("/"), @"<div id=""project-view""([^>]*)>").Groups[1].Value;
+        Assert.Equal("", TestSite.Attr(none, "data-roles"));
+        Assert.Equal("", TestSite.Attr(none, "data-types"));
+    }
+
+    [Fact]
+    public async Task Chips_carry_their_group_and_lowercase_value()
+    {
+        var html = await RawAsync("/");
+
+        var chips = TestSite.Anchor().Matches(html)
+            .Select(m => m.Groups[1].Value)
+            .Where(a => a.Contains("filter-chip", StringComparison.Ordinal))
+            .Select(a => (Group: TestSite.Attr(a, "data-group"), Value: TestSite.Attr(a, "data-value"))).ToList();
+
+        Assert.Contains(("role", "audio"), chips);
+        Assert.Contains(("type", "team"), chips);
+        Assert.All(chips, c => Assert.True(c.Group is "role" or "type"));
+        Assert.All(chips, c => Assert.Equal(c.Value.ToLowerInvariant(), c.Value));
+    }
+
+    [Fact]
+    public async Task No_match_hides_the_wrappers_and_every_item_but_keeps_the_empty_message()
+    {
+        var html = await RawAsync("/?role=audio&type=thesis");
+
+        Assert.Contains("class=\"filter-empty\"", html);
+        Assert.Matches(@"<div class=""project-grid""[^>]* hidden", html);
+        Assert.Matches(@"<section class=""project-capsules""[^>]* hidden", html);
+        var articles = Regex.Matches(html, @"<article class=""project-(?:card|capsule)""([^>]*)>");
+        Assert.NotEmpty(articles);
+        Assert.All(articles, a => Assert.Contains(" hidden", a.Groups[1].Value));
+    }
+
+    [Fact]
+    public async Task A_matching_query_leaves_the_wrappers_visible()
+    {
+        var html = await RawAsync("/?type=solo");
+
+        Assert.DoesNotMatch(@"<div class=""project-grid""[^>]* hidden", html);
+        Assert.DoesNotMatch(@"<section class=""project-capsules""[^>]* hidden", html);
+    }
+
+    [Fact]
+    public async Task A_multi_role_project_matches_each_of_its_role_queries_and_lists_all_its_roles()
+    {
+        var multi = factory.Services.GetRequiredService<IContentStore>().Projects
+            .First(p => p.Roles.Select(RoleGroups.FromRole).Distinct().Count() > 1);
+        var groups = multi.Roles.Select(RoleGroups.FromRole).OfType<RoleGroup>().Distinct().Select(RoleGroups.QueryValue).ToList();
+
+        foreach (var g in groups)
+        {
+            Assert.Contains(multi.Slug, Slugs(await MainAsync("/?role=" + g)));
+        }
+
+        var html = await RawAsync("/");
+        var article = Regex.Matches(html, @"<article class=""project-(?:card|capsule)""([^>]*)>.*?</article>", RegexOptions.Singleline)
+            .First(m => m.Value.Contains($"href=\"/projects/{multi.Slug}\""));
+        Assert.Equal(groups.Order(), TestSite.Attr(article.Groups[1].Value, "data-roles").Split(' ').Order());
     }
 }

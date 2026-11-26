@@ -855,3 +855,11 @@
 .cv-languages__level {
   color: var(--text-muted);
 }
+
+/* Author display rules (grid, flex) would otherwise beat the UA rule for [hidden]; filter.js hides cards with it. */
+.project-grid[hidden],
+.project-card[hidden],
+.project-capsules[hidden],
+.project-capsule[hidden] {
+  display: none;
+}

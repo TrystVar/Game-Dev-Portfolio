@@ -1,42 +1,105 @@
-// Progressive enhancement: filter chips update the project view in place, without scrolling to the top.
+// Progressive enhancement: chip clicks filter the already-rendered cards and capsules, with no fetch.
+// Rules match the server (Filtering/ProjectFilter.cs): OR within a group, AND between role and type,
+// chips toggle additively. The server renders every project (non-matching ones `hidden`) with
+// data-roles / data-type, and renders the chip links, so the page works without this script.
 (() => {
-    const view = () => document.getElementById('project-view');
-    if (!view() || !window.fetch || !window.DOMParser) return;
+    const view = document.getElementById('project-view');
+    if (!view) return;
 
-    async function load(url, push) {
-        try {
-            const res = await fetch(url, { headers: { Accept: 'text/html' } });
-            if (!res.ok) throw new Error(res.status);
-            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-            const next = doc.getElementById('project-view');
-            if (!next) throw new Error('no view');
-            view().replaceWith(next);
-            if (push) history.pushState(null, '', url);
-            return true;
-        } catch {
-            return false;
+    const words = (text) => (text || '').split(/\s+/).filter(Boolean);
+    const state = { role: new Set(words(view.dataset.roles)), type: new Set(words(view.dataset.types)) };
+
+    const chips = [...view.querySelectorAll('.filter-chip[data-group]')];
+    const items = [...view.querySelectorAll('.project-card, .project-capsule')];
+    const grid = view.querySelector('.project-grid');
+    const capsules = view.querySelector('.project-capsules');
+    const bar = view.querySelector('.filter-bar');
+
+    const matches = (item) =>
+        (state.type.size === 0 || state.type.has(item.dataset.type)) &&
+        (state.role.size === 0 || words(item.dataset.roles).some((r) => state.role.has(r)));
+
+    // Same shape as ProjectFilter.Href: values in chip order, "/" when nothing is selected.
+    const href = (group, next) => {
+        const parts = [];
+        for (const g of ['role', 'type']) {
+            const values = g === group ? next : state[g];
+            const inChipOrder = chips.filter((c) => c.dataset.group === g).map((c) => c.dataset.value);
+            const ordered = [...inChipOrder.filter((v) => values.has(v)), ...[...values].filter((v) => !inChipOrder.includes(v))];
+            for (const v of ordered) parts.push(`${g}=${v}`);
+        }
+        return parts.length ? `/?${parts.join('&')}` : '/';
+    };
+
+    const toggled = (chip) => {
+        const next = new Set(state[chip.dataset.group]);
+        if (!next.delete(chip.dataset.value)) next.add(chip.dataset.value);
+        return next;
+    };
+
+    const isFiltered = () => state.role.size > 0 || state.type.size > 0;
+
+    function ensureClear() {
+        let clear = bar?.querySelector('.filter-bar__clear');
+        if (isFiltered() && !clear && bar) {
+            clear = Object.assign(document.createElement('a'), { className: 'filter-bar__clear', href: '/', textContent: 'Clear filters' });
+            bar.append(clear);
+        } else if (!isFiltered() && clear) {
+            clear.remove();
         }
     }
 
-    document.addEventListener('click', async (e) => {
-        const link = e.target.closest?.('#project-view .filter-chip, #project-view .filter-bar__clear, #project-view .filter-empty a');
-        if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        e.preventDefault();
-        const href = link.getAttribute('href');
-        if (await load(href, true)) {
-            const same = [...document.querySelectorAll('#project-view a')].find(a => a.getAttribute('href') === href)
-                ?? document.querySelector('#project-view .filter-chip');
-            // The clicked chip was replaced; move focus to its successor so keyboard users keep their place.
-            const successor = link.classList.contains('filter-chip')
-                ? [...document.querySelectorAll('#project-view .filter-chip')].find(a => a.textContent === link.textContent)
-                : same;
-            successor?.focus({ preventScroll: true });
-        } else {
-            location.href = href;
+    function ensureEmpty(anyMatch) {
+        let empty = view.querySelector('.filter-empty');
+        if (!anyMatch && !empty) {
+            empty = document.createElement('p');
+            empty.className = 'filter-empty';
+            empty.append('No projects match these filters. ');
+            empty.append(Object.assign(document.createElement('a'), { href: '/', textContent: 'Clear filters' }));
+            (bar ?? view).after(empty);
+        } else if (anyMatch && empty) {
+            empty.remove();
         }
-    });
+    }
 
-    window.addEventListener('popstate', async () => {
-        if (!(await load(location.pathname + location.search, false))) location.reload();
+    function render() {
+        let shown = 0, shownFull = 0, shownMini = 0;
+        for (const item of items) {
+            const show = matches(item);
+            item.hidden = !show;
+            if (show) {
+                shown++;
+                if (item.classList.contains('project-card')) shownFull++; else shownMini++;
+            }
+        }
+        if (grid) grid.hidden = shownFull === 0;
+        if (capsules) capsules.hidden = shownMini === 0;
+
+        for (const chip of chips) {
+            const active = state[chip.dataset.group].has(chip.dataset.value);
+            if (active) chip.setAttribute('aria-current', 'true'); else chip.removeAttribute('aria-current');
+            chip.setAttribute('href', href(chip.dataset.group, toggled(chip)));
+        }
+        ensureClear();
+        ensureEmpty(shown > 0);
+
+        // replaceState, not pushState: filtering is a view tweak, not navigation, and it never scrolls.
+        history.replaceState(history.state, '', href('role', state.role));
+    }
+
+    view.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest?.('.filter-chip[data-group], .filter-bar__clear, .filter-empty a');
+        if (!link || !view.contains(link)) return;
+        e.preventDefault();
+        if (link.classList.contains('filter-chip')) {
+            state[link.dataset.group] = toggled(link);
+        } else {
+            state.role.clear();
+            state.type.clear();
+            // The clicked link is about to be removed; keep keyboard focus on something that stays.
+            chips[0]?.focus({ preventScroll: true });
+        }
+        render();
     });
 })();
