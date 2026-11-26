@@ -86,6 +86,7 @@ public class ContentModelShapeTests
                 ["Name"] = typeof(string),
                 ["Tagline"] = typeof(string),
                 ["Intro"] = typeof(string),
+                ["Summary"] = typeof(string),
                 ["Nav"] = typeof(IReadOnlyList<NavItem>),
                 ["Social"] = typeof(IReadOnlyList<ProjectLink>),
             },

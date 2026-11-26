@@ -20,11 +20,11 @@ Fix the named field and start again. A broken entry never reaches visitors.
 ```
 content/
   README.md          this file
-  site.yml           name, tagline, intro, nav, social links
+  site.yml           name, tagline, intro, summary, nav, social links
   cv.yml             experience, education, skills, languages
   files/cv.pdf       the CV download (the route is not built yet)
   projects/
-    _template/       copy this to add a project (never loaded; not created yet, see below)
+    _template/       copy this to add a project (never loaded)
       index.md
       cover.webp
     <slug>/          one folder per project; the folder name is the slug
@@ -32,13 +32,11 @@ content/
       cover.webp     the cover and any other media files
 ```
 
-The `_template` folder arrives with the content conversion (#22); until then, use the template below.
-
 The content folder is `content` by default. The setting `Content:Root` (environment variable `Content__Root`) changes it.
 
 ## Add, hide, remove, reorder a project
 
-1. **Add:** copy `content/projects/_template/` to `content/projects/<new-slug>/`. (Until `_template` exists, create the folder and paste the template below into `index.md`.) Edit `index.md`. Set `slug` to the folder name. Replace `cover.webp` with a real image (or point `cover` at your own file).
+1. **Add:** copy `content/projects/_template/` to `content/projects/<new-slug>/`. Edit `index.md`. Set `slug` to the folder name. Replace `cover.webp` with a real image (or point `cover` at your own file).
 2. **Edit:** change `index.md` or swap files in the folder.
 3. **Hide:** set `draft: true`. The project is hidden everywhere and its media is not served. Other fields of a draft are not checked, so a half-written placeholder is fine. The file must still have a valid `---` header and valid YAML.
 4. **Remove:** delete the folder.
@@ -112,13 +110,13 @@ Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file t
 
 ### Validation rules at a glance
 
-Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type` or link/media `kind`; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file; a folder without `index.md`; a missing `site.yml` or `cv.yml`; invalid YAML.
+Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type` or link/media `kind`; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file; a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
 
 Not enforced by the code yet: unknown `roles` are accepted (the design says they show on cards but make no filter, with a log warning; that arrives with the role map).
 
 ### Copy-paste template
 
-This text will also live in `content/projects/_template/index.md` once that folder exists (#22).
+The same text lives in `content/projects/_template/index.md`.
 
 ```markdown
 ---
@@ -173,6 +171,7 @@ What you took away from it.
 | `name` | yes | Your name, shown as the site title. |
 | `tagline` | yes | Secondary line under the name. |
 | `intro` | yes | Intro text for the home page. |
+| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner. Do not put an email or phone number here. |
 | `nav` | no | List of `{label, path}`, both required. |
 | `social` | no | List of links with the same fields as `links[]` (`label`, `url` https only, `kind`). A LinkedIn link uses kind `website`. |
 
@@ -180,6 +179,7 @@ What you took away from it.
 name: Your Name
 tagline: Game developer
 intro: A short paragraph about you.
+summary: Optional longer text for the home intro banner.
 nav:
   - label: Projects
     path: /

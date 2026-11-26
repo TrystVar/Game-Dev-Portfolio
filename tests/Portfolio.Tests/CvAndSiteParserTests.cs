@@ -128,4 +128,47 @@ public class CvAndSiteParserTests
         Assert.Contains(result.Errors, e => e.Field == "social[0].kind");
         Assert.Contains(result.Errors, e => e.Field == "nav[1].label");
     }
+
+    [Fact]
+    public void Site_summary_is_read_and_trimmed()
+    {
+        var result = SiteParser.Parse("site.yml", Site + "\nsummary: \"  Hello there.  \"");
+
+        Assert.Empty(result.Errors);
+        Assert.Equal("Hello there.", result.Value!.Summary);
+    }
+
+    [Fact]
+    public void Site_summary_is_optional()
+    {
+        var result = SiteParser.Parse("site.yml", Site);
+
+        Assert.Empty(result.Errors);
+        Assert.Null(result.Value!.Summary);
+    }
+
+    [Theory]
+    [InlineData("summary:")]
+    [InlineData("summary: \"\"")]
+    [InlineData("summary: \"   \"")]
+    public void Site_blank_summary_counts_as_absent(string line)
+    {
+        var result = SiteParser.Parse("site.yml", Site + "\n" + line);
+
+        Assert.Empty(result.Errors);
+        Assert.Null(result.Value!.Summary);
+    }
+
+    [Theory]
+    [InlineData("summary: [a, b]")]
+    [InlineData("summary: {a: b}")]
+    public void Site_summary_with_wrong_type_is_reported(string line)
+    {
+        var result = SiteParser.Parse("site.yml", Site + "\n" + line);
+
+        Assert.Null(result.Value);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal("site.yml", error.File);
+        Assert.Equal("summary", error.Field);
+    }
 }

@@ -15,11 +15,6 @@ builder.Services.AddSingleton(content);
 
 var app = builder.Build();
 
-if (!ContentStartup.IsConfigured(contentRoot))
-{
-    ContentStartup.LogNotConfigured(app.Logger, Path.Combine(contentRoot, "projects"));
-}
-
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

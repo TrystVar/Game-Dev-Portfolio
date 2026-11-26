@@ -33,6 +33,7 @@ public static class ContentLoader
 
         if (!Directory.Exists(projectsDir))
         {
+            errors.Add(new ContentError(projectsDir, string.Empty, "folder not found"));
             return projects;
         }
 

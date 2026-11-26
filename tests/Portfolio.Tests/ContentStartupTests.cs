@@ -45,16 +45,27 @@ public sealed class ContentStartupTests : IDisposable
     }
 
     [Fact]
-    public void Missing_projects_folder_starts_with_empty_content_even_without_site_and_cv()
+    public void Missing_projects_folder_fails_even_when_site_and_cv_exist()
     {
-        var store = ContentStartup.LoadOrThrow(_root);
+        Basics();
 
-        Assert.Empty(store.Projects);
+        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(_root));
+
+        var error = Assert.Single(ex.Errors);
+        Assert.Equal(Path.Combine(_root, "projects"), error.File);
+        Assert.Contains("not found", error.Message);
     }
 
     [Fact]
-    public void Missing_content_root_starts_with_empty_content() =>
-        Assert.Empty(ContentStartup.LoadOrThrow(Path.Combine(_root, "nope")).Projects);
+    public void Missing_content_root_fails_naming_projects_site_and_cv()
+    {
+        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(Path.Combine(_root, "nope")));
+
+        Assert.Equal(3, ex.Errors.Count);
+        Assert.Contains("projects", ex.Message);
+        Assert.Contains("site.yml", ex.Message);
+        Assert.Contains("cv.yml", ex.Message);
+    }
 
     [Fact]
     public void Empty_projects_folder_is_valid_when_site_and_cv_exist()

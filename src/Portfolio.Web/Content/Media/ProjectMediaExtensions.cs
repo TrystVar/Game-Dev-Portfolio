@@ -20,16 +20,11 @@ public static class ProjectMediaExtensions
 
     /// <summary>
     /// Serves project media from <c>&lt;contentRoot&gt;/projects/&lt;slug&gt;/</c> under <c>/media/&lt;slug&gt;/</c>.
-    /// Does nothing when the projects folder does not exist, so the site still starts without content.
+    /// The projects folder must exist: startup validation fails before this runs when it is missing.
     /// </summary>
     public static IApplicationBuilder UseProjectMedia(this IApplicationBuilder app, string contentRoot, Func<string, bool> isVisibleSlug)
     {
         var projectsRoot = Path.Combine(contentRoot, "projects");
-        if (!Directory.Exists(projectsRoot))
-        {
-            return app;
-        }
-
         var provider = new ProjectMediaFileProvider(projectsRoot, isVisibleSlug);
         app.ApplicationServices.GetRequiredService<IHostApplicationLifetime>()
             .ApplicationStopped.Register(provider.Dispose);

@@ -123,6 +123,7 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
     {
         Write("notes.txt", "x");
         Write("files/cv.pdf", "pdf");
+        Directory.CreateDirectory(Path.Combine(_root, "projects"));
 
         Assert.Empty(ContentLoader.Load(_root).Errors);
     }
@@ -133,7 +134,7 @@ public sealed class ContentLoaderEdgeCaseTests : IDisposable
         var result = ContentLoader.Load(Path.Combine(_root, "nope"));
 
         Assert.Empty(result.Store.Projects);
-        Assert.Equal(2, result.Errors.Count);
+        Assert.Equal(3, result.Errors.Count);
         Assert.Null(result.Store.GetProject("x"));
     }
 

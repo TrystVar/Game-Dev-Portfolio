@@ -370,12 +370,15 @@ public sealed class ContentValidationEdgeCaseTests : IDisposable
     // --- startup gate ---
 
     [Fact]
-    public void Missing_projects_folder_with_site_present_but_cv_missing_still_starts()
+    public void Missing_projects_folder_with_site_present_but_cv_missing_fails_naming_both()
     {
         Write("site.yml", "name: N\ntagline: T\nintro: I\n");
 
-        Assert.Empty(ContentStartup.LoadOrThrow(_root).Projects);
-        Assert.False(ContentStartup.IsConfigured(_root));
+        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(_root));
+
+        Assert.Equal(2, ex.Errors.Count);
+        Assert.Contains(ex.Errors, e => e.File == P("projects"));
+        Assert.Contains(ex.Errors, e => e.File == P("cv.yml"));
     }
 
     [Fact]

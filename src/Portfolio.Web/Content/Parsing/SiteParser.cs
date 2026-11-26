@@ -17,6 +17,7 @@ public static class SiteParser
         var name = root.RequiredString("name");
         var tagline = root.RequiredString("tagline");
         var intro = root.RequiredString("intro");
+        var summary = root.OptionalString("summary")?.Trim();
         var nav = root.Items("nav").Select(ReadNav).OfType<NavItem>().ToList();
         var social = root.Items("social").Select(ProjectParser.ReadLink).OfType<ProjectLink>().ToList();
         if (errors.Count > 0 || name is null || tagline is null || intro is null)
@@ -25,7 +26,7 @@ public static class SiteParser
         }
 
         return new ParseResult<SiteSettings>(
-            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Nav = nav, Social = social },
+            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Summary = string.IsNullOrEmpty(summary) ? null : summary, Nav = nav, Social = social },
             errors);
     }
 

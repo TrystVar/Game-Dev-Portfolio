@@ -150,20 +150,19 @@ public sealed class ProjectMediaTests : IDisposable
     }
 
     [Fact]
-    public async Task Site_starts_and_media_is_404_when_projects_folder_does_not_exist()
+    public void Does_not_start_when_the_projects_folder_does_not_exist()
     {
-        var client = Client();
+        var ex = Assert.ThrowsAny<Exception>(() => Client());
 
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/alpha/cover.png")).StatusCode);
+        Assert.Contains("projects: folder not found", ex.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Site_starts_when_the_content_folder_does_not_exist()
+    public void Does_not_start_when_the_content_folder_does_not_exist()
     {
-        var client = CreateFactory(Path.Combine(_root, "does-not-exist")).CreateClient();
+        var ex = Assert.ThrowsAny<Exception>(() => CreateFactory(Path.Combine(_root, "does-not-exist")).CreateClient());
 
-        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/media/alpha/cover.png")).StatusCode);
+        Assert.Contains("site.yml", ex.ToString(), StringComparison.Ordinal);
+        Assert.Contains("cv.yml", ex.ToString(), StringComparison.Ordinal);
     }
 }

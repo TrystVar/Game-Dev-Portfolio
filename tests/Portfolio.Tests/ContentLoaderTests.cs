@@ -46,9 +46,12 @@ public sealed class ContentLoaderTests : IDisposable
     }
 
     [Fact]
-    public void Missing_projects_folder_and_empty_projects_folder_give_no_projects()
+    public void Missing_projects_folder_is_an_error_and_an_empty_one_gives_no_projects()
     {
-        Assert.Empty(LoadClean().Projects);
+        var missing = ContentLoader.Load(_root);
+        Assert.Empty(missing.Store.Projects);
+        var error = Assert.Single(missing.Errors);
+        Assert.Equal(Path.Combine(_root, "projects"), error.File);
 
         Directory.CreateDirectory(Path.Combine(_root, "projects"));
         Assert.Empty(LoadClean().Projects);
@@ -124,7 +127,8 @@ public sealed class ContentLoaderTests : IDisposable
 
         var result = ContentLoader.Load(_root);
 
-        Assert.Equal(2, result.Errors.Count);
+        var projectsPath = Path.Combine(_root, "projects");
+        Assert.Equal(2, result.Errors.Count(e => e.File != projectsPath));
         Assert.Contains(result.Errors, e => e.File.EndsWith("cv.yml", StringComparison.Ordinal));
         Assert.Contains(result.Errors, e => e.File.EndsWith("site.yml", StringComparison.Ordinal));
     }
