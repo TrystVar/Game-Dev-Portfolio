@@ -78,3 +78,31 @@ public class MarkdownRendererTests
         Assert.Equal("<p>Just words.</p>", html.Trim());
     }
 }
+
+public class MarkdownRendererExternalLinkTests
+{
+    [Theory]
+    [InlineData("[x](https://example.com/a)")]
+    [InlineData("[x](http://example.com/a)")]
+    public void Absolute_links_open_in_a_new_tab_safely_with_hidden_text(string markdown)
+    {
+        var html = MarkdownRenderer.Render(markdown);
+
+        Assert.Contains("target=\"_blank\"", html);
+        Assert.Contains("rel=\"noopener noreferrer\"", html);
+        Assert.Contains("<span class=\"visually-hidden\"> (opens in a new tab)</span>", html);
+    }
+
+    [Theory]
+    [InlineData("[x](/projects/a)")]
+    [InlineData("[x](#top)")]
+    [InlineData("[x](javascript:alert(1))")]
+    [InlineData("[x](mailto:a@b.co)")]
+    public void Relative_mail_and_neutralised_links_stay_in_the_same_tab(string markdown)
+    {
+        var html = MarkdownRenderer.Render(markdown);
+
+        Assert.DoesNotContain("_blank", html);
+        Assert.DoesNotContain("opens in a new tab", html);
+    }
+}

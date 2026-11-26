@@ -397,3 +397,172 @@
 .filter-empty a {
   color: var(--link);
 }
+
+/* Project detail page (design doc, "Project detail"). Text sits on the solid main panel. */
+.project-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.project-detail__back {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-label);
+}
+
+.project-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.project-detail__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.project-detail__tagline {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--text-muted);
+}
+
+.project-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+  box-shadow: var(--shadow-hard);
+}
+
+.project-facts__item {
+  min-width: 0;
+}
+
+.project-facts dt {
+  font-family: var(--font-label);
+  color: var(--text-muted);
+}
+
+.project-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-detail__tags {
+  display: flex;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.project-detail__section {
+  min-width: 0;
+}
+
+.project-detail__section h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+}
+
+.project-detail__highlights {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.project-detail__highlights li + li {
+  margin-block-start: var(--space-1);
+}
+
+/* Rendered Markdown (write-up and "What I learned"): the only place untrusted-ish elements appear. */
+.prose {
+  min-width: 0;
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+.prose > :last-child {
+  margin-block-end: 0;
+}
+
+.prose h2,
+.prose h3 {
+  margin-block: var(--space-5) var(--space-3);
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+}
+
+.prose h3 {
+  font-size: var(--text-base);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre {
+  margin-block: 0 var(--space-4);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: var(--space-5);
+}
+
+.prose a {
+  color: var(--link);
+  text-underline-offset: var(--step);
+}
+
+.prose a:hover {
+  text-decoration-thickness: var(--border-width);
+}
+
+.prose code {
+  padding: 0 var(--space-1);
+  background-color: var(--night-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-label);
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+}
+
+.prose blockquote {
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--night-2);
+  color: var(--text-muted);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+}
+
+.prose blockquote > :last-child {
+  margin-block-end: 0;
+}
