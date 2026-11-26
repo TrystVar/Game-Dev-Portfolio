@@ -9,8 +9,8 @@ team: 4
 engine: Godot
 context: Skövde Volvo Jam, an industry partner jam
 type: team
-cover: cover.png
-coverAlt: A blue vintage truck.
+cover: cover.webp
+coverAlt: "A dark cave view lit by an orange glow, with two lanterns, a radar circle and a countdown timer."
 order: 2
 tags:
   - Playtesting

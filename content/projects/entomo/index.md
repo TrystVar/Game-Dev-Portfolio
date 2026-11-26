@@ -10,8 +10,12 @@ team: 7
 engine: Godot
 context: Agile Development course project
 type: team
-cover: cover.png
-coverAlt: A blue bug with big eyes on a green background.
+cover: cover.webp
+coverAlt: "A teal frog-like creature on a grassy island among rocks and lily pads in blue water."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Entomo."
 order: 3
 tags:
   - Agile

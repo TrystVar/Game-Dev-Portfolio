@@ -9,8 +9,12 @@ team: 4
 engine: Godot
 context: Weekend jam, Xmas Jam 2024
 type: team
-cover: cover.png
-coverAlt: The game title text over a map.
+cover: cover.webp
+coverAlt: "A dark teal dungeon corridor with health, mana and experience bars and a gold counter."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Lords of the Wood's Land: exploring a dungeon."
 year: 2024
 order: 7
 tags:

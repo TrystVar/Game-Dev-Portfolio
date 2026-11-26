@@ -100,8 +100,9 @@ content/
 | `draft` | no | `true` hides the project everywhere (404 on the detail page) |
 | `type` | yes | `team`, `solo`, `mod` or `thesis` |
 | `tags[]`, `highlights[]` | no | e.g. Playtesting, Stakeholders, Award: "SGA 2025 nominee" |
-| `cover`, `coverAlt` | yes | a file in the project folder |
-| `media[]` | no | `{kind: image\|gif\|video\|youtube, src, alt}` |
+| `size` | no | `full` (default) or `mini`. A mini-project has every other field but no cover or media (see "Mini-projects") |
+| `cover`, `coverAlt` | yes for `full`; not used for `mini` | a file in the project folder |
+| `media[]` | no; not used for `mini` | `{kind: image\|gif\|video\|youtube, src, alt}` |
 | `links[]` | no | `{label, url, kind: itch\|steam\|github\|video\|press\|website\|other}` |
 
 The Markdown body uses `## Overview`, `## My role` and `## What I learned` as its sections.
@@ -134,6 +135,12 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 - Content loads once at startup into an in-memory, read-only `IContentStore`. To change content, the app is restarted.
 - Validation fails startup with messages that name the file and field when it finds: a missing required field, a non-`https` URL, an unknown link or media `kind`, a slug that doesn't match its folder, `type: solo` without `team: solo`, a duplicate slug, or a missing cover or media file.
 - Markdown is rendered with Markdig, with raw HTML disabled.
+
+### Mini-projects
+- **Decision (owner, 2026-11-26):** a project with `size: mini` has all the fields of a project (title, slug, tagline, roles, team, engine, context, type, tags, highlights, links, body) except `cover`, `coverAlt` and `media[]`, which are optional and ignored. It lives in `content/projects/<slug>/` like any other project.
+- **Home page:** mini-projects do not appear in the card grid. They show below all full projects as smaller capsules (title, roles, a few tags), in the same order rules (featured, `order`, title). Each capsule links to `/projects/{slug}`, which shows facts, highlights, write-up and the link bar, with no cover or media.
+- **Filters:** `?role=` and `?type=` apply to both the card grid and the capsule row. An empty group is hidden.
+- **Validation:** a `mini` project with a `cover` or `media` that is missing still fails startup only if the field is set and the file does not exist; unset is fine. An unknown `size` value fails startup.
 
 ### Roles to filter groups
 A fixed map in code: Design (game designer, concept artist), Programming (programmer, developer), Art (3D artist, artist), Audio (sound designer, composer), Management (project manager). Unknown roles are still shown on cards but don't produce a filter. The validator logs a warning for them.
@@ -188,7 +195,7 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 ## Left to the builder (Claude's calls, open to review)
 - The CSS class naming scheme and exact token values, within the visual direction once it's decided.
 - The YAML library configuration, and the exact wording of validation messages.
-- Image formats: accept `webp/jpg/png/gif/mp4` as provided, with no image processing pipeline.
+- Image formats: accept `webp/jpg/png/gif/mp4` as provided, with no image processing pipeline. Media standard (owner, 2026-11-26): covers are 16:9, 1280x720, lossy WebP (quality about 80, under 150 KB); gameplay clips are MP4 (H.264, 1280x720, no audio, kind `video`) instead of GIFs, which are far too large. Mini-projects have no covers or media.
 - The thesis entry ships as a placeholder with `draft: true` until its content is supplied.
 
 ## Open decisions (the developer's)

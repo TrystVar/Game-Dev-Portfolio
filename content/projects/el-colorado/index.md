@@ -11,8 +11,12 @@ team: 5
 engine: Godot
 context: Weekend jam, Global Game Jam 2026
 type: team
-cover: cover.png
-coverAlt: Cowboy chameleons.
+cover: cover.webp
+coverAlt: "A cowboy chameleon in an angular orange and yellow desert level, with aim and ammo prompts."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of El Colorado: a cowboy chameleon shooting through a desert level."
 year: 2026
 order: 4
 tags:

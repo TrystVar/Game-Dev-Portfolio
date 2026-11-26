@@ -51,6 +51,8 @@ A YAML header between two `---` lines, then the Markdown write-up. Use `## Overv
 
 ### Header fields
 
+Media standard: covers are 16:9, 1280x720, lossy WebP (quality about 80, under 150 KB). Gameplay clips are MP4 (H.264, 1280x720, no audio) listed as `kind: video`, not GIFs. Write alt text as one short sentence describing what the image shows (no "image of", no game title).
+
 Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count as missing.
 
 | Field | Required | Type | Meaning |

@@ -124,13 +124,14 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Interim plain-text home list (owner's Stage 2 description): `/` lists non-draft projects as plain text cards (title, roles, links that open in a new tab with "(opens in a new tab)" screen-reader text; no detail links), in the loader's order. Replaced by the styled card grid in Stage 3. Verified: 9 new tests (`HomeProjectListTests`, `HomeProjectListContentTests`), 478 tests pass in total; the footer test in `PageTests` now excludes `<main>` when checking external links.
 - [x] Write `content/README.md` with field docs and a copy-paste project template. (The hidden `content/projects/_template/` folder now exists.)
 - [x] Turn the Stage 0 notes into project folders, `cv.yml` and `site.yml`. Verified: 469 tests pass and the real content loads; covers copied, the thesis is a draft, `_template` exists; the `summary` field was added to `site.yml` (2026-11-26). `cv.yml` (`experience[]` and `education[]`, newest first, plus `skills[]` and `languages[]`) is filled from the owner's CV, content only: no email or phone.
-- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-2-done`.
+- [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-2-done`.
 
 ## Stage 3: Projects (home and detail)
 (Stage 2 side of the 2026-11-26 banner change: `SiteSettings.Summary` is parsed and `summary` is in `site.yml`; the banner itself is built in Stage 3.)
 - [ ] Home intro banner: the `intro` lead line plus the CV `summary` (from `site.yml`), styled as in the design doc's "Home intro banner"; omitted when `summary` is empty.
-- [ ] Card grid with cover, title, roles, tags, and a link to the detail page. (Plain-text cards already exist from Stage 2 in `Pages/Index.cshtml`; replace them. `HomeProjectListTests` asserts the page has no `/projects/` link and must be flipped to expect the detail links.)
-- [ ] Query-string filtering by role and type on the server.
+- [ ] Mini-projects (`size: mini`, no cover or media): model and validation (cover optional for mini; unknown `size` fails startup), loader ordering, and content/README.md field docs.
+- [ ] Card grid with cover, title, roles, tags, and a link to the detail page; mini-projects as smaller capsules below the grid, linking to their detail page. (Plain-text cards already exist from Stage 2 in `Pages/Index.cshtml`; replace them. `HomeProjectListTests` asserts the page has no `/projects/` link and must be flipped to expect the detail links.)
+- [ ] Query-string filtering by role and type on the server (applies to cards and capsules).
 - [ ] `/projects/{slug}` detail page (media, facts, highlights, write-up, reflection, and a link bar built from `links[]` with icons per `kind`). An unknown slug or a draft returns 404.
 - [ ] Tests: filtering logic, integration tests for the 200 and 404 responses and rendered cards.
 - [ ] Add Playwright smoke tests and axe accessibility checks to CI.
@@ -177,7 +178,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
 
 ## Separate tasks (not part of the stages above)
-- [ ] **Cover images and media:** collect a cover image with alt text, and optionally a GIF or clip, for each game. Claude should prompt for this before Stage 3 starts.
+- [x] **Cover images and media:** 16:9 1280x720 WebP covers with alt text, and MP4 gameplay clips, for the 8 full projects (done 2026-11-26; Terrestrial Truckin' Tetris has no clip; the thesis keeps its placeholder cover). Baboons of Babel and Card person become mini-projects (no cover or media, see #65), so their `cover.png` files go in that issue.
 
 ## Change log
 | Date | Change | Reason | Stages affected |
@@ -203,6 +204,8 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-25 | Markdig is not added in Stage 2: `Content/Parsing` uses YamlDotNet only and keeps the raw Markdown body in `Project.Body`; Markdig and sanitised rendering move to the Stage 3 Pages work | Avoid an unused dependency | 2, 3 |
 | 2026-11-25 | Deviation from the design (startup fails on bad content): a missing `content/projects` folder temporarily started the site empty with a warning; the exemption was removed in #22 (a missing `content/projects`, `site.yml` or `cv.yml` now fails startup) | Stage 1 and test setups have no content yet | 2 |
 | 2026-11-26 | Home intro banner: the CV summary is added to the site as an intro banner on the home page, with the text in `site.yml` (`summary`, optional) and the approved `intro` kept as the lead line. Supersedes, for the home page only, the 2026-11-25 rule that no summary appears (the CV page still has no summary). Design doc (Goals, Decisions, `site.yml`, new "Home intro banner" section, CV page), plan (Pages, Stage 3 item), prompt (Stage 3) and issue #24 updated. Placement decided the same day (option B): home page only, `intro` as the lead line above the `summary`; not on `/cv`. | Owner request: show the CV summary as an intro banner | 2 (model and content), 3 (banner) |
+| 2026-11-26 | Mini-projects: new optional `size: mini` field; a mini has every project field except cover, coverAlt and media, is shown as a small capsule below the card grid, links to a cover-less detail page, and follows the same filters | Owner's design decision: smaller work doesn't need covers | 2 (model, validation, README), 3 |
+| 2026-11-26 | Media standard: covers are 16:9, 1280x720 WebP (under 150 KB), gameplay clips are 1280x720 MP4 (`kind: video`) converted from the owner's GIFs (up to 183 MB); the 8 full projects now ship with them. Baboons of Babel and Card person are the first mini-projects | Consistent card grid, fast pages (Lighthouse), GIFs too heavy | 3 |
 | 2026-11-26 | Owner-requested Stage 2 home list was missing: added an interim plain-text project list on `/` (non-draft projects: title, roles, links); the styled card grid stays in Stage 3 | Stage 2 description | 2, 3 |
 
 ## Open items

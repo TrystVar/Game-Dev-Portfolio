@@ -11,8 +11,12 @@ team: solo
 engine: Godot
 context: Weekend jam
 type: solo
-cover: cover.png
-coverAlt: A white check-mark logo in a circle on a blue background.
+cover: cover.webp
+coverAlt: "First-person view along a blocky, pixelated city street with low-poly figures."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Östrattrafik: moving down a pixelated street."
 order: 8
 links:
   - label: Play on itch.io

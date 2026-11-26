@@ -10,8 +10,12 @@ team: 3
 engine: Godot
 context: TBD
 type: team
-cover: cover.png
-coverAlt: A pixel-art moon and tower with the game title.
+cover: cover.webp
+coverAlt: "A pixel-art moon and tower silhouette with the title Tower of Sacrifice."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Tower of Sacrifice: exploring the tower."
 order: 6
 tags:
   - Scoping
