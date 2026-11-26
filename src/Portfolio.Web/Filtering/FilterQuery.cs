@@ -26,12 +26,15 @@ public sealed record FilterQuery(IReadOnlyList<RoleGroup> Roles, IReadOnlyList<P
 
     public static string TypeQueryValue(ProjectType type) => type.ToString().ToLowerInvariant();
 
-    private static ProjectType? ParseType(string? value) => value?.Trim().ToLowerInvariant() switch
+    private static ProjectType? ParseType(string? value) => ParseEnum<ProjectType>(value);
+
+    // Letters only: Enum.TryParse would also accept numeric strings ("1") and comma lists ("solo,mod").
+    internal static T? ParseEnum<T>(string? value) where T : struct, Enum
     {
-        "solo" => ProjectType.Solo,
-        "team" => ProjectType.Team,
-        "mod" => ProjectType.Mod,
-        "thesis" => ProjectType.Thesis,
-        _ => null,
-    };
+        var trimmed = value?.Trim();
+        return !string.IsNullOrEmpty(trimmed) && trimmed.All(char.IsAsciiLetter)
+            && Enum.TryParse<T>(trimmed, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed)
+            ? parsed
+            : null;
+    }
 }

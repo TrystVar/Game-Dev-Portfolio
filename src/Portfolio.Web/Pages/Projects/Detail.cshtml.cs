@@ -25,14 +25,7 @@ public class DetailModel(IContentStore content) : PageModel
     /// <summary>Cover then media in order; empty for mini-projects.</summary>
     public IReadOnlyList<MediaBlockItem> MediaItems { get; private set; } = [];
 
-    public string TypeText => Project.Type switch
-    {
-        ProjectType.Solo => "Solo",
-        ProjectType.Team => "Team",
-        ProjectType.Mod => "Mod",
-        ProjectType.Thesis => "Thesis",
-        _ => throw new InvalidOperationException($"Unmapped project type {Project.Type}."),
-    };
+    public string TypeText => Project.Type.ToString();
 
     public IActionResult OnGet(string slug)
     {

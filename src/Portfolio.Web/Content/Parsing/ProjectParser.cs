@@ -45,8 +45,7 @@ public static class ProjectParser
         var engine = f.RequiredString("engine");
         var context = f.RequiredString("context");
         var type = f.RequiredEnum<ProjectType>("type");
-        var sizeField = f.OptionalEnum<ProjectSize>("size");
-        var size = sizeField ?? ProjectSize.Full;
+        var size = f.OptionalEnum<ProjectSize>("size") ?? ProjectSize.Full;
         // Covers are required for full projects; a mini project may have none (a blank value counts as none).
         var cover = size == ProjectSize.Full ? f.RequiredString("cover") : NullIfBlank(f.OptionalString("cover"));
         var coverAlt = size == ProjectSize.Full ? f.RequiredString("coverAlt") : NullIfBlank(f.OptionalString("coverAlt"));

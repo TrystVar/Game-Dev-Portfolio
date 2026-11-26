@@ -21,7 +21,7 @@
         <section class="media-block" aria-label="Media">
             @foreach (var item in Model.MediaItems)
             {
-                @if (item.Kind == MediaKind.Youtube)
+                if (item.Kind == MediaKind.Youtube)
                 {
                     <partial name="_MediaItem" model="item" />
                 }

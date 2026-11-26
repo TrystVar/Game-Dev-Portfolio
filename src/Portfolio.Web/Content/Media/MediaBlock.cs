@@ -18,9 +18,9 @@ public static class MediaBlock
         var items = new List<MediaBlockItem>();
         var hasCover = !string.IsNullOrWhiteSpace(project.Cover);
         var poster = hasCover ? MediaUrl.For(project.Slug, project.Cover!) : null;
-        if (hasCover)
+        if (poster is not null)
         {
-            items.Add(new MediaBlockItem(MediaKind.Image, poster!, AltOrFallback(project.CoverAlt, project.Title), null));
+            items.Add(new MediaBlockItem(MediaKind.Image, poster, AltOrFallback(project.CoverAlt, project.Title), null));
         }
 
         foreach (var media in project.Media)

@@ -13,12 +13,6 @@ coverage/
 *.coveragexml
 coverage.cobertura.xml
 
-# Playwright artefacts
-playwright-report/
-test-results/
-blob-report/
-.playwright/
-
 # IDE and editor
 .vs/
 .idea/

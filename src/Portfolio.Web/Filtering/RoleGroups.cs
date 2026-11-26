@@ -20,15 +20,7 @@ public static class RoleGroups
     public static RoleGroup? FromRole(string role) => Map.TryGetValue(role.Trim(), out var group) ? group : null;
 
     /// <summary>The group named by a query value such as "audio" (case-insensitive, trimmed), or null.</summary>
-    public static RoleGroup? FromQuery(string? value) => value?.Trim().ToLowerInvariant() switch
-    {
-        "design" => RoleGroup.Design,
-        "programming" => RoleGroup.Programming,
-        "art" => RoleGroup.Art,
-        "audio" => RoleGroup.Audio,
-        "management" => RoleGroup.Management,
-        _ => null,
-    };
+    public static RoleGroup? FromQuery(string? value) => FilterQuery.ParseEnum<RoleGroup>(value);
 
     public static string QueryValue(RoleGroup group) => group.ToString().ToLowerInvariant();
 }
