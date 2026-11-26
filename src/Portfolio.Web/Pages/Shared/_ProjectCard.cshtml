@@ -7,7 +7,7 @@
     <div class="project-card__titlebar" aria-hidden="true"><i></i><i></i><i></i><span>@Model.Slug</span></div>
     @if (Model.Cover is not null)
     {
-        <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="lazy">
+        <img class="project-card__cover" src="@MediaUrl.For(Model.Slug, Model.Cover)" alt="@Model.CoverAlt" width="1280" height="720" loading="@(ViewData["Eager"] is true ? "eager" : "lazy")" fetchpriority="@(ViewData["Eager"] is true ? "high" : "auto")" sizes="(min-width: 40rem) 16rem, 100vw">
     }
     <div class="project-card__body">
         <h2 class="project-card__title"><a class="project-card__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h2>

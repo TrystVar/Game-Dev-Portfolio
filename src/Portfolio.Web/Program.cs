@@ -5,6 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddResponseCompression();
 
 var contentRoot = ProjectMediaExtensions.ResolveContentRoot(
     builder.Configuration, builder.Environment.ContentRootPath);
@@ -21,6 +22,7 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
 }
 
+app.UseResponseCompression();
 app.UseRouting();
 
 app.UseProjectMedia(contentRoot, folder => content.Projects.Any(p =>
