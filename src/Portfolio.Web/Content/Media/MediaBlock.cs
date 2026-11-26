@@ -31,7 +31,8 @@ public static class MediaBlock
             }
 
             var src = media.Kind == MediaKind.Youtube ? media.Src : MediaUrl.For(project.Slug, media.Src);
-            items.Add(new MediaBlockItem(media.Kind, src, AltOrFallback(media.Alt, project.Title), media.Kind == MediaKind.Video ? poster : null));
+            var usesPoster = media.Kind is MediaKind.Video or MediaKind.Gif;
+            items.Add(new MediaBlockItem(media.Kind, src, AltOrFallback(media.Alt, project.Title), usesPoster ? poster : null));
         }
 
         return items;

@@ -138,6 +138,24 @@ main:focus {
   border: 0;
 }
 
+/* Off-screen until it receives keyboard focus. Reveals on :focus, not :focus-visible, deliberately: it must show for any focus, including programmatic. */
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--night-2);
+  color: var(--link);
+  border: var(--border-width) solid var(--border-strong);
+  font-family: var(--font-label);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

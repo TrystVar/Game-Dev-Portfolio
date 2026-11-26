@@ -12,6 +12,12 @@
     case MediaKind.Youtube:
         <partial name="_ExternalLink" model="@(new ExternalLinkModel(Model.Src, Model.Alt, "video"))" />
         break;
+    case MediaKind.Gif when !string.IsNullOrEmpty(Model.Poster):
+        <picture>
+            <source srcset="@Model.Poster" media="(prefers-reduced-motion: reduce)">
+            <img class="media-block__media" src="@Model.Src" alt="@Model.Alt" width="1280" height="720" loading="lazy">
+        </picture>
+        break;
     default:
         <img class="media-block__media" src="@Model.Src" alt="@Model.Alt" width="1280" height="720" loading="lazy">
         break;

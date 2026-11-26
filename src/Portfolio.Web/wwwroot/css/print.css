@@ -20,6 +20,7 @@ body::before,
 body::after,
 .site-header,
 .site-footer,
+.skip-link,
 .cv-actions,
 .btn {
   display: none;
