@@ -62,18 +62,49 @@
         }
     }
 
+    // Fade rather than vanish: add .is-fading, then set [hidden] once the CSS transition has had time to
+    // finish. State (not the DOM) is the source of truth, so a later render simply cancels a pending hide.
+    // Under reduced motion there is no transition, so changes are immediate.
+    const FADE_MS = 220;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const timers = new WeakMap();
+
+    function setVisible(el, show, fade) {
+        clearTimeout(timers.get(el));
+        const animate = !reduceMotion.matches;
+        if (show) {
+            if (el.hidden) {
+                el.hidden = false;
+                if (fade && animate) {
+                    el.classList.add('is-fading');
+                    void el.offsetWidth; // commit the faded state so removing the class transitions
+                }
+            }
+            el.classList.remove('is-fading');
+        } else if (el.hidden) {
+            el.classList.remove('is-fading');
+        } else if (fade && animate) {
+            el.classList.add('is-fading');
+            timers.set(el, setTimeout(() => { el.hidden = true; el.classList.remove('is-fading'); }, FADE_MS));
+        } else {
+            el.hidden = true;
+            el.classList.remove('is-fading');
+        }
+    }
+
     function render() {
+        view.classList.add('is-filtering'); // stops the CSS entrance animation replaying on un-hide
         let shown = 0, shownFull = 0, shownMini = 0;
         for (const item of items) {
             const show = matches(item);
-            item.hidden = !show;
+            setVisible(item, show, true);
             if (show) {
                 shown++;
                 if (item.classList.contains('project-card')) shownFull++; else shownMini++;
             }
         }
-        if (grid) grid.hidden = shownFull === 0;
-        if (capsules) capsules.hidden = shownMini === 0;
+        if (grid) setVisible(grid, shownFull > 0, true);
+        if (capsules) setVisible(capsules, shownMini > 0, true);
 
         for (const chip of chips) {
             const active = state[chip.dataset.group].has(chip.dataset.value);

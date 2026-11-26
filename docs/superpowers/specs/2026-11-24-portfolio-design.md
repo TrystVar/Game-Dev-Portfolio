@@ -173,7 +173,7 @@ A fixed map in code: Design (game designer, concept artist), Programming (progra
 - CSS: `tokens.css` (colours, type and spacing), `base.css`, `components.css`, `pages.css`. No preprocessor.
 - JS: one ES module, `filter.js`.
 - Icons: inline SVG partials, one per link `kind`, plus the download and external-link icons.
-- Media: lazy-loaded with fixed `width`/`height`. GIFs and videos respect `prefers-reduced-motion`. YouTube loads through a click-to-play `youtube-nocookie` placeholder, so nothing loads before the click.
+- Media: lazy-loaded with fixed `width`/`height`. GIFs and videos respect `prefers-reduced-motion`. `youtube` media is shown as a plain external link; nothing is embedded or loaded from YouTube.
 - External links use `target="_blank" rel="noopener noreferrer"`, with an external icon and screen-reader text.
 
 ### Serving content assets

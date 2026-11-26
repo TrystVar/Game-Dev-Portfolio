@@ -88,7 +88,7 @@ Each item has three required fields:
 | Field | Meaning |
 |---|---|
 | `kind` | One of `image`, `gif`, `video`, `youtube`. |
-| `src` | A file inside the project folder (see Media files). For `youtube`, `src` is the full external video URL (for example `https://www.youtube.com/watch?v=...`), not a file and not a video ID. It must be an absolute `https://` URL; `http://`, relative values and other schemes are refused (no file check). Until Stage 5 the page shows it as a plain link that opens in a new tab, with `alt` as the label; there is no embedded player yet. |
+| `src` | A file inside the project folder (see Media files). For `youtube`, `src` is the full external video URL (for example `https://www.youtube.com/watch?v=...`), not a file and not a video ID. It must be an absolute `https://` URL; `http://`, relative values and other schemes are refused (no file check). The page shows it as a plain link that opens in a new tab, with `alt` as the label; there is no embedded player. |
 | `alt` | Alt text. |
 
 ### `links[]`

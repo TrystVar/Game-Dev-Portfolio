@@ -51,10 +51,86 @@ body {
   line-height: var(--leading-body);
   color: var(--text);
   background-color: var(--bg);
-  /* 2px checker dither over the whole page */
-  background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
-  background-size: var(--dither-tile) var(--dither-tile);
   image-rendering: pixelated;
+}
+
+/* 2px checker dither over the whole page. A fixed layer, oversized by two tile periods, drifting by
+   whole pixels with a compositor-only transform (cheap). It sits above the canvas colour and below the
+   body's stacking context. Screen only; the print sheet needs no pattern. */
+@media screen {
+  html::before {
+    content: "";
+    position: fixed;
+    inset: calc(-2 * var(--dither-tile));
+    z-index: -1;
+    pointer-events: none;
+    background-image: conic-gradient(var(--bg-dither) 25%, transparent 0 50%, var(--bg-dither) 0 75%, transparent 0);
+    background-size: var(--dither-tile) var(--dither-tile);
+    image-rendering: pixelated;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html::before {
+    will-change: transform;
+    animation: dither-drift 8s steps(8) infinite;
+  }
+
+  @keyframes dither-drift {
+    to {
+      transform: translate(calc(2 * var(--dither-tile)), calc(2 * var(--dither-tile)));
+    }
+  }
+
+  /* Text fades in line by line. fill-mode backwards: the hidden start state applies only during the
+     delay, so the natural (visible) style is what remains if an animation never runs or is cancelled.
+     Cards and capsules have their own entrance (components.css), so their inner text is excluded. */
+  .site-main :is(h1, h2, h3, p, li):not(:is(.project-card, .project-capsule) *) {
+    --line: 0;
+    animation: text-rise 0.5s ease-out backwards;
+    animation-delay: calc(var(--line) * 70ms);
+  }
+
+  .site-main :is(h1, h2, h3, p, li):nth-child(2) { --line: 1; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(3) { --line: 2; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(4) { --line: 3; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(5) { --line: 4; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(6) { --line: 5; }
+  .site-main :is(h1, h2, h3, p, li):nth-child(n + 7) { --line: 6; }
+
+  @keyframes text-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  /* Cross-document view transition between pages (progressive enhancement: ignored where unsupported). */
+  @view-transition {
+    navigation: auto;
+  }
+
+  @keyframes page-out {
+    to {
+      opacity: 0;
+      transform: translateY(-0.5rem);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  ::view-transition-old(root) {
+    animation: page-out 0.2s ease-in both;
+  }
+
+  ::view-transition-new(root) {
+    animation: page-in 0.3s ease-out 0.1s both;
+  }
 }
 
 /* Denser dither fading down from the top, in two steps: a 50% checker over the
@@ -173,7 +249,10 @@ main:focus {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;

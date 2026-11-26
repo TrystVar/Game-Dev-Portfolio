@@ -314,15 +314,54 @@
   padding: var(--space-3) var(--space-4);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   .project-card,
   .project-capsule {
-    transition: transform 0.1s steps(2);
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out, opacity 0.2s ease-out, filter 0.2s ease-out;
   }
 
+  /* Staggered entrance (backwards fill: nothing stays hidden if the animation does not run). Stops once
+     filter.js takes over, so un-hiding a card does not replay it. */
+  #project-view:not(.is-filtering) :is(.project-card, .project-capsule) {
+    --card: 0;
+    animation: card-in 0.45s ease-out backwards;
+    animation-delay: calc(0.15s + var(--card) * 60ms);
+  }
+
+  #project-view :is(.project-card, .project-capsule):nth-child(2) { --card: 1; }
+  #project-view :is(.project-card, .project-capsule):nth-child(3) { --card: 2; }
+  #project-view :is(.project-card, .project-capsule):nth-child(4) { --card: 3; }
+  #project-view :is(.project-card, .project-capsule):nth-child(5) { --card: 4; }
+  #project-view :is(.project-card, .project-capsule):nth-child(n + 6) { --card: 5; }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  /* Filter fade: filter.js adds .is-fading, waits, then sets [hidden] (and the reverse when showing). */
+  .project-card.is-fading,
+  .project-capsule.is-fading {
+    opacity: 0;
+    transform: scale(0.96);
+    pointer-events: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) and (hover: hover) {
   .project-card:hover,
   .project-capsule:hover {
-    transform: translateY(calc(-1 * var(--step)));
+    z-index: 1;
+    transform: translateY(calc(-2 * var(--step))) scale(1.03);
+    border-color: var(--accent);
+    box-shadow: 6px 6px 0 var(--shadow-color), 0 0 14px var(--accent);
+  }
+
+  /* Everything else recedes a little. */
+  #project-view:has(:is(.project-card, .project-capsule):hover) :is(.project-card, .project-capsule):not(:hover) {
+    filter: brightness(0.8);
   }
 }
 
