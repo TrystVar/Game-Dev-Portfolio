@@ -1,7 +1,7 @@
 # Stage 0: Project notes
 
 Source: the developer's own answers. "TBD" means not yet provided.
-This file feeds `content/projects/<slug>/index.md` in Stage 2.
+It fed `content/projects/<slug>/index.md` in Stage 2; the project files are now the live content. Baboons of Babel and Card person are mini-projects (`size: mini`, no cover or media, issue #65).
 
 ## Summary
 
@@ -12,7 +12,7 @@ This file feeds `content/projects/<slug>/index.md` in Stage 2.
 | 3 | Entomo | Game designer, sound designer, project manager | 7 | Godot | Agile Development course project | Agile teamwork, adaptive audio |
 | 4 | El Colorado: The Ghost of Santa Gila | 3D artist, game designer, sound designer, composer | 5 | Godot | Weekend jam, Global Game Jam 2026 | Interdisciplinary team |
 | 5 | Requisition: Nostalgium | Sound designer, game designer | 4 | Godot | Weekend jam; base game for ESSOMENIC | Interdisciplinary team |
-| 6 | Tower of Sacrifice | Game designer, sound designer, concept artist | 3 | Godot | Short dungeon-crawler horror game | Scoping |
+| 6 | Tower of Sacrifice | Game designer, sound designer, concept artist | 3 | Godot | GBJAM 12 (Sep 2024), one-week Game Boy game jam, my first jam | Scoping |
 | 7 | Lords of the Wood's Land | Sound designer, composer | 4 | Godot | Weekend jam (Xmas Jam 2024) | Interdisciplinary team, voice acting |
 | 8 | Östrattrafik | Sole developer, artist, game designer, programmer | Solo | Godot | Weekend jam | — |
 | 9 | Baboons of Babel (Cyberbaboons) | Solo developer | Solo | Caves of Qud (XML modding) | Mod made in very limited time | Working inside an existing game's systems |
@@ -57,6 +57,7 @@ This file feeds `content/projects/<slug>/index.md` in Stage 2.
 - URL: https://melonboyo.itch.io/tower-of-sacrifice
 - Godot, 3-person team, short dungeon-crawler style horror game. Playable in the browser.
 - Roles: game designer, sound designer, concept artist.
+- GBJAM 12 (September 2024), one-week Game Boy game jam, limited time, my first jam ever. Other jammers played and voted for favourites; ranked 8th of 396 entries in theme interpretation.
 - Learned: scoping, and working within stylized limitations.
 
 ### Lords of the Wood's Land

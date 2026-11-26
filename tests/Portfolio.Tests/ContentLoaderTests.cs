@@ -96,6 +96,23 @@ public sealed class ContentLoaderTests : IDisposable
     }
 
     [Fact]
+    public void Mini_and_full_projects_share_one_ordering_and_mini_needs_no_cover()
+    {
+        AddProject("a", "a", "order: 2", "Alpha");
+        var mini = Path.Combine(_root, "projects", "m");
+        Directory.CreateDirectory(mini);
+        File.WriteAllText(
+            Path.Combine(mini, "index.md"),
+            "---\ntitle: Mini\nslug: m\ntagline: t\nroles: [programmer]\nteam: solo\nengine: Godot\ncontext: c\ntype: solo\nsize: mini\norder: 1\n---\nBody\n");
+        AddProject("z", "z", "featured: true", "Zed");
+
+        var store = LoadClean();
+
+        Assert.Equal(["z", "m", "a"], store.Projects.Select(p => p.Slug));
+        Assert.Equal(Portfolio.Web.Content.Models.ProjectSize.Mini, store.GetProject("m")!.Size);
+    }
+
+    [Fact]
     public void Adding_and_removing_a_folder_changes_the_result_without_code_changes()
     {
         AddProject("alpha", "alpha");

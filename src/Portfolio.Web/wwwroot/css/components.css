@@ -139,3 +139,496 @@
 .link:hover {
   text-decoration-thickness: var(--border-width);
 }
+
+/* Home intro banner (design doc, "Home intro banner"). Not a link: no hover, no motion. */
+.intro-banner {
+  margin-block-end: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+  box-shadow: var(--shadow-hard);
+}
+
+.intro-banner__label {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.intro-banner__lead,
+.intro-lead {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--text);
+}
+
+.intro-banner__summary {
+  max-width: 70ch;
+  margin: 0;
+}
+
+.intro-banner__lead {
+  max-width: 40ch;
+}
+
+/* Project card grid (design doc, "Home page"). The title link is stretched over the card. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-5);
+  margin-block-end: var(--space-5);
+}
+
+.project-card,
+.project-capsule {
+  position: relative;
+  min-width: 0;
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card__cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.project-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.project-card__title,
+.project-capsule__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.project-card__link,
+.project-capsule__link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.project-card__link::after,
+.project-capsule__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.project-card__link:hover,
+.project-capsule__link:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.project-card__link:focus-visible,
+.project-capsule__link:focus-visible {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+/* Where :has() is supported the ring wraps the whole card instead of just the title text. */
+@supports selector(:has(*)) {
+  .project-card__link:focus-visible,
+  .project-capsule__link:focus-visible {
+    outline: none;
+  }
+
+  .project-card:has(.project-card__link:focus-visible),
+  .project-capsule:has(.project-capsule__link:focus-visible) {
+    outline: var(--border-width) solid var(--focus-ring);
+    outline-offset: var(--space-1);
+  }
+}
+
+.project-card__roles,
+.project-capsule__roles,
+.project-card__tags,
+.project-capsule__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-card__roles,
+.project-capsule__roles {
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.project-card__tags,
+.project-capsule__tags {
+  gap: var(--space-2);
+}
+
+.tag {
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+
+/* Capsules: smaller, text-only entries for mini-projects, below the grid. */
+.project-capsules__heading {
+  margin-block: var(--space-5) var(--space-3);
+}
+
+.project-capsules__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+}
+
+.project-capsule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-card,
+  .project-capsule {
+    transition: transform 0.1s steps(2);
+  }
+
+  .project-card:hover,
+  .project-capsule:hover {
+    transform: translateY(calc(-1 * var(--step)));
+  }
+}
+
+/* Filter bar: server-side links (work without JS); the active chip is marked with aria-current. */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-block: var(--space-4);
+}
+
+.filter-bar__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.filter-bar__label {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-label);
+}
+
+.filter-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.filter-chip {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  background-color: var(--night-2);
+  color: var(--text);
+  border: var(--border-width) solid var(--border);
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  text-decoration: none;
+}
+
+.filter-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.filter-chip[aria-current="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--night);
+}
+
+.filter-chip:focus-visible,
+.filter-bar__clear:focus-visible,
+.filter-empty a:focus-visible {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--step);
+}
+
+.filter-bar__clear {
+  color: var(--link);
+  font-family: var(--font-label);
+}
+
+.filter-empty {
+  margin-block: var(--space-5);
+  color: var(--text-muted);
+}
+
+.filter-empty a {
+  color: var(--link);
+}
+
+/* Project detail page (design doc, "Project detail"). Text sits on the solid main panel. */
+.project-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.project-detail__back {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-label);
+}
+
+.project-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.project-detail__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.project-detail__tagline {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  color: var(--text-muted);
+}
+
+.project-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+  box-shadow: var(--shadow-hard);
+}
+
+.project-facts__item {
+  min-width: 0;
+}
+
+.project-facts dt {
+  font-family: var(--font-label);
+  color: var(--text-muted);
+}
+
+.project-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-detail__tags {
+  display: flex;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.project-detail__section {
+  min-width: 0;
+}
+
+.project-detail__section h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+}
+
+.project-detail__highlights {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+.project-detail__highlights li + li {
+  margin-block-start: var(--space-1);
+}
+
+/* Rendered Markdown (write-up and "What I learned"): the only place untrusted-ish elements appear. */
+.prose {
+  min-width: 0;
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+.prose > :last-child {
+  margin-block-end: 0;
+}
+
+.prose h2,
+.prose h3 {
+  margin-block: var(--space-5) var(--space-3);
+  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
+}
+
+.prose h3 {
+  font-size: var(--text-base);
+}
+
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose pre {
+  margin-block: 0 var(--space-4);
+}
+
+.prose ul,
+.prose ol {
+  padding-inline-start: var(--space-5);
+}
+
+.prose a {
+  color: var(--link);
+  text-underline-offset: var(--step);
+}
+
+.prose a:hover {
+  text-decoration-thickness: var(--border-width);
+}
+
+.prose code {
+  padding: 0 var(--space-1);
+  background-color: var(--night-2);
+  border: 1px solid var(--border);
+  font-family: var(--font-label);
+}
+
+.prose pre {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+}
+
+.prose pre code {
+  padding: 0;
+  border: 0;
+}
+
+.prose blockquote {
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--night-2);
+  color: var(--text-muted);
+  border-inline-start: calc(2 * var(--border-width)) solid var(--accent);
+}
+
+.prose blockquote > :last-child {
+  margin-block-end: 0;
+}
+
+/* Detail page media block and link bar. Media is 16:9, scales down, never overflows. */
+.media-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.media-block__item {
+  min-width: 0;
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.media-block__media {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.link-bar__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-bar__list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--night-2);
+  color: var(--link);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+  font-family: var(--font-label);
+  text-decoration: none;
+}
+
+.ext-link:hover {
+  border-color: var(--border-strong);
+  text-decoration: underline;
+}
+
+.ext-link__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ext-link__icon {
+  flex: none;
+}

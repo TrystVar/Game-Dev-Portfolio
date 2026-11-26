@@ -11,9 +11,15 @@ team: solo
 engine: Godot
 context: Weekend jam
 type: solo
-cover: cover.png
-coverAlt: A white check-mark logo in a circle on a blue background.
+cover: cover.webp
+coverAlt: "First-person view along a blocky, pixelated city street with low-poly figures."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Östrattrafik: moving down a pixelated street."
 order: 8
+tags:
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://trystvar.itch.io/easttrafik
@@ -30,4 +36,4 @@ Sole developer: artist, game designer and programmer.
 
 ## What I learned
 
-Solo development under time pressure, and using inaccurate physics as a fun gameplay system.
+Solo development under jam pressure, and using inaccurate physics as a fun gameplay system. created 3D art and programming during 48 hours.

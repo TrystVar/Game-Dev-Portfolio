@@ -112,9 +112,30 @@ internal sealed class YamlFields
     }
 
     public TEnum? RequiredEnum<TEnum>(string name)
+        where TEnum : struct, Enum => ParseEnum<TEnum>(name, RequiredString(name));
+
+    /// <summary>An enum field that may be absent (gives null). A present but blank or unknown value is an error.</summary>
+    public TEnum? OptionalEnum<TEnum>(string name)
         where TEnum : struct, Enum
     {
-        var text = RequiredString(name);
+        if (!HasKey(name))
+        {
+            return null;
+        }
+
+        var text = OptionalString(name);
+        if (text is not null && string.IsNullOrWhiteSpace(text))
+        {
+            Error(name, $"must not be blank (allowed: {AllowedNames<TEnum>()})");
+            return null;
+        }
+
+        return ParseEnum<TEnum>(name, text);
+    }
+
+    private TEnum? ParseEnum<TEnum>(string name, string? text)
+        where TEnum : struct, Enum
+    {
         if (text is null)
         {
             return null;
@@ -129,10 +150,12 @@ internal sealed class YamlFields
             }
         }
 
-        var allowed = string.Join(", ", Enum.GetNames<TEnum>().Select(n => n.ToLowerInvariant()));
-        Error(name, $"unknown value '{text}' (allowed: {allowed})");
+        Error(name, $"unknown value '{text}' (allowed: {AllowedNames<TEnum>()})");
         return null;
     }
+
+    private static string AllowedNames<TEnum>()
+        where TEnum : struct, Enum => string.Join(", ", Enum.GetNames<TEnum>().Select(n => n.ToLowerInvariant()));
 
     /// <summary>A list of text values. Absent gives an empty list; a required list also reports an empty one.</summary>
     public IReadOnlyList<string> StringList(string name, bool required = false)

@@ -5,22 +5,63 @@
 }
 
 <h1>Portfolio</h1>
-@foreach (var project in Model.Projects)
+@if (Model.Summary is not null)
 {
-    <article>
-        <h2>@project.Title</h2>
-        @if (project.Roles.Count > 0)
+    <section class="intro-banner" aria-labelledby="intro-banner-label">
+        <p class="intro-banner__label" id="intro-banner-label">ABOUT</p>
+        <p class="intro-banner__lead">@Model.Intro</p>
+        <p class="intro-banner__summary">@Model.Summary</p>
+    </section>
+}
+else
+{
+    <p class="intro-lead">@Model.Intro</p>
+}
+@if (Model.RoleChips.Count > 0 || Model.TypeChips.Count > 0)
+{
+    <div class="filter-bar" role="group" aria-label="Filter projects">
+        @if (Model.RoleChips.Count > 0)
         {
-            <p>Roles: @string.Join(", ", project.Roles)</p>
+            <div class="filter-bar__group">
+                <p class="filter-bar__label" id="filter-role-label">Role</p>
+                <partial name="_FilterChips" model='new Portfolio.Web.Filtering.FilterChipList(Model.RoleChips, "filter-role-label")' />
+            </div>
         }
-        @if (project.Links.Count > 0)
+        @if (Model.TypeChips.Count > 0)
         {
-            <ul>
-                @foreach (var link in project.Links)
-                {
-                    <li><a href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-                }
-            </ul>
+            <div class="filter-bar__group">
+                <p class="filter-bar__label" id="filter-type-label">Type</p>
+                <partial name="_FilterChips" model='new Portfolio.Web.Filtering.FilterChipList(Model.TypeChips, "filter-type-label")' />
+            </div>
         }
-    </article>
+        @if (Model.IsFiltered)
+        {
+            <a class="filter-bar__clear" href="/">Clear filters</a>
+        }
+    </div>
+}
+@if (Model.IsFiltered && Model.FullProjects.Count == 0 && Model.MiniProjects.Count == 0)
+{
+    <p class="filter-empty">No projects match these filters. <a href="/">Clear filters</a></p>
+}
+@if (Model.FullProjects.Count > 0)
+{
+    <div class="project-grid">
+        @foreach (var project in Model.FullProjects)
+        {
+            <partial name="_ProjectCard" model="project" />
+        }
+    </div>
+}
+@if (Model.MiniProjects.Count > 0)
+{
+    <section class="project-capsules" aria-labelledby="mini-projects-heading">
+        <h2 class="project-capsules__heading" id="mini-projects-heading">Mini projects</h2>
+        <div class="project-capsules__list">
+            @foreach (var project in Model.MiniProjects)
+            {
+                <partial name="_ProjectCapsule" model="project" />
+            }
+        </div>
+    </section>
 }

@@ -1,0 +1,13 @@
+@using Portfolio.Web.Filtering
+@model FilterChipList
+@if (Model.Chips.Count > 0)
+{
+    <ul class="filter-bar__chips" aria-labelledby="@Model.LabelId">
+        @foreach (var chip in Model.Chips)
+        {
+            <li>
+                <a class="filter-chip" href="@chip.Href" aria-current="@(chip.IsActive ? "true" : null)">@chip.Label</a>
+            </li>
+        }
+    </ul>
+}

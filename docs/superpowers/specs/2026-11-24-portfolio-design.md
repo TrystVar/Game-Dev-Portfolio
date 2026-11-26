@@ -50,11 +50,11 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 - The home page opens with this intro:
   > I'm a game developer who is confident with design, programming, 3D art and sound. I care about how games feel to play. I value the communication of every aspect of video games and I aim to learn what plays well in the hands of players.
 - The home page also shows an **intro banner** built from the CV summary (owner decision, 2026-11-26; see "Home intro banner"). The summary text lives in `site.yml` (`summary`), not in `cv.yml`.
-- Filters by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod).
+- Filters by role (Design, Programming, Art, Audio, Management) and by type (Solo, Team, Mod, Thesis). The Thesis chip shows the `type: thesis` project (owner decision, 2026-11-26).
 - A general portfolio that takes the PhD criteria into account through tags and highlights, not PhD wording.
 - Playtesting is described as qualitative (player experience and game feel). Quantitative methods will come from the thesis, which is added later.
 - One folder per project. External links are a list of `{label, url, kind}`.
-- Cover images are a separate task, prompted for before Stage 3.
+- Cover images and media are a separate task, done 2026-11-26 for the 8 full projects (see "Left to the builder" for the media standard).
 - Hosting details are placeholders.
 - The site shows the developer's real name, Parsa Fadaeikhedmat, with the `tagline` from `site.yml` ("Game developer") as a secondary line. The itch.io profile stays in the footer social links.
 - The thesis is a project like the games (`type: thesis`), with the same card, detail page and links. Its engine is Unreal Engine.
@@ -64,7 +64,7 @@ The developer chose Razor Pages, and agreed to Markdown folders over JSON after 
 
 ### Projects
 - `Portfolio.Web`: Razor Pages app.
-- `Portfolio.Tests`: xUnit unit and integration tests (`WebApplicationFactory`), and Playwright with axe for end-to-end and accessibility checks.
+- `Portfolio.Tests`: xUnit unit and integration tests (`WebApplicationFactory`); no front-end, style, Playwright or axe tests.
 
 ### Content layout
 ```
@@ -100,8 +100,9 @@ content/
 | `draft` | no | `true` hides the project everywhere (404 on the detail page) |
 | `type` | yes | `team`, `solo`, `mod` or `thesis` |
 | `tags[]`, `highlights[]` | no | e.g. Playtesting, Stakeholders, Award: "SGA 2025 nominee" |
-| `cover`, `coverAlt` | yes | a file in the project folder |
-| `media[]` | no | `{kind: image\|gif\|video\|youtube, src, alt}` |
+| `size` | no | `full` (default) or `mini`. A mini-project has every other field but no cover or media (see "Mini-projects") |
+| `cover`, `coverAlt` | yes for `full`; not used for `mini` | a file in the project folder |
+| `media[]` | no; not used for `mini` | `{kind: image\|gif\|video\|youtube, src, alt}` |
 | `links[]` | no | `{label, url, kind: itch\|steam\|github\|video\|press\|website\|other}` |
 
 The Markdown body uses `## Overview`, `## My role` and `## What I learned` as its sections.
@@ -116,9 +117,9 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 `content/README.md` repeats these steps and documents every field.
 
 ### Home intro banner
-- **Content:** the CV summary, verbatim from the owner's CV, in `site.yml` as `summary` (optional text; the banner is omitted when it is empty). The existing approved `intro` stays as the banner's lead line. Owner decision (2026-11-26, option B): the banner is on the home page only, with the `intro` as its lead line above the `summary`. It does not replace `intro` and does not appear on `/cv`.
-- **Layout:** a full-width panel between the header and the project grid. A small Pixelta label ("ABOUT") on top, the `intro` as a Source Serif 4 lead line in `--bone`, and the `summary` as body text below it (max line length about 70 characters). On narrow screens it stacks and keeps the same order.
-- **Style:** `--night-2` fill, 2px `--dusk` border, the hard offset shadow of the cards (no hover lift, it is not a link), and a 4px `--accent` bar on the left edge. Text is `--bone` on `--night-2` (AA). No new colour tokens. Reduced motion: nothing animates.
+- **Content:** the CV summary, verbatim from the owner's CV, in `site.yml` as `summary` (optional text; the banner is omitted when it is empty, and the `intro` then shows as a plain paragraph with no panel). The existing approved `intro` stays as the banner's lead line. Owner decision (2026-11-26, option B): the banner is on the home page only, with the `intro` as its lead line above the `summary`. It does not replace `intro` and does not appear on `/cv`.
+- **Layout:** a full-width panel between the header and the project grid. A small Pixelta label ("ABOUT") on top, the `intro` as a Source Serif 4 lead line in `--bone` (capped at 40ch), and the `summary` as body text below it (max line length about 70 characters). On narrow screens it stacks and keeps the same order.
+- **Style:** `--night-2` fill, 2px border (`--border`, which is `--dusk`), the hard offset shadow of the cards (`--shadow-hard`) (no hover lift, it is not a link), and a 4px `--accent` bar on the left edge. Text is `--bone` on `--night-2` (AA). No new colour tokens. Reduced motion: nothing animates.
 - **Semantics:** a `<section>` with an accessible name (the label), the lead line as a paragraph, not a second `<h1>`. No images, no buttons.
 - **Not in the banner:** contact details, links to the PDF (the CV page has it).
 
@@ -135,11 +136,17 @@ The Markdown body uses `## Overview`, `## My role` and `## What I learned` as it
 - Validation fails startup with messages that name the file and field when it finds: a missing required field, a non-`https` URL, an unknown link or media `kind`, a slug that doesn't match its folder, `type: solo` without `team: solo`, a duplicate slug, or a missing cover or media file.
 - Markdown is rendered with Markdig, with raw HTML disabled.
 
+### Mini-projects
+- **Decision (owner, 2026-11-26):** a project with `size: mini` has all the fields of a project (title, slug, tagline, roles, team, engine, context, type, tags, highlights, links, body) except `cover`, `coverAlt` and `media[]`, which are optional and never shown. It lives in `content/projects/<slug>/` like any other project.
+- **Home page:** mini-projects do not appear in the card grid. They show below all full projects as smaller capsules (title, roles, a few tags), in the same order rules (featured, `order`, title). Each capsule links to `/projects/{slug}`, which shows facts, highlights, write-up and the link bar, with no cover or media.
+- **Filters:** `?role=` and `?type=` apply to both the card grid and the capsule row. An empty group is hidden.
+- **Validation:** `cover` and `media` are not required for `mini`. If one is set, its file must still exist (a missing file fails startup); it is just never shown. An unknown `size` value fails startup.
+
 ### Roles to filter groups
 A fixed map in code: Design (game designer, concept artist), Programming (programmer, developer), Art (3D artist, artist), Audio (sound designer, composer), Management (project manager). Unknown roles are still shown on cards but don't produce a filter. The validator logs a warning for them.
 
 ### Filtering
-`GET /?role=audio&type=team` filters on the server and renders the result, so it works without JS and the links can be shared. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
+`GET /?role=audio&type=team` (type values: `solo`, `team`, `mod`, `thesis`) filters on the server and renders the result, so it works without JS and the links can be shared. A parameter can be repeated (`?role=audio&role=art`): values within one group combine with OR (a project matches if it fits any of them), and the two groups (role, type) combine with AND. Chips toggle: an inactive chip adds its value, an active chip removes only its own value. Unknown values are ignored. A JS module intercepts the chip clicks, filters the cards that are already rendered on the client using the same rules, and keeps the URL in sync. The server-side filter logic is a pure function with unit tests.
 
 ### Visual direction (chosen: "A, dark and dithered")
 - **Base:** mockup A's layout and restraint (clean grid, calm hierarchy, a serif display name, muted UI chrome), but dark by default.
@@ -181,18 +188,17 @@ Project media is served from `content/projects/<slug>/` under `/media/<slug>/…
 ## Testing
 - **Unit:** the content parser and validator (every failure case), the role-to-group map, filtering, and ordering, featured and draft handling.
 - **Integration (`WebApplicationFactory`, with a fixture content folder):** 200 and 404 responses, cards rendered, query-string filters, CV page and PDF content type, adding or removing a fixture folder changes the output, and the security headers are present.
-- **End-to-end (Playwright):** filter chips, opening a project, CV download, keyboard navigation, and axe with zero violations.
+- **No front-end tests:** CSS, markup, JS and accessibility are checked by hand (axe and Lighthouse manually); keep automated tests to the few necessary logic and integration cases.
 - **CI:** build, test, and `dotnet format --verify-no-changes` on every push.
 - A short refactoring pass ends each stage. Lighthouse is a manual check before launch.
 
 ## Left to the builder (Claude's calls, open to review)
 - The CSS class naming scheme and exact token values, within the visual direction once it's decided.
 - The YAML library configuration, and the exact wording of validation messages.
-- Image formats: accept `webp/jpg/png/gif/mp4` as provided, with no image processing pipeline.
+- Image formats: accept `webp/jpg/png/gif/mp4` as provided, with no image processing pipeline. Media standard (owner, 2026-11-26): covers are 16:9, 1280x720, lossy WebP (quality about 80, under 150 KB); gameplay clips are MP4 (H.264, 1280x720, no audio, kind `video`) instead of GIFs, which are far too large. Mini-projects have no covers or media.
 - The thesis entry ships as a placeholder with `draft: true` until its content is supplied.
 
 ## Open decisions (the developer's)
 - Thesis content: title, write-up and link (supplied later).
-- CV content for `cv.yml`: prompted for before Stage 2 (#22). The contact-free CV PDF: before Stage 4 (#62).
-- Cover images and media: prompted for before Stage 3.
+- Cover images and media for the 8 full projects, the CV content for `cv.yml` (#22) and the contact-free CV PDF (#62) are done. Still open: the thesis cover (with the thesis content), and the per-game write-ups and criteria evidence (#5, #6).
 - Domain and exposure: before Stage 7.

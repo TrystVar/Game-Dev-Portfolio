@@ -47,9 +47,13 @@ Every folder under `projects/` must contain an `index.md`, or startup fails. Onl
 
 ## Project `index.md`
 
-A YAML header between two `---` lines, then the Markdown write-up. Use `## Overview`, `## My role` and `## What I learned` as the sections. The write-up is not rendered yet. Raw HTML will be disabled when Markdown rendering is added (Stage 3).
+A YAML header between two `---` lines, then the Markdown write-up. Use `## Overview`, `## My role` and `## What I learned` as the sections. The Markdown is rendered on the project page (`/projects/<slug>`). Raw HTML in the body is not rendered; it is escaped and shown as text. Links in it may only use `http`, `https`, `mailto` or a relative path; `//` links are neutralised. A `#` heading in the body is shown as `##`.
+
+**What I learned:** the page shows this as its own section. It starts at a line `## What I learned` (ATX style, exactly level 2, any letter case) and runs to the next level-2 heading or the end. Setext headings (a line underlined with `---`) are not recognised. Headings inside that section are shown one level lower. Without that heading there is no such section.
 
 ### Header fields
+
+Media standard: covers are 16:9, 1280x720, lossy WebP (quality about 80, under 150 KB). Gameplay clips are MP4 (H.264, 1280x720, no audio) listed as `kind: video`, not GIFs. Write alt text as one short sentence describing what the image shows (no "image of", no game title).
 
 Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count as missing.
 
@@ -58,20 +62,21 @@ Field names are case-sensitive (`coverAlt`, not `coveralt`). Blank values count 
 | `title` | yes | text | Project name. |
 | `slug` | yes | text | Must equal the folder name exactly, and be unique. Used in the URL `/projects/<slug>`. |
 | `tagline` | yes | text | One line. |
-| `roles` | yes | list of text | Your roles, at least one, for example `Programmer`. Roles feed the role filters. |
+| `roles` | yes | list of text | Your roles, at least one, for example `Programmer`. Roles feed the role filters through a fixed role-to-group map (design doc); a role not in the map still shows on cards but makes no chip. Matching ignores letter case and surrounding spaces. |
 | `team` | yes | `solo` or whole number | Team size. `solo` (lower-case only, compared case-sensitively), or a whole number of 1 or more. |
 | `engine` | yes | text | Free text, for example `Godot`. |
 | `context` | yes | text | Where it was made, for example a jam or course name. |
-| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter. Any letter case is accepted. `solo` requires `team: solo`. |
-| `cover` | yes | file name | Cover image, a file inside the project folder (see Media files). |
-| `coverAlt` | yes | text | Alt text for the cover. |
+| `type` | yes | one of `team`, `solo`, `mod`, `thesis` | Used for the type filter (chips Solo, Team, Mod, Thesis; a chip appears only if a published project has that type, so Thesis shows once the thesis is no longer a draft). Shared links can repeat a parameter (for example `?role=audio&role=art`) to match any of those values. Any letter case is accepted. `solo` requires `team: solo`. |
+| `size` | no | `full` or `mini` | Default `full`. A `mini` project has no cover or media: it shows as a small capsule below the card grid and links to a detail page without images. Any other value fails startup. |
+| `cover` | yes for `full` | file name | Cover image, a file inside the project folder (see Media files). Optional for `mini`, where it is never shown; if set, the file must still exist. |
+| `coverAlt` | yes for `full` | text | Alt text for the cover. Optional for `mini`. |
 | `year` | no | whole number | Year of the project. |
 | `order` | no | whole number | Lower numbers come first. Ties sort by title. |
 | `featured` | no | `true` / `false` | Featured projects come first. Default `false`. |
 | `draft` | no | `true` / `false` | `true` hides the project. Default `false`. |
 | `tags` | no | list of text | For example `Playtesting`. |
 | `highlights` | no | list of text | Short notable facts, for example an award. |
-| `media` | no | list | See below. |
+| `media` | no | list | See below. Optional for `mini`, where it is never shown; each file must still exist. |
 | `links` | no | list | See below. |
 
 Unknown extra fields are not rejected by the parser.
@@ -83,7 +88,7 @@ Each item has three required fields:
 | Field | Meaning |
 |---|---|
 | `kind` | One of `image`, `gif`, `video`, `youtube`. |
-| `src` | A file inside the project folder (see Media files). For `youtube` the file check is skipped. TBD: what a `youtube` `src` holds (video ID or URL) is not defined or checked yet; the design doc and the code are silent, and it will be decided with the Stage 3 media rendering. |
+| `src` | A file inside the project folder (see Media files). For `youtube`, `src` is the full external video URL (for example `https://www.youtube.com/watch?v=...`), not a file and not a video ID. It must be an absolute `https://` URL; `http://`, relative values and other schemes are refused (no file check). Until Stage 5 the page shows it as a plain link that opens in a new tab, with `alt` as the label; there is no embedded player yet. |
 | `alt` | Alt text. |
 
 ### `links[]`
@@ -104,15 +109,16 @@ Each item has three required fields:
 - have no path segment starting with `.` or `_`, and no `\` or `:` in it;
 - end in one of `.webp .jpg .jpeg .png .gif .mp4` (any letter case);
 - exist;
+- match the field: `kind: video` needs an `.mp4` file; `kind: image`, `kind: gif` and `cover` must not be `.mp4`;
 - not be, or sit inside, a symbolic link or junction.
 
 Media is served at `/media/<slug>/<file>` with a 30-day cache. Only those file types are served; `index.md`, drafts, `_` folders and hidden files are not.
 
 ### Validation rules at a glance
 
-Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type` or link/media `kind`; a non-https `url`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file; a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
+Startup fails on: a missing or blank required field; a wrong type (not a whole number, not `true`/`false`); an unknown `type`, `size` or link/media `kind`; a missing `cover` or `coverAlt` on a `full` project; a non-https link `url` or `youtube` media `src`; `slug` different from the folder name; a duplicate `slug`; `type: solo` without `team: solo`; `team` that is neither `solo` nor a whole number of 1 or more; a missing, unsafe or disallowed-extension `cover` or media file, a `video` item that is not `.mp4`, or an `.mp4` used as `cover` or as an `image`/`gif` item (also on a `mini` project that sets one); a folder without `index.md`; a missing `content/projects` folder; a missing `site.yml` or `cv.yml`; invalid YAML.
 
-Not enforced by the code yet: unknown `roles` are accepted (the design says they show on cards but make no filter, with a log warning; that arrives with the role map).
+Not enforced by the code: unknown `roles` are accepted and make no filter chip. The design's log warning for them is not implemented yet.
 
 ### Copy-paste template
 
@@ -129,7 +135,7 @@ team: solo
 engine: Engine or tool name
 context: Where this project was made (jam, course, personal project)
 type: solo
-cover: cover.webp
+cover: cover.webp   # full projects only; omit for size: mini
 coverAlt: Describe the cover image for screen readers.
 
 # Optional
@@ -137,6 +143,7 @@ year: 2026
 order: 10
 featured: false
 draft: false
+size: full   # full (default) or mini; a mini needs no cover, coverAlt or media
 tags:
   - Playtesting
 highlights:
@@ -171,7 +178,7 @@ What you took away from it.
 | `name` | yes | Your name, shown as the site title. |
 | `tagline` | yes | Secondary line under the name. |
 | `intro` | yes | Intro text for the home page. |
-| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner. Do not put an email or phone number here. |
+| `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner: the `intro` shows as a plain paragraph instead. Do not put an email or phone number here. |
 | `nav` | no | List of `{label, path}`, both required. |
 | `social` | no | List of links with the same fields as `links[]` (`label`, `url` https only, `kind`). A LinkedIn link uses kind `website`. |
 

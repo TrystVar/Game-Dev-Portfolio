@@ -32,7 +32,7 @@ Don't start the next issue or stage in the same session. If the checkpoint is re
 
 ## Fixed constraints
 - ASP.NET Core Razor Pages on .NET 10, with plain HTML, CSS and JavaScript (ES modules). No frontend framework, no JS build step, no database.
-- Tests: xUnit and WebApplicationFactory, plus Playwright with axe from Stage 3 onward.
+- Tests: xUnit and WebApplicationFactory, no Playwright, axe or other front-end/style tests.
 - Content lives in content/: one folder per project, index.md with a YAML header, and a hidden _template folder.
 - Visual direction: "Option A, dark and dithered", using the Tower of Sacrifice palette with a Game Boy green accent (#9bbc0f). The exact tokens are in the design doc's Visual direction section. All colours live in tokens.css. The approved mockup is described there. Match it.
 
@@ -42,7 +42,7 @@ Small issues: once the feature gates are green and the reviewer says "Ready to m
 ## Agents (one responsibility each)
 Use the project agents in .claude/agents/ for their roles. Don't do an agent's job yourself.
 - **developer:** analyses requirements, studies the code, builds the base implementation (test-first unit tests for logic), and fixes findings.
-- **tester:** called only after a base implementation exists (or first, to reproduce a bug as a failing test). Adds failure-path, edge-case and integration tests, and Playwright with axe from Stage 3. Reports bugs as failing tests; never changes production code.
+- **tester:** called only after a base implementation exists (or first, to reproduce a bug as a failing test). Adds only the few necessary logic and integration tests; no edge-case piles, no front-end or style tests. Reports bugs as failing tests; never changes production code.
 - **reviewer:** read-only. Compares the code and tests against the acceptance criteria, the design doc and the project rules, and gives a verdict.
 - **documenter:** ticks verified plan items, keeps the change log, content/README.md and README in sync with the code.
 
@@ -90,20 +90,18 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 7. Never silently drop an earlier decision. If a change conflicts with one, tell me which and ask which to keep.
 
 ## Things to ask me, at the right time
-- Before Stage 3: cover images and media for each project, and their alt text (issue #60, a separate task).
-- Before Stage 2's content issue (#22): my CV content for `cv.yml` (experience and education newest first, skills, languages; content only, no email or phone).
-- Before Stage 4: the CV PDF without email and phone, at `content/files/cv.pdf` (issue #62).
+- Cover images and media (issue #60): done for the 8 full projects (16:9 1280x720 WebP covers, MP4 clips). Baboons of Babel and Card person are mini-projects (no cover or media, issue #65). The thesis keeps its placeholder cover until its content arrives (#4).
 - Whenever ready: the thesis content (issue #4; it ships as a draft project until then), the per-game criteria evidence (#5) and write-ups (#6).
-- Before Stage 7: the domain and how the server is exposed (issue #8; placeholders until then).
+- Before Stage 7: register `trystvar.com` through Cloudflare Registrar, deliberately as late as possible when Stage 7 deployment starts (owner task, still pending). Decided in issue #8: host on the owner's old laptop (systemd for the site and cloudflared) behind Cloudflare Tunnel; fallback a $4-5 VPS.
 
 ## Stages and what I should be able to see at the end of each one
 - **Stage 1, Foundation:** the solution, test project and CI exist. Running the site shows the shared layout, my name, the nav (Projects, CV), the footer, and the dark dithered background with design tokens (dark only: no light theme, no theme toggle). Both pages exist as placeholders.
 - **Stage 2, Content model:** the loader, validation, content/README.md and the _template folder exist, and my projects, `cv.yml` and `site.yml` (including the CV `summary`) are in content/. The home page lists all non-draft projects as plain text cards (title, roles, links) in the right order. Breaking a field in a project makes startup fail with a clear message.
-- **Stage 3, Projects:** the home intro banner (the `intro` lead line plus the CV summary from `site.yml`), the styled card grid with covers, server-side filters (?role=, ?type=), and /projects/{slug} detail pages with media, highlights, write-up and the link bar. Unknown slugs and drafts return 404. Playwright and axe run in CI.
+- **Stage 3, Projects:** the home intro banner (the `intro` lead line plus the CV summary from `site.yml`), the styled card grid with covers, mini-projects (`size: mini`, no cover or media) as smaller capsules below the grid, server-side filters (?role=, ?type=, with a Thesis type chip), and /projects/{slug} detail pages with media, highlights, write-up and the link bar. Unknown slugs and drafts return 404.
 - **Stage 4, CV:** the /cv page with the Download PDF button and icon at the top (the PDF is served at /files/cv.pdf), Experience and Education as a newest-first journey (layout C, date ledger), a compact Skills and languages strip below, no contact details, and a print stylesheet.
 - **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, skip link and focus states, reduced motion, and a responsive layout down to 320px.
-- **Stage 6, Quality gates:** zero axe violations, Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.
-- **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, tunnel and DNS placeholders, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
+- **Stage 6, Quality gates:** zero axe violations (manual), Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.
+- **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, Cloudflare Tunnel and DNS for `trystvar.com`, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
 - **Stage 8, Launch:** meta and Open Graph tags, favicon, and a final link and content check.
 
 Start now with "Start here".

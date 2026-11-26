@@ -9,11 +9,16 @@ team: 4
 engine: Godot
 context: Weekend jam
 type: team
-cover: cover.png
-coverAlt: "Placeholder cover: a blank white image. TBD."
+cover: cover.webp
+coverAlt: "A brain on an operating table with two syringes and a heart monitor, in a dark retro style."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of Requisition: Nostalgium: operating on a brain with syringes."
 order: 5
 tags:
   - Interdisciplinary team
+  - Game jam
 links:
   - label: Play on itch.io
     url: https://edneedsbread.itch.io/requisition-nostalgium

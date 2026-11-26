@@ -1,0 +1,18 @@
+@using Portfolio.Web.Content.Media
+@using Portfolio.Web.Content.Models
+@model MediaBlockItem
+@switch (Model.Kind)
+{
+    case MediaKind.Video:
+        <video class="media-block__media" controls preload="none" playsinline width="1280" height="720" aria-label="@Model.Alt" poster="@Model.Poster">
+            <source src="@Model.Src" type="video/mp4" />
+            <a class="link" href="@Model.Src">Download the video: @Model.Alt</a>
+        </video>
+        break;
+    case MediaKind.Youtube:
+        <partial name="_ExternalLink" model="@(new ExternalLinkModel(Model.Src, Model.Alt, "video"))" />
+        break;
+    default:
+        <img class="media-block__media" src="@Model.Src" alt="@Model.Alt" width="1280" height="720" loading="lazy">
+        break;
+}

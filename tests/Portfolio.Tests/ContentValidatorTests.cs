@@ -6,7 +6,7 @@ namespace Portfolio.Tests;
 public class ContentValidatorTests
 {
     private static Project Make(string slug = "alpha", string folder = "alpha", string team = "solo", ProjectType type = ProjectType.Solo,
-        string cover = "cover.webp", IReadOnlyList<ProjectMedia>? media = null) => new()
+        string? cover = "cover.webp", IReadOnlyList<ProjectMedia>? media = null, ProjectSize size = ProjectSize.Full) => new()
         {
             Title = "T",
             Slug = slug,
@@ -17,7 +17,8 @@ public class ContentValidatorTests
             Context = "c",
             Type = type,
             Cover = cover,
-            CoverAlt = "a",
+            CoverAlt = cover is null ? null : "a",
+            Size = size,
             Body = "",
             Folder = folder,
             Media = media ?? [],
@@ -106,13 +107,50 @@ public class ContentValidatorTests
     }
 
     [Fact]
+    public void Mini_project_without_cover_or_media_is_valid() =>
+        Assert.Empty(Run(null, Make(cover: null, size: ProjectSize.Mini)));
+
+    [Fact]
+    public void Mini_project_with_a_missing_cover_file_is_still_an_error()
+    {
+        var error = Assert.Single(Run(_ => false, Make(size: ProjectSize.Mini)));
+
+        Assert.Equal("cover", error.Field);
+    }
+
+    [Fact]
+    public void Mini_project_with_a_missing_media_file_is_still_an_error()
+    {
+        var media = new[] { new ProjectMedia { Kind = MediaKind.Image, Src = "gone.png", Alt = "a" } };
+
+        var error = Assert.Single(Run(p => !p.EndsWith("gone.png", StringComparison.Ordinal), Make(cover: null, media: media, size: ProjectSize.Mini)));
+
+        Assert.Equal("media[0].src", error.Field);
+    }
+
+    [Fact]
     public void Youtube_media_src_is_not_checked_as_a_file()
     {
-        var media = new[] { new ProjectMedia { Kind = MediaKind.Youtube, Src = "dQw4w9WgXcQ", Alt = "a" } };
+        var media = new[] { new ProjectMedia { Kind = MediaKind.Youtube, Src = "https://www.youtube.com/watch?v=dQw4w9WgXcQ", Alt = "a" } };
 
-        var errors = Run(_ => false, Make(media: media));
+        Assert.Empty(Run(_ => true, Make(media: media)));
+    }
 
-        Assert.DoesNotContain(errors, e => e.Field.StartsWith("media", StringComparison.Ordinal));
+    [Theory]
+    [InlineData("http://www.youtube.com/watch?v=abc")]
+    [InlineData("javascript:alert(1)")]
+    [InlineData("trailer.mp4")]
+    [InlineData("dQw4w9WgXcQ")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Youtube_media_src_must_be_an_absolute_https_url(string src)
+    {
+        var media = new[] { new ProjectMedia { Kind = MediaKind.Image, Src = "ok.png", Alt = "a" }, new ProjectMedia { Kind = MediaKind.Youtube, Src = src, Alt = "a" } };
+
+        var error = Assert.Single(Run(_ => true, Make(media: media)));
+
+        Assert.Equal("media[1].src", error.Field);
+        Assert.Contains("https://", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -182,7 +220,6 @@ public class ContentValidatorTests
     [InlineData("a.jpeg")]
     [InlineData("a.PNG")]
     [InlineData("a.gif")]
-    [InlineData("a.MP4")]
     public void Every_served_extension_is_accepted_case_insensitively(string cover) =>
         Assert.Empty(Run(null, Make(cover: cover)));
 
@@ -198,5 +235,42 @@ public class ContentValidatorTests
         var error = Assert.Single(Run(null, Make(media: media)));
 
         Assert.Equal("media[1].src", error.Field);
+    }
+
+    [Theory]
+    [InlineData(MediaKind.Video, "clip.png")]
+    [InlineData(MediaKind.Video, "clip.webp")]
+    [InlineData(MediaKind.Video, "clip.gif")]
+    [InlineData(MediaKind.Image, "clip.mp4")]
+    [InlineData(MediaKind.Gif, "clip.MP4")]
+    public void Media_kind_must_match_the_file_type(MediaKind kind, string src)
+    {
+        var media = new[] { new ProjectMedia { Kind = kind, Src = src, Alt = "a" } };
+
+        var error = Assert.Single(Run(null, Make(media: media)));
+
+        Assert.Equal("media[0].src", error.Field);
+        Assert.Contains(src, error.Message);
+    }
+
+    [Theory]
+    [InlineData(MediaKind.Video, "clip.mp4")]
+    [InlineData(MediaKind.Video, "clip.MP4")]
+    [InlineData(MediaKind.Image, "shot.webp")]
+    [InlineData(MediaKind.Gif, "anim.gif")]
+    public void Media_kind_matching_the_file_type_is_accepted(MediaKind kind, string src)
+    {
+        var media = new[] { new ProjectMedia { Kind = kind, Src = src, Alt = "a" } };
+
+        Assert.Empty(Run(null, Make(media: media)));
+    }
+
+    [Fact]
+    public void Cover_must_not_be_a_video()
+    {
+        var error = Assert.Single(Run(null, Make(cover: "cover.mp4")));
+
+        Assert.Equal("cover", error.Field);
+        Assert.Contains("cover.mp4", error.Message);
     }
 }

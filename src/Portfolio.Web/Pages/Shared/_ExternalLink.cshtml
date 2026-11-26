@@ -1,0 +1,3 @@
+@using Portfolio.Web.Content.Media
+@model ExternalLinkModel
+<a class="ext-link" href="@Model.Url" target="_blank" rel="noopener noreferrer"><partial name="_Icon" model="Model.Icon" /><span class="ext-link__label">@Model.Label</span><partial name="_Icon" model="@("external")" /><span class="visually-hidden"> (opens in a new tab)</span></a>

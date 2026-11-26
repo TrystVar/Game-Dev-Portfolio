@@ -45,8 +45,10 @@ public static class ProjectParser
         var engine = f.RequiredString("engine");
         var context = f.RequiredString("context");
         var type = f.RequiredEnum<ProjectType>("type");
-        var cover = f.RequiredString("cover");
-        var coverAlt = f.RequiredString("coverAlt");
+        var size = f.OptionalEnum<ProjectSize>("size") ?? ProjectSize.Full;
+        // Covers are required for full projects; a mini project may have none (a blank value counts as none).
+        var cover = size == ProjectSize.Full ? f.RequiredString("cover") : NullIfBlank(f.OptionalString("cover"));
+        var coverAlt = size == ProjectSize.Full ? f.RequiredString("coverAlt") : NullIfBlank(f.OptionalString("coverAlt"));
         var year = f.OptionalInt("year");
         var order = f.OptionalInt("order");
         var featured = f.OptionalBool("featured");
@@ -56,7 +58,7 @@ public static class ProjectParser
         var links = f.Items("links").Select(ReadLink).OfType<ProjectLink>().ToList();
 
         if (title is null || slug is null || tagline is null || roles.Count == 0 || team is null || engine is null
-            || context is null || type is null || cover is null || coverAlt is null)
+            || context is null || type is null || (size == ProjectSize.Full && (cover is null || coverAlt is null)))
         {
             return null;
         }
@@ -73,6 +75,7 @@ public static class ProjectParser
             Type = type.Value,
             Cover = cover,
             CoverAlt = coverAlt,
+            Size = size,
             Body = body,
             Year = year,
             Order = order,
@@ -85,6 +88,8 @@ public static class ProjectParser
         };
     }
 
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;
+
     private static ProjectMedia? ReadMedia(YamlFields f)
     {
         var kind = f.RequiredEnum<MediaKind>("kind");
@@ -93,12 +98,15 @@ public static class ProjectParser
         return kind is null || src is null || alt is null ? null : new ProjectMedia { Kind = kind.Value, Src = src, Alt = alt };
     }
 
+    internal static bool IsAbsoluteHttpsUrl(string url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0;
+
     internal static ProjectLink? ReadLink(YamlFields f)
     {
         var label = f.RequiredString("label");
         var url = f.RequiredString("url");
         var kind = f.RequiredEnum<LinkKind>("kind");
-        if (url is not null && !(Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Length > 0))
+        if (url is not null && !IsAbsoluteHttpsUrl(url))
         {
             f.Error("url", "must be an absolute https:// URL");
             return null;

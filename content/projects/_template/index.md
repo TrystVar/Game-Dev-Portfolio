@@ -8,7 +8,7 @@ team: solo
 engine: Engine or tool name
 context: Where this project was made (jam, course, personal project)
 type: solo
-cover: cover.webp
+cover: cover.webp   # full projects only; omit for size: mini
 coverAlt: Describe the cover image for screen readers.
 
 # Optional
@@ -16,6 +16,7 @@ year: 2026
 order: 10
 featured: false
 draft: false
+size: full   # full (default) or mini; a mini needs no cover, coverAlt or media
 tags:
   - Playtesting
 highlights:

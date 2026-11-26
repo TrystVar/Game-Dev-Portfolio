@@ -11,8 +11,12 @@ team: 4
 engine: Godot
 context: "Brygd Interactive, a longer project built on Requisition: Nostalgium"
 type: team
-cover: cover.png
-coverAlt: ESSOMENIC title art.
+cover: cover.webp
+coverAlt: "ESSOMENIC title over a cracked dark doorway drawn in red and blue hatched lines, framed like an old monitor."
+media:
+  - kind: video
+    src: gameplay.mp4
+    alt: "Gameplay clip of ESSOMENIC."
 order: 1
 featured: true
 tags:
@@ -39,4 +43,4 @@ Explore the inside of a patient's memories while keeping them alive. The game gr
 
 ## What I learned
 
-TBD
+Scope management, Retro styled 3D art, CI/CD, Sound Design, Composing, Design documents, team cooridnation, Long project planning, adapability, flexibility to new pipelines

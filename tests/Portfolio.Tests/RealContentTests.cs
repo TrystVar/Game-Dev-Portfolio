@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Repository;
 
 namespace Portfolio.Tests;
@@ -142,34 +143,6 @@ public sealed class RealContentTests : IDisposable
     [Theory]
     [InlineData("site.yml")]
     [InlineData("cv.yml")]
-    public void Startup_fails_naming_the_file_when_a_required_file_is_missing(string file)
-    {
-        var root = CopyContent();
-        File.Delete(Path.Combine(root, file));
-
-        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(root));
-
-        var error = Assert.Single(ex.Errors);
-        Assert.Equal(Path.Combine(root, file), error.File);
-        Assert.Contains(file, ex.Message);
-    }
-
-    [Fact]
-    public void Startup_fails_naming_the_projects_folder_when_it_is_missing()
-    {
-        var root = CopyContent();
-        Directory.Delete(Path.Combine(root, "projects"), recursive: true);
-
-        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(root));
-
-        var error = Assert.Single(ex.Errors);
-        Assert.Equal(Path.Combine(root, "projects"), error.File);
-        Assert.Contains("projects", ex.Message);
-    }
-
-    [Theory]
-    [InlineData("site.yml")]
-    [InlineData("cv.yml")]
     [InlineData("projects")]
     public void The_host_does_not_start_when_a_required_part_is_missing(string part)
     {
@@ -192,25 +165,16 @@ public sealed class RealContentTests : IDisposable
     // --- covers exist and are served ---
 
     [Fact]
-    public void Every_visible_project_cover_file_exists_in_its_folder()
-    {
-        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects)
-        {
-            Assert.True(File.Exists(Path.Combine(ContentDir, "projects", p.Folder, p.Cover)), $"{p.Slug}: cover {p.Cover} missing");
-        }
-    }
-
-    [Fact]
     public async Task Every_visible_project_cover_is_served_with_the_files_bytes_and_drafts_and_template_are_404()
     {
         var client = Client(ContentDir);
 
-        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects)
+        foreach (var p in ContentLoader.Load(ContentDir).Store.Projects.Where(p => p.Size == ProjectSize.Full))
         {
             var response = await client.GetAsync($"/media/{p.Slug}/{p.Cover}");
             Assert.True(response.StatusCode == HttpStatusCode.OK, $"/media/{p.Slug}/{p.Cover} returned {response.StatusCode}");
             Assert.Equal(
-                await File.ReadAllBytesAsync(Path.Combine(ContentDir, "projects", p.Folder, p.Cover)),
+                await File.ReadAllBytesAsync(Path.Combine(ContentDir, "projects", p.Folder, p.Cover!)),
                 await response.Content.ReadAsByteArrayAsync());
         }
 

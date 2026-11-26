@@ -56,15 +56,4 @@ public sealed class StartupRefusalTests : IDisposable
         Assert.Equal(System.Net.HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
     }
 
-    [Fact]
-    public void Host_refuses_to_start_when_site_yml_is_missing_from_a_configured_content_root()
-    {
-        File.Delete(Path.Combine(_root, "site.yml"));
-        File.WriteAllText(Path.Combine(_root, "projects", "alpha", "index.md"), "---\ndraft: true\n---\n");
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b.UseSetting("Content:Root", _root));
-
-        var ex = Assert.ThrowsAny<Exception>(() => factory.CreateClient());
-
-        Assert.Contains("site.yml", Flatten(ex).OfType<ContentValidationException>().Single().Message);
-    }
 }

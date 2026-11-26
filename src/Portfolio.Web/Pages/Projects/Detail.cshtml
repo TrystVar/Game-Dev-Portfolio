@@ -1,0 +1,96 @@
+@page "/projects/{slug}"
+@using Portfolio.Web.Content.Models
+@model Portfolio.Web.Pages.Projects.DetailModel
+@{
+    var p = Model.Project;
+    ViewData["Title"] = p.Title;
+}
+
+<p class="project-detail__back"><a class="link" href="/">Back to projects</a></p>
+<article class="project-detail">
+    <header class="project-detail__header">
+        <h1 class="project-detail__title">@p.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(p.Tagline))
+        {
+            <p class="project-detail__tagline">@p.Tagline</p>
+        }
+    </header>
+
+    @if (Model.MediaItems.Count > 0)
+    {
+        <section class="media-block" aria-label="Media">
+            @foreach (var item in Model.MediaItems)
+            {
+                if (item.Kind == MediaKind.Youtube)
+                {
+                    <partial name="_MediaItem" model="item" />
+                }
+                else
+                {
+                    <div class="media-block__item"><partial name="_MediaItem" model="item" /></div>
+                }
+            }
+        </section>
+    }
+
+    <dl class="project-facts">
+        @if (p.Roles.Count > 0)
+        {
+            <div class="project-facts__item"><dt>Roles</dt><dd>@string.Join(", ", p.Roles)</dd></div>
+        }
+        @if (Model.TeamText is not null)
+        {
+            <div class="project-facts__item"><dt>Team</dt><dd>@Model.TeamText</dd></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(p.Engine))
+        {
+            <div class="project-facts__item"><dt>Engine</dt><dd>@p.Engine</dd></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(p.Context))
+        {
+            <div class="project-facts__item"><dt>Context</dt><dd>@p.Context</dd></div>
+        }
+        @if (p.Year is not null)
+        {
+            <div class="project-facts__item"><dt>Year</dt><dd>@p.Year</dd></div>
+        }
+        <div class="project-facts__item"><dt>Type</dt><dd>@Model.TypeText</dd></div>
+    </dl>
+    @if (p.Tags.Count > 0)
+    {
+        <ul class="project-detail__tags" aria-label="Tags">
+            @foreach (var tag in p.Tags)
+            {
+                <li class="tag">@tag</li>
+            }
+        </ul>
+    }
+
+    @if (p.Highlights.Count > 0)
+    {
+        <section class="project-detail__section" aria-labelledby="highlights-heading">
+            <h2 id="highlights-heading">Highlights</h2>
+            <ul class="project-detail__highlights">
+                @foreach (var highlight in p.Highlights)
+                {
+                    <li>@highlight</li>
+                }
+            </ul>
+        </section>
+    }
+
+    @if (Model.WriteUp is not null)
+    {
+        <div class="prose">@Model.WriteUp</div>
+    }
+
+    @if (Model.Learned is not null)
+    {
+        <section class="project-detail__section" aria-labelledby="learned-heading">
+            <h2 id="learned-heading">What I learned</h2>
+            <div class="prose">@Model.Learned</div>
+        </section>
+    }
+
+    <partial name="_LinkBar" model="p.Links" />
+</article>
