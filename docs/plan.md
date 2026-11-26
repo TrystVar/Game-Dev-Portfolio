@@ -104,7 +104,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Per game, note any evidence for the criteria: playtesting or player data, tools or UX work, external stakeholders, and methods used (quantitative or qualitative). Owner accepted the gap: no tool development or UX design evidence.
 - [x] Per game, a short write-up and a "what I learned" paragraph.
 - [x] Home page intro line (see `stage0-project-notes.md`).
-- [x] Domain name and server exposure (issue #8), decided 2026-11-26: site name trystvar, domain `trystvar.com` via Cloudflare Registrar (about $10-11/yr, DNS already on Cloudflare). Hosted on the owner's old always-on laptop, run as a service (systemd for the site and cloudflared) and exposed through Cloudflare Tunnel (no open router ports, free TLS). Fallback: a $4-5 VPS with the same tunnel setup. Running cost: domain plus electricity. **Pending (owner:human): register `trystvar.com` as late as possible, only when Stage 7 deployment starts; not yet registered.**
+- [x] Domain name and server exposure (issue #8), decided 2026-11-26: site name trystvar, domain `trystvar.com` via Cloudflare Registrar (about $10-11/yr, DNS already on Cloudflare). Hosted on the owner's old always-on laptop, run as a service (systemd for the site and cloudflared) and exposed through Cloudflare Tunnel (no open router ports, free TLS). Fallback: a $4-5 VPS with the same tunnel setup. Running cost: domain plus electricity. **Pending (owner:human): register `trystvar.com` as late as possible, only when Stage 7 deployment starts; not yet registered. Tracked in #67 (Stage 7).**
 
 ## Stage 1: Foundation
 - [x] Create the .NET 10 solution with `Portfolio.Web` and `Portfolio.Tests`.
@@ -162,6 +162,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-6-done`.
 
 ## Stage 7: Deployment (home server)
+- [ ] Register `trystvar.com` via Cloudflare Registrar (owner:human, #67), before the tunnel and DNS item.
 - [ ] Dockerfile and compose file with a health check and a restart policy.
 - [ ] Caddy reverse proxy: HTTPS, security headers (CSP, HSTS), and compression and caching.
 - [ ] Cloudflare Tunnel, DNS, and edge caching rules.
