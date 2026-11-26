@@ -278,6 +278,7 @@
   font-family: var(--font-label);
   font-size: var(--text-base);
   color: var(--text-muted);
+  overflow-wrap: anywhere;
 }
 
 .project-card__tags,
@@ -365,6 +366,7 @@
   font-family: var(--font-label);
   font-size: var(--text-base);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .filter-chip:hover {
@@ -649,6 +651,7 @@
   box-shadow: var(--shadow-hard);
   font-family: var(--font-label);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .btn:hover {
@@ -862,4 +865,68 @@
 .project-capsules[hidden],
 .project-capsule[hidden] {
   display: none;
+}
+
+/* Responsive: narrow screens (from 320px) and touch. Layout is fluid above this. These rules enlarge
+   touch targets and tighten padding and heading sizes; the nav gap shrinks on purpose so both links fit one row at 320px. */
+@media screen and (max-width: 40rem), screen and (pointer: coarse) {
+  .site-nav__link,
+  .filter-chip,
+  .filter-bar__clear,
+  .filter-empty a,
+  .ext-link,
+  .btn,
+  .project-detail__back .link,
+  .media-block .link,
+  .site-footer__list .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+  }
+
+  .site-nav__link,
+  .filter-chip {
+    padding-inline: var(--space-3);
+  }
+
+  .site-nav__list {
+    gap: var(--space-2);
+  }
+
+  .site-footer__list {
+    gap: var(--space-1) var(--space-5);
+  }
+}
+
+@media screen and (max-width: 40rem) {
+  .site-main {
+    padding-block: var(--space-4);
+  }
+
+  .site-header__inner {
+    padding-block: var(--space-3);
+  }
+
+  .intro-banner {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .journey__end,
+  .project-detail__title {
+    font-size: var(--text-xl);
+  }
+
+  .project-grid,
+  .cv-strip {
+    gap: var(--space-4);
+  }
+}
+
+.journey__end,
+.journey__from,
+.journey__latest,
+.cv-strip__heading,
+.cv-skill-group__label,
+.cv-languages {
+  overflow-wrap: anywhere;
 }
