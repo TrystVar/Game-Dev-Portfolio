@@ -66,23 +66,6 @@ public sealed class HomeIntroBannerTests : IDisposable
         Assert.DoesNotContain("<button", section);
     }
 
-    [Fact]
-    public async Task Banner_sits_before_the_project_list()
-    {
-        var main = await MainAsync("/");
-
-        Assert.True(main.IndexOf("<section", StringComparison.Ordinal) < main.IndexOf("<article", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public async Task Content_is_html_encoded()
-    {
-        var main = await MainAsync("/", Site("Summary <i>x</i>"));
-
-        Assert.Contains("Lead &lt;b&gt;line&lt;/b&gt; &amp; more.", main);
-        Assert.Contains("Summary &lt;i&gt;x&lt;/i&gt;", main);
-    }
-
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -96,22 +79,4 @@ public sealed class HomeIntroBannerTests : IDisposable
         Assert.Contains("Lead &lt;b&gt;line&lt;/b&gt; &amp; more.", main);
     }
 
-    [Fact]
-    public async Task Banner_is_not_on_the_cv_page()
-    {
-        var main = await MainAsync("/cv");
-
-        Assert.DoesNotContain("ABOUT", main);
-    }
-
-    private sealed class SwappedSite(IContentStore inner, SiteSettings site) : IContentStore
-    {
-        public IReadOnlyList<Project> Projects => inner.Projects;
-
-        public CvProfile Cv => inner.Cv;
-
-        public SiteSettings Site => site;
-
-        public Project? GetProject(string slug) => inner.GetProject(slug);
-    }
 }

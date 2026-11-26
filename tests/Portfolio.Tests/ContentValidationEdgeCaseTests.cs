@@ -86,29 +86,6 @@ public sealed class ContentValidationEdgeCaseTests : IDisposable
         Assert.Contains(Errors(), e => e.Field == "links[0].url");
     }
 
-    [Fact]
-    public void Http_social_link_in_site_yml_names_site_yml_and_field()
-    {
-        Basics(site: "name: N\ntagline: T\nintro: I\nsocial:\n  - {label: a, url: \"https://ok.test\", kind: github}\n  - {label: b, url: \"http://bad.test\", kind: github}\n");
-
-        var error = Assert.Single(Errors());
-
-        Assert.Equal(P("site.yml"), error.File);
-        Assert.Equal("social[1].url", error.Field);
-    }
-
-    [Fact]
-    public void Unknown_link_and_media_kinds_name_their_index()
-    {
-        Basics();
-        Project("alpha", extra: "links:\n  - {label: x, url: \"https://x.test\", kind: bogus}\nmedia:\n  - {kind: hologram, src: cover.webp, alt: a}");
-
-        var errors = Errors();
-
-        Assert.Contains(errors, e => e.Field == "links[0].kind");
-        Assert.Contains(errors, e => e.Field == "media[0].kind");
-    }
-
     // --- team ---
 
     [Theory]

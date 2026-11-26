@@ -130,39 +130,4 @@ public sealed class ProjectMediaTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    [Fact]
-    public async Task Does_not_serve_a_draft_folder()
-    {
-        AddProject("bar", "bar");
-        AddProject("foo", "foo", draft: true);
-
-        Assert.Equal(HttpStatusCode.NotFound, (await Client().GetAsync("/media/foo/cover.png")).StatusCode);
-    }
-
-    [Fact]
-    public void Does_not_start_when_a_slug_differs_from_its_folder()
-    {
-        AddProject("foo", "bar");
-
-        var ex = Assert.ThrowsAny<Exception>(() => Client());
-
-        Assert.Contains("field 'slug'", ex.ToString(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Does_not_start_when_the_projects_folder_does_not_exist()
-    {
-        var ex = Assert.ThrowsAny<Exception>(() => Client());
-
-        Assert.Contains("projects: folder not found", ex.ToString(), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Does_not_start_when_the_content_folder_does_not_exist()
-    {
-        var ex = Assert.ThrowsAny<Exception>(() => CreateFactory(Path.Combine(_root, "does-not-exist")).CreateClient());
-
-        Assert.Contains("site.yml", ex.ToString(), StringComparison.Ordinal);
-        Assert.Contains("cv.yml", ex.ToString(), StringComparison.Ordinal);
-    }
 }

@@ -186,7 +186,7 @@ public sealed partial class HomeIntroBannerEdgeCaseTests : IDisposable
     }
 
     [Fact]
-    public void Banner_css_does_not_use_pixel_media_queries_or_float_so_it_stacks_on_narrow_screens()
+    public void Banner_css_stays_in_normal_flow_so_it_stacks_on_narrow_screens()
     {
         var all = string.Join("\n", BannerRules().Matches(RepoPaths.ReadCss("components.css")).Select(m => m.Value));
 
@@ -198,15 +198,4 @@ public sealed partial class HomeIntroBannerEdgeCaseTests : IDisposable
 
     [GeneratedRegex(@"(?:\.intro-banner[\w_-]*|\.intro-lead)(?:\s*,\s*\.[\w_-]+)*\s*\{[^}]*\}")]
     private static partial Regex BannerRules();
-
-    private sealed class SwappedSite(IContentStore inner, SiteSettings site) : IContentStore
-    {
-        public IReadOnlyList<Project> Projects => inner.Projects;
-
-        public CvProfile Cv => inner.Cv;
-
-        public SiteSettings Site => site;
-
-        public Project? GetProject(string slug) => inner.GetProject(slug);
-    }
 }

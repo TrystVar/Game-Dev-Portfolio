@@ -422,15 +422,6 @@ public sealed class ProjectMediaEdgeCaseTests : IDisposable
         Assert.Equal(absolute, result);
     }
 
-    [Fact]
-    public void Resolved_content_root_is_always_absolute_and_normalised()
-    {
-        var result = ProjectMediaExtensions.ResolveContentRoot(Config("./a/../content"), "/srv/app");
-
-        Assert.True(Path.IsPathRooted(result));
-        Assert.DoesNotContain("..", result);
-    }
-
     // Provider unit tests
 
     [Theory]

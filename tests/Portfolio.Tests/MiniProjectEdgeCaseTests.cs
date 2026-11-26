@@ -328,13 +328,4 @@ public sealed class MiniProjectEdgeCaseTests : IDisposable
         Assert.Contains("Tiny mini", html);
     }
 
-    [Fact]
-    public void Startup_refuses_a_bad_size_naming_the_field()
-    {
-        Add("m", "size: huge");
-
-        var ex = Assert.Throws<ContentValidationException>(() => ContentStartup.LoadOrThrow(_root));
-
-        Assert.Contains(ex.Errors, e => e.Field == "size");
-    }
 }

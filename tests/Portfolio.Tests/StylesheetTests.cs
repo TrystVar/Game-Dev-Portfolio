@@ -15,6 +15,7 @@ public partial class StylesheetTests(WebApplicationFactory<Program> factory) : I
         { "--text", "--surface", 4.5 },
         { "--text-muted", "--bg", 4.5 },
         { "--text-muted", "--surface", 4.5 },
+        { "--text-muted", "--night-2", 4.5 },
         { "--link", "--bg", 4.5 },
         { "--link", "--surface", 4.5 },
         { "--focus-ring", "--bg", 3.0 },
