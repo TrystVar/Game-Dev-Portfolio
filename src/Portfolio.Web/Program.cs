@@ -5,7 +5,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
-builder.Services.AddResponseCompression();
+builder.Services.AddResponseCompression(o =>
+    o.MimeTypes = Microsoft.AspNetCore.ResponseCompression.ResponseCompressionDefaults.MimeTypes
+        .Concat(["font/ttf", "application/x-font-ttf"]));
 
 var contentRoot = ProjectMediaExtensions.ResolveContentRoot(
     builder.Configuration, builder.Environment.ContentRootPath);
