@@ -143,7 +143,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Owner: upload a `cv.pdf` without email and phone to `content/files/cv.pdf` (served at `/files/cv.pdf`; issue #62).
 - [x] Print stylesheet. Verified (#33): `wwwroot/css/print.css`, `@media print` palette remap in `tokens.css`, link in `_Layout.cshtml`; build 0 warnings, 290 tests pass; reviewer ready.
 - [x] Tests: the page renders, entries render newest first, the Skills and languages strip renders (skill groups and items, languages with level), no contact details (email, phone) appear, the PDF link resolves with the correct content type, and the button can be reached by keyboard. Verified (#34): `CvPageIntegrationTests` (4 tests), PDF content type already in `CvPdfIntegrationTests`; build 0 warnings, 294 tests pass; reviewer ready.
-- [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
+- [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-4-done`.
 
 ## Stage 5: Interactivity and UX
 - [ ] JS enhancement for instant filtering, keeping the URL in sync (`history.replaceState`).
