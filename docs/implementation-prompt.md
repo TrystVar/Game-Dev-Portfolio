@@ -7,7 +7,7 @@ Paste the block below into a new Claude Code session at the repo root, at any po
 ---
 
 ```
-You are implementing my game-dev portfolio website. Work one stage at a time, and keep the site runnable after every feature and stage. The project may be at any stage; first find out where it stands ("Start here"), then continue.
+You are implementing my portfolio project: a game-dev site (trystvar.com) and a software-engineering site (dev.trystvar.com) from one codebase. Work one stage at a time, and keep the site runnable after every feature and stage. The project may be at any stage; first find out where it stands ("Start here"), then continue.
 
 ## Read first (source of truth, in this order)
 1. docs/superpowers/specs/2026-11-24-portfolio-design.md — the approved design (architecture, content model, visual direction, testing).
@@ -33,7 +33,7 @@ Don't start the next issue or stage in the same session. If the checkpoint is re
 ## Fixed constraints
 - ASP.NET Core Razor Pages on .NET 10, with plain HTML, CSS and JavaScript (ES modules). No frontend framework, no JS build step, no database.
 - Tests: xUnit and WebApplicationFactory, no Playwright, axe or other front-end/style tests.
-- Content lives in content/: one folder per project, index.md with a YAML header, and a hidden _template folder.
+- Content lives in content/ (game site) and content-swe/ (software engineering site): one folder per project, index.md with a YAML header, and a hidden _template folder in content/. The site picks its content with `Content__Root`; the SWE site sets `theme: light` and `home: cv` in its site.yml. Run both locally with launch profiles `http` (5160) and `swe` (5161). The SWE site's code is already on main; its remaining work is owner content (placeholder GitHub links, retry queue write-up), deployment and launch. Every gate and check applies to both sites.
 - Visual direction: "Option A, dark and dithered", using the Tower of Sacrifice palette with a Game Boy green accent (#9bbc0f). The exact tokens are in the design doc's Visual direction section. All colours live in tokens.css. The approved mockup is described there. Match it.
 
 ## Commit rule (always true)
@@ -92,6 +92,7 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 ## Things to ask me, at the right time
 - Cover images and media (issue #60): done for the 8 full projects (16:9 1280x720 WebP covers, MP4 clips). Baboons of Babel and Card person are mini-projects (no cover or media, issue #65). The thesis keeps its placeholder cover until its content arrives (#4).
 - Whenever ready: the thesis content (issue #4; it ships as a draft project until then), the per-game criteria evidence (#5) and write-ups (#6).
+- Before Stage 8's proofread: the SWE placeholders in content-swe/projects/ (GitHub links, retry queue approach).
 - Before Stage 7: register `trystvar.com` through Cloudflare Registrar, deliberately as late as possible when Stage 7 deployment starts (owner task, still pending). Decided in issue #8: host on the owner's old laptop (systemd for the site and cloudflared) behind Cloudflare Tunnel; fallback a $4-5 VPS.
 
 ## Stages and what I should be able to see at the end of each one
@@ -101,8 +102,8 @@ I may change anything at any time: content, style, behaviour, or architecture. W
 - **Stage 4, CV:** the /cv page with the Download PDF button and icon at the top (the PDF is served at /files/cv.pdf), Experience and Education as a newest-first journey (layout C, date ledger), a compact Skills and languages strip below, no contact details, and a print stylesheet.
 - **Stage 5, Interactivity and UX:** instant JS filtering that keeps the URL in sync, skip link and focus states, reduced motion, and a responsive layout down to 320px.
 - **Stage 6, Quality gates:** zero axe violations (manual), Lighthouse 90+ (I run it manually and you fix the findings), a keyboard and screen reader pass, and a cross-browser check.
-- **Stage 7, Deployment:** Dockerfile and compose (content/ mounted as a volume), Caddy, /healthz, Cloudflare Tunnel and DNS for `trystvar.com`, and the uptime monitor. `docker compose up` runs the site locally exactly as it will run on my server.
-- **Stage 8, Launch:** meta and Open Graph tags, favicon, and a final link and content check.
+- **Stage 7, Deployment (both sites):** /healthz, Dockerfile and compose with two services (`game` and `swe`, content volumes), Caddy routing by host name, Cloudflare Tunnel and DNS for `trystvar.com` and `dev.trystvar.com`, uptime monitors, backups of both content folders, and the container smoke check. `docker compose up` runs both sites locally exactly as they will run on my server. Branch `stage-7-deployment` exists: fast-forward it to main instead of creating it.
+- **Stage 8, Launch (both sites):** meta and Open Graph tags, favicon, the cross-link between the sites checked live, a final link and content check, and the README.
 
 Start now with "Start here".
 ```

@@ -2,6 +2,8 @@
 
 Purpose: a portfolio site for a PhD application (information technology / game development, Sweden).
 Stack: ASP.NET Core Razor Pages (.NET 10), HTML, CSS, JavaScript. Hosted on a home server.
+
+**Two sites, one project:** the same codebase serves the game-dev site (`trystvar.com`, content in `content/`, dark theme, project grid home) and a software-engineering site (`dev.trystvar.com`, content in `content-swe/`, light theme, CV-first home, `home: cv` and `theme: light` in its `site.yml`). Each is a separate instance chosen by `Content__Root`; they link to each other through one project card each (ESSOMENIC on the SWE site, a mini-project on the game site). The SWE site's code (theme, CV-first home, external project `url`, `swe` launch profile on port 5161 next to `http` on 5160) was merged to `main` on 2026-11-27 and is covered by the stage gates for both sites. Everything below applies to both sites unless it says otherwise.
 Source of games: https://trystvar.itch.io/
 
 **Positioning:** a general game-dev portfolio, not a PhD-specific site. It is designed so that the PhD criteria are easy to verify: digital game development, interdisciplinary teams, external stakeholders, playtesting and player-data analysis, tool development and UX, quantitative and qualitative methods, communication across roles, and English communication. These appear as general-purpose tags and "Highlights" (e.g. Playtesting, Stakeholders, Award), not as PhD wording.
@@ -29,7 +31,7 @@ Source of games: https://trystvar.itch.io/
 - **Media:** cover images and MP4 clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
 - **Privacy:** no analytics and no cookies.
 - **CV PDF:** a file the developer uploads to `content/files/cv.pdf` (served at `/files/cv.pdf`). The site doesn't generate it.
-- **Hosting:** Docker with Caddy (HTTPS and security headers) and Cloudflare Tunnel with edge caching to cover short outages. Uptime monitoring with alerts. A static backup copy is optional.
+- **Hosting:** one Docker image run as two containers in one compose file (`game` with `content/`, `swe` with `content-swe/`, each mounted as a volume), behind one Caddy that routes by host name (`trystvar.com` to `game`, `dev.trystvar.com` to `swe`; HTTPS and security headers) and one Cloudflare Tunnel with both hostnames sending to Caddy, with edge caching to cover short outages. Host routing lives in Caddy and the tunnel, never in app code. Uptime monitoring with alerts for both hosts. A static backup copy is optional.
 
 ## Modules (separate responsibilities)
 Each module has one job and is tested on its own. A change should touch as few modules as possible.
@@ -157,24 +159,32 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Final cleanup: remove dead CSS and JS, and confirm coverage hasn't dropped. Verified (#46): removed unused `--dither-fade`, `--dither-tile` and `.intro-lead`; 306 tests unchanged; reviewer ready.
 - [x] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-6-done`.
 
-## Stage 7: Deployment (home server)
+## Stage 7: Deployment (home server, both sites)
 - [ ] Register `trystvar.com` via Cloudflare Registrar (owner:human, #67), before the tunnel and DNS item.
-- [ ] Dockerfile and compose file with a health check and a restart policy.
-- [ ] Caddy reverse proxy: HTTPS, security headers (CSP, HSTS), and compression and caching.
-- [ ] Cloudflare Tunnel, DNS, and edge caching rules.
-- [ ] Uptime monitoring with alerts.
-- [ ] Container smoke check (E2E suite removed 2026-11-26) against the published image in Production: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm a thrown exception renders `/Error` with a 500 status.
-- [ ] Back up `content/` and the CV PDF.
-- [ ] Optional: a static backup copy on a free host.
+- [ ] `/healthz` endpoint (200 when content loaded), used by the container health check.
+- [ ] Dockerfile and compose file: one image, two services (`game`, `swe`) with `Content__Root` per service, content volumes, health checks and restart policies. `docker compose up` runs both sites locally.
+- [ ] Caddy reverse proxy: host-based routing to the two services, HTTPS, security headers (CSP, HSTS), and compression and caching.
+- [ ] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.com` and `dev.trystvar.com`, one tunnel with both hostnames sending to Caddy.
+- [ ] Uptime monitoring with alerts for both hosts.
+- [ ] Container smoke check (E2E suite removed 2026-11-26) against the published image in Production, for both sites: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm a thrown exception renders `/Error` with a 500 status; confirm the SWE host returns `data-theme="light"`.
+- [ ] Back up `content/`, `content-swe/` and both CV PDFs.
+- [ ] Optional: a static backup copy of each site on a free host.
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-7-done`.
 
-## Stage 8: Launch
-- [ ] Meta tags, Open Graph previews, and a favicon.
-- [ ] Final proofread against the PhD criteria list.
-- [ ] Check every itch.io link, the media, and the PDF download on mobile.
-- [ ] Put the URL on the CV and application.
-- [ ] Write the repository `README.md`: what the site is, how to run and test it, how to add content (pointing to `content/README.md`), and how to deploy. (#63)
+## Stage 8: Launch (both sites)
+- [ ] Meta tags, Open Graph previews, and a favicon, per site (name, tagline and intro come from each `site.yml`).
+- [ ] Final proofread: the game site against the PhD criteria list, the SWE site against the software-engineering resume.
+- [ ] Check every external link (itch.io, GitHub), the media, and both CV PDF downloads on mobile.
+- [ ] Each site has exactly one card linking to the other, and both links work on the live hosts.
+- [ ] Put the URLs on the CVs and applications (game site for the PhD, `dev.` for software-engineering roles).
+- [ ] Write the repository `README.md`: what the two sites are, how to run and test them (both launch profiles), how to add content (pointing to `content/README.md`), and how to deploy. (#63)
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
+
+## Software engineering site (`dev.trystvar.com`)
+Merged to `main` as an out-of-stage change before Stage 7 (see the change log). Mockup A (single column): intro and Download CV, tech-stack box, Experience, three project cards, Education, Languages: https://claude.ai/artifact/7iXuw3R6fzg5ifY17bMnQm
+- [x] Code: `theme` and `home` in `site.yml` (invalid values fail startup), light palette under `[data-theme="light"]`, CV-first home, stack tags and external project `url`, page titles and meta from `site.yml`, `swe` launch profile, tests (335 passing on 2026-11-27).
+- [ ] Content (owner): `content-swe/files/cv.pdf` is in place; replace the placeholder GitHub links and the retry queue "Approach" in `content-swe/projects/` (retry-queue, nopcommerce-plugin, graph-theory). ESSOMENIC and the game-site card are done.
+- [ ] Deployment, monitoring, backup and launch checks for this site are in Stages 7 and 8 above.
 
 ## Separate tasks (not part of the stages above)
 - [x] **Cover images and media:** 16:9 1280x720 WebP covers with alt text, and MP4 gameplay clips, for the 8 full projects (done 2026-11-26; Terrestrial Truckin' Tetris has no clip; the thesis keeps its placeholder cover). Baboons of Babel and Card person become mini-projects (no cover or media, see #65), so their `cover.png` files go in that issue.
@@ -217,8 +227,10 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 | 2026-11-26 | Test cleanup: removed Playwright/axe E2E, stylesheet, token, markup and edge-case tests (969 → 275 tests), the Playwright/axe packages and the CI browser steps; the tester agent now writes only necessary tests and no front-end or style tests. Earlier Verified counts and file names for removed tests (e.g. #29, banner, card grid) no longer apply | Front-end tests were brittle and costly; keep only logic coverage | All |
 | 2026-11-26 | Home page renders every visible project with non-matching ones `hidden` (plus data attributes) so `filter.js` can filter on the client | Instant filtering needs the data on the page; no-JS result unchanged | 3, 5 |
 | 2026-11-26 | Removed from the plan: JS filter unit/Playwright tests (#40), axe check (#42), keyboard and screen reader pass (#44), cross-browser check (#45). Issues closed as not planned. Stage 6 keeps Lighthouse (#43), final cleanup (#46) and the checkpoint | Owner decision: no extra automated or manual quality passes beyond Lighthouse and cleanup | 5, 6 |
+| 2026-11-27 | Merged the software engineering site plan (`docs/swe-plan.md`, `docs/swe-prompt.md`, now deleted) into this plan as one project: the SWE site's code is on `main` (merge 538f6d1, no stage tag); Stages 7 and 8 now deploy and launch both sites (one image, two containers, one Caddy routing by host, one tunnel with both hostnames; routing replaces the earlier two-ports-in-the-tunnel idea); `/healthz` made an explicit Stage 7 item; git workflow and implementation prompt updated | One deployment path, one set of gates, one prompt for both sites | 7, 8 |
 
 ## Open items
+- **Owner, SWE site content:** placeholder GitHub links and the retry queue write-up in `content-swe/projects/` (must be filled before Stage 8 proofread).
 - **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
 - **Owner, content still open:** the thesis cover (with #4). Covers, alt text and media for the 8 full projects (#60) are done; Baboons of Babel and Card person become mini-projects (#65).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.

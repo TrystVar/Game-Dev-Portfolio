@@ -15,6 +15,7 @@ How work moves from a backlog item to `main`. It applies the feature loop and ch
 
 ### Labels
 - **Type:** `type:feature`, `type:test`, `type:infra`, `type:content`, `type:docs`, `type:quality`, `type:checkpoint`.
+- **Site:** `site:swe` for items that concern only the software engineering site (default: both sites or the game site).
 - **Owner:** `owner:human` for items only the human developer can do (content, CV PDF, domain, manual checks). Unlabelled items are worked by the agents.
 
 ## Board statuses and the feature loop
@@ -46,6 +47,8 @@ Blocked items stay in their status and get a comment saying what blocks them and
 | 6 | `stage-6-quality` |
 | 7 | `stage-7-deployment` |
 | 8 | `stage-8-launch` |
+
+The software engineering site was built on `stage-8-swe-site` and merged into `main` without a stage tag (merge 538f6d1); that branch is merged and can be deleted with approval. `stage-7-deployment` already exists at an old commit with no unique work: at Stage 7 start, `git switch stage-7-deployment && git merge --ff-only main` instead of creating it. Stage 8 is still `stage-8-launch`.
 
 Stage 0 and "Separate tasks" have no branch; they are `owner:human` items. Each stage's issues are found with `gh issue list --milestone "Stage N" --state all`.
 
