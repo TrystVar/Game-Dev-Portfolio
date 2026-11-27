@@ -21,7 +21,7 @@ public class HomeFilteringTests(WebApplicationFactory<Program> factory) : IClass
         Regex.Matches(main, @"href=""/projects/([^""]+)""").Select(m => m.Groups[1].Value).ToArray();
 
     private string[] Expected(Func<Portfolio.Web.Content.Models.Project, bool> predicate) =>
-        factory.Services.GetRequiredService<IContentStore>().Projects.Where(predicate).OrderBy(p => p.Size == Portfolio.Web.Content.Models.ProjectSize.Mini).Select(p => p.Slug).ToArray();
+        factory.Services.GetRequiredService<IContentStore>().Projects.Where(p => p.Url is null).Where(predicate).OrderBy(p => p.Size == Portfolio.Web.Content.Models.ProjectSize.Mini).Select(p => p.Slug).ToArray();
 
     [Fact]
     public async Task No_query_renders_every_visible_project_and_no_clear_link()

@@ -40,6 +40,9 @@ public sealed record Project
     /// <summary>Name of the folder under <c>content/projects</c> this project was loaded from; set by the loader. Empty when not loaded from disk.</summary>
     public string Folder { get; init; } = string.Empty;
 
+    /// <summary>Optional external page (absolute https). When set, the project's card links there instead of to its detail page.</summary>
+    public string? Url { get; init; }
+
     public IReadOnlyList<string> Tags { get; init; } = [];
 
     public IReadOnlyList<string> Highlights { get; init; } = [];

@@ -52,6 +52,7 @@ public static class ProjectParser
         var year = f.OptionalInt("year");
         var order = f.OptionalInt("order");
         var featured = f.OptionalBool("featured");
+        var url = ReadExternalUrl(f);
         var tags = f.StringList("tags");
         var highlights = f.StringList("highlights");
         var media = f.Items("media").Select(ReadMedia).OfType<ProjectMedia>().ToList();
@@ -81,11 +82,30 @@ public static class ProjectParser
             Order = order,
             Featured = featured,
             Draft = draft,
+            Url = url,
             Tags = tags,
             Highlights = highlights,
             Media = media,
             Links = links,
         };
+    }
+
+    /// <summary>The optional <c>url</c>: absent gives null; present must be an absolute https URL, like every other link.</summary>
+    private static string? ReadExternalUrl(YamlFields f)
+    {
+        var url = f.OptionalString("url");
+        if (url is null)
+        {
+            return null;
+        }
+
+        if (!IsAbsoluteHttpsUrl(url.Trim()))
+        {
+            f.Error("url", "must be an absolute https:// URL");
+            return null;
+        }
+
+        return url.Trim();
     }
 
     private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value;

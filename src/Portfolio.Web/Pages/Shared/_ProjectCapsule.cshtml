@@ -3,7 +3,7 @@
 @model Project
 
 <article class="project-capsule" data-roles="@FilterData.Roles(Model)" data-type="@FilterData.Type(Model)" hidden="@(ViewData["Hidden"] is true ? "hidden" : null)">
-    <h3 class="project-capsule__title"><a class="project-capsule__link" href="/projects/@Uri.EscapeDataString(Model.Slug)">@Model.Title</a></h3>
+    <h3 class="project-capsule__title"><a class="project-capsule__link" href="@(Model.Url ?? $"/projects/{Uri.EscapeDataString(Model.Slug)}")" target="@(Model.Url is null ? null : "_blank")" rel="@(Model.Url is null ? null : "noopener noreferrer")">@Model.Title@if (Model.Url is not null) { <partial name="_Icon" model='"external"' /><span class="visually-hidden"> (opens in a new tab)</span> }</a></h3>
     @if (Model.Roles.Count > 0)
     {
         <ul class="project-capsule__roles">

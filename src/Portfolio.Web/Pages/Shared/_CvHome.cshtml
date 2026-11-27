@@ -1,0 +1,66 @@
+@* CV-first home (site.yml "home: cv"): intro and download, tech stack, experience, projects, education, languages. No filter bar. *@
+@using Portfolio.Web.Content.Media
+@using Portfolio.Web.Content.Models
+@model IndexModel
+<section class="cv-intro" aria-labelledby="cv-intro-title">
+    @if (Model.Eyebrow is not null)
+    {
+        <p class="cv-intro__eyebrow">@Model.Eyebrow</p>
+    }
+    <h1 class="cv-intro__title" id="cv-intro-title">@Model.Headline</h1>
+    <p class="cv-intro__lead">@Model.Intro</p>
+    <div class="cv-intro__actions">
+        @if (Model.Pdf is not null)
+        {
+            <a class="btn btn--primary" href="@CvPdf.UrlPath" download>
+                <svg class="btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4 7l4 4 4-4M2 14h12" /></svg>
+                <span class="btn__label">Download CV (PDF)</span>
+            </a>
+        }
+        @foreach (var link in Model.Social)
+        {
+            <a class="btn" href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a>
+        }
+    </div>
+</section>
+
+@if (Model.Cv.Skills.Count > 0)
+{
+    <section class="stack-box" aria-labelledby="stack-heading">
+        <h2 class="stack-box__heading" id="stack-heading">Tech stack</h2>
+        @foreach (var group in Model.Cv.Skills)
+        {
+            <div class="stack-box__group">
+                <h3 class="stack-box__label">@group.Group</h3>
+                <p class="stack-box__items">@string.Join(", ", group.Items)</p>
+            </div>
+        }
+    </section>
+}
+
+<partial name="_CvLedger" model='new CvJourneyModel("experience", "Experience", Model.Cv.Experience)' />
+
+@if (Model.Projects.Count > 0)
+{
+    <section class="cv-projects" id="projects" aria-labelledby="cv-projects-heading">
+        <h2 class="ledger__heading" id="cv-projects-heading">Projects</h2>
+        <div class="cv-projects__grid">
+            @foreach (var project in Model.Projects)
+            {
+                <partial name="_ProjectTile" model="project" />
+            }
+        </div>
+    </section>
+}
+
+<partial name="_CvLedger" model='new CvJourneyModel("education", "Education", Model.Cv.Education)' />
+
+@if (Model.Cv.Languages.Count > 0)
+{
+    <section class="cv-languages-row" aria-label="Languages">
+        @foreach (var lang in Model.Cv.Languages)
+        {
+            <span><strong>@lang.Name</strong> · @lang.Level</span>
+        }
+    </section>
+}

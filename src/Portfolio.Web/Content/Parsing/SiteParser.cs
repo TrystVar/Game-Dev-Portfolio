@@ -18,6 +18,9 @@ public static class SiteParser
         var tagline = root.RequiredString("tagline");
         var intro = root.RequiredString("intro");
         var summary = root.OptionalString("summary")?.Trim();
+        var eyebrow = root.OptionalString("eyebrow")?.Trim();
+        var theme = root.OptionalEnum<SiteTheme>("theme");
+        var home = root.OptionalEnum<HomeLayout>("home");
         var nav = root.Items("nav").Select(ReadNav).OfType<NavItem>().ToList();
         var social = root.Items("social").Select(ProjectParser.ReadLink).OfType<ProjectLink>().ToList();
         if (errors.Count > 0 || name is null || tagline is null || intro is null)
@@ -26,7 +29,7 @@ public static class SiteParser
         }
 
         return new ParseResult<SiteSettings>(
-            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Summary = string.IsNullOrEmpty(summary) ? null : summary, Nav = nav, Social = social },
+            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Summary = string.IsNullOrEmpty(summary) ? null : summary, Eyebrow = string.IsNullOrEmpty(eyebrow) ? null : eyebrow, Theme = theme ?? SiteTheme.Dark, Home = home ?? HomeLayout.Projects, Nav = nav, Social = social },
             errors);
     }
 

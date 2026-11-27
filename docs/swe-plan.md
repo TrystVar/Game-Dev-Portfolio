@@ -10,6 +10,7 @@ A second site for software engineering roles, served from the same codebase at `
 - [ ] CV-first home (`home: cv`) per mockup A: no filter bar, no project grid.
 - [ ] Project cards with stack tags; a project can set an external `url` and its card then links there (used by ESSOMENIC).
 - [ ] Page titles and meta use the `site.yml` name and tagline.
+- [x] Local testing: launch profile `swe` (port 5161, `Content__Root=../../content-swe`) next to `http` (port 5160, game site). Run `dotnet run --project src/Portfolio.Web --launch-profile swe`; both can run at once. Needs `content-swe/` to exist.
 - [ ] Tests: settings parsing and validation; the CV-first home renders with `data-theme="light"`; the game site's existing tests stay green.
 
 ## Content (owner)
@@ -23,5 +24,5 @@ A second site for software engineering roles, served from the same codebase at `
 - [ ] Owner reviews the report, then deployment starts.
 
 ## Deployment (after approval)
-- [ ] Second instance on port 5001 with `Content__Root=content-swe`; Cloudflare DNS record and tunnel rule for `dev.trystvar.com`.
+- [ ] Routing by host name, set up here and not in app code: second instance on port 5001 with `Content__Root=content-swe`; Cloudflare DNS record for `dev.trystvar.com` and a tunnel ingress rule sending that host to port 5001 (`trystvar.com` stays on 5000). Locally the two sites are just two ports, so nothing changes in the app.
 - [ ] Uptime monitoring and backup of `content-swe/`.
