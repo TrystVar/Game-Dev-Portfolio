@@ -1,6 +1,6 @@
 # Software Engineering Portfolio: Checklist
 
-A second site for software engineering roles, served from the same codebase at `dev.trystvar.com`. It has its own content (`content-swe/`), CV PDF and light theme. The game site never links to it. The only link from this site to the game site is the ESSOMENIC project card.
+A second site for software engineering roles, served from the same codebase at `dev.trystvar.com`. It has its own content (`content-swe/`), CV PDF and light theme. The two sites link to each other through one project card each: ESSOMENIC here, and a mini-project card on the game site.
 
 **Layout:** mockup A (single column): intro and Download CV, tech-stack box, Experience, three project cards, Education, Languages. Mockups: https://claude.ai/artifact/7iXuw3R6fzg5ifY17bMnQm
 
@@ -20,7 +20,7 @@ A second site for software engineering roles, served from the same codebase at `
 
 ## Before deployment (report back first)
 - [ ] All build, test and format gates green; both sites start and return 200 on their pages.
-- [ ] Only the ESSOMENIC card links to the game site; the game site has no link to this one.
+- [ ] Each site has exactly one card linking to the other.
 - [ ] Owner reviews the report, then deployment starts.
 
 ## Deployment (after approval)

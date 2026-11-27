@@ -13,4 +13,4 @@ Work:
 
 Rules: follow docs/plan.md's module boundaries and the .editorconfig. Run `dotnet build` (0 warnings), `dotnet test` and `dotnet format --verify-no-changes`. Start both sites (Content__Root=content and content-swe on different ports) and check every page returns the expected status.
 
-When finished, STOP and report: what changed per file, gate results, the HTTP status of each page on both sites, a check that the game site has no link to the new site and that only the ESSOMENIC card links out, anything you assumed, and any placeholder I still need to fill. Then wait for my approval before anything else.
+When finished, STOP and report: what changed per file, gate results, the HTTP status of each page on both sites, a check that each site has exactly one card linking to the other, anything you assumed, and any placeholder I still need to fill. Then wait for my approval before anything else.
