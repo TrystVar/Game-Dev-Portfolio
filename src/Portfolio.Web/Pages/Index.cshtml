@@ -1,9 +1,14 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = Model.IsCvHome ? Model.Headline : "Home";
 }
 
+@if (Model.IsCvHome)
+{
+    <partial name="_CvHome" model="Model" />
+    return;
+}
 <h1>Portfolio</h1>
 <section class="intro-banner" aria-labelledby="intro-banner-label">
     <p class="intro-banner__label" id="intro-banner-label">ABOUT</p>

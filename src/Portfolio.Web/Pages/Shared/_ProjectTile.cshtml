@@ -1,0 +1,17 @@
+@* Compact project card for the CV-first home: title, tagline and stack tags. The title link is stretched over the card. *@
+@using Portfolio.Web.Content.Models
+@model Project
+<article class="project-tile">
+    <h3 class="project-tile__title"><a class="project-tile__link" href="@(Model.Url ?? $"/projects/{Uri.EscapeDataString(Model.Slug)}")" target="@(Model.Url is null ? null : "_blank")" rel="@(Model.Url is null ? null : "noopener noreferrer")">@Model.Title@if (Model.Url is not null) { <partial name="_Icon" model='"external"' /><span class="visually-hidden"> (opens in a new tab)</span> }</a></h3>
+    <p class="project-tile__tagline">@Model.Tagline</p>
+    @if (Model.Tags.Count > 0)
+    {
+        <ul class="project-tile__stack" aria-label="Stack">
+            @foreach (var tag in Model.Tags)
+            {
+                <li class="tag">@tag</li>
+            }
+        </ul>
+    }
+    <p class="project-tile__cta" aria-hidden="true">@(Model.Url is null ? "Read case study →" : "Visit project →")</p>
+</article>

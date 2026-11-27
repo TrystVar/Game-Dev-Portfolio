@@ -1,6 +1,7 @@
 /*
   Design tokens. The only file in the site that contains colour values.
-  Single theme: dark only (design doc, "Visual direction").
+  Default theme: dark (design doc, "Visual direction"). site.yml "theme: light" sets
+  data-theme="light" on <html>, which swaps the palette below.
   Palette: design doc, "Visual direction". Contrast ratios: issue #13.
 */
 
@@ -28,6 +29,9 @@
   --focus-ring: var(--accent);
   --shadow-color: var(--night-0);
   --shadow-hard: 4px 4px 0 var(--shadow-color);
+  /* Filled button: a fill and the text on it (dark theme: night on amber, 9:1) */
+  --primary: var(--accent);
+  --on-primary: var(--night);
 
   /* Spacing (4px base) */
   --space-1: 0.25rem;
@@ -58,6 +62,29 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
+}
+
+/*
+  Light theme (software engineering site). Text pairs are WCAG AA: text on page 14.9:1, muted text 6.4:1,
+  link and button fill 6.0:1, white text on the button fill 6.4:1 (all on #f6f7f5 or white).
+  Only the palette and a few shape tokens change; semantic tokens follow.
+*/
+[data-theme="light"] {
+  --night: #f6f7f5;
+  --night-2: #fff;
+  --night-0: #dfe6e5;
+  --dusk: #b9c6c7;
+  --dither: #e6ebea;
+  --bone: #17232a;
+  --mist: #4b5d64;
+  --accent: #1d6680;
+
+  --surface: var(--night-2);
+  --on-primary: var(--night-2);
+  --shadow-hard: 0 1px 2px var(--shadow-color);
+  --font-label: ui-monospace, "Cascadia Mono", "IBM Plex Mono", Menlo, Consolas, monospace;
+  --border-width: 1px;
+  --step: 2px;
 }
 
 /*

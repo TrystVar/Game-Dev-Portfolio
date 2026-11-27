@@ -893,6 +893,233 @@
   color: var(--text-muted);
 }
 
+/* CV-first home (site.yml "home: cv"): intro, tech-stack box, date ledgers, project tiles, languages. */
+.cv-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-end: var(--space-5);
+}
+
+.cv-intro > * {
+  margin: 0;
+}
+
+.cv-intro__eyebrow {
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.cv-intro__title {
+  font-size: var(--text-2xl);
+}
+
+.cv-intro__lead {
+  max-width: 42rem;
+  font-size: 1.125rem;
+}
+
+.cv-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.cv-intro__actions .btn {
+  min-height: var(--touch-target);
+  justify-content: center;
+  border-style: solid;
+  border-color: var(--border-strong);
+}
+
+.btn--primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.cv-intro__actions .btn--primary {
+  border-color: var(--primary);
+}
+
+.stack-box {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4) var(--space-5);
+  margin-block-end: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.stack-box__heading {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stack-box__label {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+}
+
+.stack-box__items {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.ledger,
+.cv-projects {
+  margin-block-end: var(--space-5);
+}
+
+.ledger__heading {
+  font-size: var(--text-xl);
+}
+
+.ledger__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger__item {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--space-4) var(--space-5);
+  padding-block: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.ledger__date {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.ledger__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+}
+
+.ledger__note {
+  margin: 0 0 var(--space-2);
+  color: var(--text-muted);
+}
+
+.ledger__points {
+  margin: 0 0 var(--space-3);
+  padding-inline-start: var(--space-5);
+}
+
+.ledger__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media screen and (max-width: 40rem) {
+  .ledger__item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+}
+
+.cv-projects__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.project-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background-color: var(--night-2);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--shadow-hard);
+}
+
+.project-tile > * {
+  margin: 0;
+}
+
+.project-tile__title {
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+}
+
+.project-tile__link {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.project-tile__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.project-tile__link:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.project-tile__link:focus-visible {
+  outline: none;
+}
+
+.project-tile:has(.project-tile__link:focus-visible) {
+  outline: var(--border-width) solid var(--focus-ring);
+  outline-offset: var(--space-1);
+}
+
+.project-tile__tagline {
+  flex-grow: 1;
+  color: var(--text-muted);
+}
+
+.project-tile__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-tile__cta {
+  font-weight: 500;
+  color: var(--link);
+}
+
+.cv-languages-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  padding-block-start: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+  color: var(--text-muted);
+}
+
 /* Author display rules (grid, flex) would otherwise beat the UA rule for [hidden]; filter.js hides cards with it. */
 .project-grid[hidden],
 .project-card[hidden],

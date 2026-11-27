@@ -9,6 +9,11 @@ public class CvModel(IContentStore store, IConfiguration configuration, IWebHost
 {
     public CvProfile Cv { get; } = store.Cv;
 
+    /// <summary>Meta description built from the site name and tagline.</summary>
+    public string Description { get; } = $"CV of {store.Site.Name}, {LowerFirst(store.Site.Tagline)}: experience, education and skills.";
+
+    private static string LowerFirst(string text) => text.Length == 0 ? text : char.ToLowerInvariant(text[0]) + text[1..];
+
     /// <summary>The CV PDF, or null when it is not uploaded (the download button is then not shown).</summary>
     public CvPdf? Pdf { get; private set; }
 

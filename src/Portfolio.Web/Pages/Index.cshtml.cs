@@ -1,12 +1,31 @@
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Portfolio.Web.Content.Media;
 using Portfolio.Web.Content.Models;
 using Portfolio.Web.Content.Repository;
 using Portfolio.Web.Filtering;
 
 namespace Portfolio.Web.Pages;
 
-public class IndexModel(IContentStore content) : PageModel
+public class IndexModel(IContentStore content, ContentRootPath contentRoot) : PageModel
 {
+    /// <summary>True when site.yml says <c>home: cv</c>: the CV-first home, with no filter bar and no project grid.</summary>
+    public bool IsCvHome { get; } = content.Site.Home == HomeLayout.Cv;
+
+    /// <summary>The CV-first home headline: the site tagline.</summary>
+    public string Headline { get; } = content.Site.Tagline;
+
+    public string? Eyebrow { get; } = content.Site.Eyebrow;
+
+    public IReadOnlyList<ProjectLink> Social { get; } = content.Site.Social;
+
+    public CvProfile Cv { get; } = content.Cv;
+
+    /// <summary>Every visible project, in the loader's order. Used by the CV-first home only.</summary>
+    public IReadOnlyList<Project> Projects { get; } = content.Projects;
+
+    /// <summary>The CV PDF, or null when it is not uploaded (the download button is then not shown).</summary>
+    public CvPdf? Pdf { get; private set; }
+
     /// <summary>All visible full projects (the card grid), in the loader's order (featured, then order, then title). Non-matching ones are rendered <c>hidden</c> so filter.js can reveal them.</summary>
     public IReadOnlyList<Project> FullProjects { get; private set; } = [];
 
@@ -34,6 +53,12 @@ public class IndexModel(IContentStore content) : PageModel
 
     public void OnGet(string[]? role, string[]? type)
     {
+        if (IsCvHome)
+        {
+            Pdf = CvPdf.Find(contentRoot.Value);
+            return;
+        }
+
         var query = FilterQuery.Parse(role, type);
         var result = ProjectFilter.Apply(content.Projects, query);
         FullProjects = content.Projects.Where(p => p.Size == ProjectSize.Full).ToList();

@@ -1,0 +1,42 @@
+@* One CV section as a date ledger: the years in a left column, the entry beside them. Entries keep file order. *@
+@using Portfolio.Web.Content.Models
+@model CvJourneyModel
+@if (Model.Entries.Count > 0)
+{
+    <section class="ledger" id="@Model.Id" aria-labelledby="ledger-@Model.Id">
+        <h2 class="ledger__heading" id="ledger-@Model.Id">@Model.Heading</h2>
+        <ol class="ledger__list">
+            @foreach (var e in Model.Entries)
+            {
+                <li class="ledger__item">
+                    <p class="ledger__date">@CvDates.Range(e.Start, e.End)</p>
+                    <div class="ledger__body">
+                        <h3 class="ledger__title">@e.Title · @e.Organisation</h3>
+                        @if (!string.IsNullOrWhiteSpace(e.Note))
+                        {
+                            <p class="ledger__note">@e.Note</p>
+                        }
+                        @if (e.Points.Count > 0)
+                        {
+                            <ul class="ledger__points">
+                                @foreach (var point in e.Points)
+                                {
+                                    <li>@point</li>
+                                }
+                            </ul>
+                        }
+                        @if (e.Tags.Count > 0)
+                        {
+                            <ul class="ledger__tags" aria-label="Stack">
+                                @foreach (var tag in e.Tags)
+                                {
+                                    <li class="tag">@tag</li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+}

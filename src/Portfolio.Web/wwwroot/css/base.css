@@ -34,6 +34,10 @@
   color-scheme: dark;
 }
 
+[data-theme="light"] {
+  color-scheme: light;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;

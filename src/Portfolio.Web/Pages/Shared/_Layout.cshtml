@@ -1,19 +1,23 @@
 @inject Portfolio.Web.Content.Repository.IContentStore Content
 @{
-    var description = ViewData["Description"] as string ?? Content.Site.Intro;
-    var page = ViewContext.RouteData.Values["page"] as string;
-    var onHome = string.Equals(page, "/Index", StringComparison.OrdinalIgnoreCase);
-    var onCv = string.Equals(page, "/Cv", StringComparison.OrdinalIgnoreCase);
+    var site = Content.Site;
+    var description = ViewData["Description"] as string ?? site.Intro;
+    var light = site.Theme == Portfolio.Web.Content.Models.SiteTheme.Light;
+    var path = Context.Request.Path.Value ?? "/";
+    var brandSub = site.Social.FirstOrDefault(l => l.Kind == Portfolio.Web.Content.Models.LinkKind.Itch)?.Label;
 }
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"@(light ? Html.Raw(" data-theme=\"light\"") : null)>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="@description" />
-    <title>@ViewData["Title"] - Parsa Fadaeikhedmat</title>
+    <title>@ViewData["Title"] - @site.Name</title>
     <link rel="preload" href="/fonts/SourceSerif4-Bold.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="preload" href="/fonts/Pixelta.ttf" as="font" type="font/ttf" crossorigin />
+    @if (!light)
+    {
+        <link rel="preload" href="/fonts/Pixelta.ttf" as="font" type="font/ttf" crossorigin />
+    }
     <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
@@ -25,13 +29,18 @@
     <header class="site-header">
         <div class="site-header__inner">
             <div class="site-brand">
-                <a class="site-brand__name" href="/">Parsa Fadaeikhedmat</a>
-                <span class="site-brand__sub">TrystVar on itch.io</span>
+                <a class="site-brand__name" href="/">@site.Name</a>
+                @if (brandSub is not null)
+                {
+                    <span class="site-brand__sub">@brandSub</span>
+                }
             </div>
             <nav class="site-nav" aria-label="Main">
                 <ul class="site-nav__list">
-                    <li><a class="site-nav__link" href="/" aria-current="@(onHome ? "page" : null)">Projects</a></li>
-                    <li><a class="site-nav__link" href="/cv" aria-current="@(onCv ? "page" : null)">CV</a></li>
+                    @foreach (var item in site.Nav)
+                    {
+                        <li><a class="site-nav__link" href="@item.Path" aria-current="@(string.Equals(item.Path, path, StringComparison.Ordinal) ? "page" : null)">@item.Label</a></li>
+                    }
                 </ul>
             </nav>
         </div>
@@ -43,15 +52,12 @@
         <div class="site-footer__inner">
             <p class="site-footer__label">Contact</p>
             <ul class="site-footer__list">
-                <li>
-                    <a class="link" href="https://trystvar.itch.io/" target="_blank" rel="noopener noreferrer">TrystVar on itch.io<span class="visually-hidden"> (opens in a new tab)</span></a>
-                </li>
-                <li>
-                    <a class="link" href="https://github.com/TrystVar" target="_blank" rel="noopener noreferrer">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a>
-                </li>
-                <li>
-                    <a class="link" href="https://www.linkedin.com/in/parsa-fadaeikhedmat-b52772174/" target="_blank" rel="noopener noreferrer">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a>
-                </li>
+                @foreach (var link in site.Social)
+                {
+                    <li>
+                        <a class="link" href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a>
+                    </li>
+                }
                 <li class="site-footer__note">email hidden due to spam bots :(</li>
             </ul>
         </div>
