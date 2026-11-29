@@ -36,6 +36,13 @@ app.MapGet(CvPdf.UrlPath, () =>
         ? Results.File(pdf.PhysicalPath, "application/pdf", enableRangeProcessing: true)
         : Results.NotFound());
 
+// Content is loaded (or startup throws) before this point, so a response here means the site is up with valid content.
+app.MapGet("/healthz", (HttpContext ctx) =>
+{
+    ctx.Response.Headers.CacheControl = "no-store";
+    return Results.Text("ok", "text/plain");
+});
+
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();

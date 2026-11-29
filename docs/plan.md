@@ -161,7 +161,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 
 ## Stage 7: Deployment (home server, both sites)
 - [ ] Register `trystvar.com` via Cloudflare Registrar (owner:human, #67), before the tunnel and DNS item.
-- [ ] `/healthz` endpoint (200 when content loaded), used by the container health check.
+- [x] `/healthz` endpoint (200 when content loaded), used by the container health check. Verified: HealthzTests (fixture root plus real content and content-swe roots); GET only, so the Docker health check must use GET (curl -f / wget -qO-), not HEAD.
 - [ ] Dockerfile and compose file: one image, two services (`game`, `swe`) with `Content__Root` per service, content volumes, health checks and restart policies. `docker compose up` runs both sites locally.
 - [ ] Caddy reverse proxy: host-based routing to the two services, HTTPS, security headers (CSP, HSTS), and compression and caching.
 - [ ] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.com` and `dev.trystvar.com`, one tunnel with both hostnames sending to Caddy.
