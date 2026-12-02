@@ -5,7 +5,7 @@ tagline: A weekend jam horror game, the base game for ESSOMENIC.
 roles:
   - Sound designer
   - Game designer
-team: 4
+team: 5
 engine: Godot
 context: Weekend jam
 type: team
@@ -27,7 +27,7 @@ links:
 
 ## Overview
 
-A weekend jam game made by a team of 4. It is the base game for ESSOMENIC. We designed a game that disconnects navigation from exploration: the player moved on a separate screen and only saw the result of their inputs after turning their character. This novel feature helped us win best design in the game jam we participated in.
+A weekend jam game made by a team of 5. It is the base game for ESSOMENIC. We designed a game that disconnects navigation from exploration: the player moved on a separate screen and only saw the result of their inputs after turning their character. This novel feature helped us win best design in the game jam we participated in.
 
 ## My role
 

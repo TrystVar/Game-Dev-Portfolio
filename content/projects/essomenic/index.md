@@ -29,9 +29,9 @@ highlights:
   - Playtested with about 10 players through interviews
   - Met with stakeholders and talked with potential investors; adapted the scope to time and stakeholder constraints
 links:
-  - label: Play on itch.io
+  - label: Wishlist on Steam
     url: https://store.steampowered.com/app/4057180/ESSOMENIC/
-    kind: itch
+    kind: steam
 ---
 
 ## Overview
