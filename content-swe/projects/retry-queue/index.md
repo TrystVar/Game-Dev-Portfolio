@@ -26,8 +26,8 @@ The commerce platform called external APIs over unstable national network infras
 
 ## Approach
 
-> **PLACEHOLDER: replace this section with the real write-up.** Cover the queue design (storage, retry and backoff policy, idempotency, how a stuck item is surfaced), the trade-offs you weighed and how you tested it.
+When an API call failed, it was stored in a database table and retried after a short delay until delivery succeeded. It was developed as a non-destructive plugin that left the original open-source project intact, so the project could be fully upgraded without any trouble.
 
 ## What I learned
 
-> **PLACEHOLDER:** one or two honest lessons from building and running it.
+RESTful API development using Postman and JSON. Plugin creation for open-source projects. Building on top of an existing framework. Queue systems with retry functions.

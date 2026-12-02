@@ -14,7 +14,7 @@ tags:
   - Python
   - NetworkX
 links:
-  - label: "GitHub [PLACEHOLDER: replace with the real repository URL]"
+  - label: "GitHub"
     url: https://github.com/TrystVar/Graph-theory-final-project
     kind: github
 ---

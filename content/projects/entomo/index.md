@@ -28,12 +28,13 @@ links:
 
 ## Overview
 
-A puzzle game about scale and a teeny parasite, made in a team of 7 for the Agile Development course. More detail TBD.
+This short puzzle game was built around different playable characters that the player unlocks throughout the playthrough. As they explore, they reach challenges that require the individual and combined abilities of their characters.
 
 ## My role
 
-Game designer, sound designer and project manager in a team of 7.
+Game designer, sound designer and project manager in a team of 7. Composed adaptive audio using Wwise. Iterative game development over 4 sprints. Worked under time limitations and defined issues as accurately as possible during sprint planning. Adapted to issues that arose during development and adjusted the next sprint accordingly.
 
 ## What I learned
 
+Agile development: sprints, retrospectives and standups. GitHub Projects.
 Adaptive sound and music design, and designing game progression.
