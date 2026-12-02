@@ -162,7 +162,7 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 ## Stage 7: Deployment (home server, both sites)
 - [ ] Register `trystvar.com` via Cloudflare Registrar (owner:human, #67), before the tunnel and DNS item.
 - [x] `/healthz` endpoint (200 when content loaded), used by the container health check. Verified: HealthzTests (fixture root plus real content and content-swe roots); GET only, so the Docker health check must use GET (curl -f / wget -qO-), not HEAD.
-- [ ] Dockerfile and compose file: one image, two services (`game`, `swe`) with `Content__Root` per service, content volumes, health checks and restart policies. `docker compose up` runs both sites locally.
+- [x] Dockerfile and compose file: one image, two services (`game`, `swe`) with `Content__Root` per service, content volumes, health checks and restart policies. `docker compose up` runs both sites locally. Verified: deploy/Dockerfile (aspnet alpine, non-root, wget GET health check) and deploy/compose.yaml (game 127.0.0.1:8080, swe 127.0.0.1:8081, read-only content mounts, read_only rootfs, cap_drop ALL); both containers healthy, / /healthz /cv /files/cv.pdf 200, 404 on unknown paths, CSS text/css under gzip and br, empty or missing content mount makes the process exit with a clear error. Ports are loopback-only; Caddy (#49) will front them.
 - [ ] Caddy reverse proxy: host-based routing to the two services, HTTPS, security headers (CSP, HSTS), and compression and caching.
 - [ ] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.com` and `dev.trystvar.com`, one tunnel with both hostnames sending to Caddy.
 - [ ] Uptime monitoring with alerts for both hosts.
