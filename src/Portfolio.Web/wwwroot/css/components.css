@@ -354,9 +354,32 @@
     box-shadow: 6px 6px 0 var(--shadow-color), 0 0 14px var(--accent);
   }
 
-  /* Everything else recedes a little. */
-  #project-view:has(:is(.project-card, .project-capsule):hover) :is(.project-card, .project-capsule):not(:hover) {
-    filter: brightness(0.8);
+  /* Everything else recedes: a veil over the whole page (header, footer, background, other cards);
+     the hovered card sits above it (z-index 1 beats the veil's 0). */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: rgb(0 0 0 / 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease-out;
+  }
+
+  body:has(:is(.project-card, .project-capsule, .project-tile):hover)::after {
+    opacity: 1;
+  }
+
+  .project-tile {
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out;
+  }
+
+  .project-tile:hover {
+    z-index: 1;
+    transform: translateY(calc(-2 * var(--step))) scale(1.03);
+    border-color: var(--accent);
+    box-shadow: 6px 6px 0 var(--shadow-color), 0 0 14px var(--accent);
   }
 }
 
@@ -691,6 +714,41 @@
 .btn:hover {
   border-style: solid;
   transform: translate(calc(var(--step) * -1), calc(var(--step) * -1));
+}
+
+/* Pop: the hard shadow grows and leans away from the cursor (interact.js sets --sx/--sy, -1..1), with an accent glow. */
+@media screen and (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .btn,
+  .filter-chip,
+  .site-nav__link {
+    transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, border-color 0.15s ease-out, background-color 0.15s ease-out;
+  }
+
+  .btn:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: calc(var(--sx, -1) * -7px) calc(var(--sy, -1) * -7px) 0 var(--shadow-color), 0 0 16px var(--accent);
+  }
+
+  .btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0 var(--shadow-color), 0 0 8px var(--accent);
+  }
+
+  .filter-chip:hover,
+  .filter-bar__clear:hover {
+    transform: translateY(-2px);
+    box-shadow: calc(var(--sx, 0) * -4px) 4px 0 var(--shadow-color), 0 0 10px var(--accent);
+  }
+
+  .filter-chip:active {
+    transform: translateY(0);
+    box-shadow: none;
+  }
+
+  .site-nav__link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px -2px var(--accent);
+  }
 }
 
 .btn:focus-visible {
@@ -1194,6 +1252,9 @@
 
 /* Shapes: rounded corners, window-style project cards. Appended last so radii apply everywhere. */
 .site-brand,
+.site-brand__name,
+.site-nav__link,
+.filter-bar__clear,
 .site-nav,
 .btn,
 .ext-link,
@@ -1264,4 +1325,19 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+
+/* Scroll reveal (reveal.js): uses the individual `translate` property so hover transforms are unaffected. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-on .reveal:not(.is-revealed) {
+    opacity: 0;
+    translate: 0 1.75rem;
+    animation: none;
+  }
+
+  .reveal-on .reveal {
+    transition-property: opacity, translate, transform, box-shadow, border-color, filter;
+    transition-duration: 0.7s, 0.7s, 0.15s, 0.15s, 0.15s, 0.2s;
+    transition-timing-function: ease-out;
+  }
 }

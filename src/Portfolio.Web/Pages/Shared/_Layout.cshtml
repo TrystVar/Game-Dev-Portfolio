@@ -50,7 +50,7 @@
     </main>
     <footer class="site-footer">
         <div class="site-footer__inner">
-            <p class="site-footer__label">Contact</p>
+            <p class="site-footer__label">External links</p>
             <ul class="site-footer__list">
                 @foreach (var link in site.Social)
                 {
@@ -58,11 +58,12 @@
                         <a class="link" href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a>
                     </li>
                 }
-                <li class="site-footer__note">email hidden due to spam bots :(</li>
             </ul>
         </div>
     </footer>
     <script src="~/js/dither.js" asp-append-version="true" defer></script>
     <script src="~/js/filter.js" asp-append-version="true" defer></script>
+    <script src="~/js/reveal.js" asp-append-version="true" defer></script>
+    <script src="~/js/interact.js" asp-append-version="true" defer></script>
 </body>
 </html>
