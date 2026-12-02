@@ -9,19 +9,6 @@
     }
     <h1 class="cv-intro__title" id="cv-intro-title">@Model.Headline</h1>
     <p class="cv-intro__lead">@Model.Intro</p>
-    <div class="cv-intro__actions">
-        @if (Model.Pdf is not null)
-        {
-            <a class="btn btn--primary" href="@CvPdf.UrlPath" download>
-                <svg class="btn__icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M4 7l4 4 4-4M2 14h12" /></svg>
-                <span class="btn__label">Download CV (PDF)</span>
-            </a>
-        }
-        @foreach (var link in Model.Social)
-        {
-            <a class="btn" href="@link.Url" target="_blank" rel="noopener noreferrer">@link.Label<span class="visually-hidden"> (opens in a new tab)</span></a>
-        }
-    </div>
 </section>
 
 @if (Model.Cv.Skills.Count > 0)
