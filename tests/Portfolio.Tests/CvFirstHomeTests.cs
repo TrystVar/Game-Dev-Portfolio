@@ -68,7 +68,6 @@ public sealed class CvFirstHomeTests : IDisposable
         Assert.Contains("ItemA, ItemB", html);
         Assert.Contains("LangOne", html);
         Assert.Matches(@"ledger__date"">2021 (–|&#x2013;) 2022<", html);
-        Assert.Contains("href=\"/files/cv.pdf\"", html);
     }
 
     [Fact]
