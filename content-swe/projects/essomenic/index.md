@@ -12,11 +12,11 @@ type: team
 size: mini
 year: 2026
 order: 4
-url: https://trystvar.com
+url: https://trystvar.dev
 tags:
   - Godot
   - Test pipelines
   - Team of 4
 ---
 
-The card for this project links to the game portfolio at trystvar.com.
+The card for this project links to the game portfolio at trystvar.dev.

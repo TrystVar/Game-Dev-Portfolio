@@ -10,11 +10,11 @@ context: Personal portfolio
 type: solo
 size: mini
 order: 99
-url: https://dev.trystvar.com
+url: https://dev.trystvar.dev
 tags:
   - C#
   - .NET
   - SQL Server
 ---
 
-The card for this project links to the software engineering portfolio at dev.trystvar.com.
+The card for this project links to the software engineering portfolio at dev.trystvar.dev.

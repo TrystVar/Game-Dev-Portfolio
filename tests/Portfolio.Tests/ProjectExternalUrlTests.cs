@@ -33,18 +33,18 @@ public class ProjectExternalUrlTests
     [Fact]
     public void Absolute_https_url_is_read()
     {
-        var result = ProjectParser.Parse("p/index.md", With("url: https://trystvar.com"));
+        var result = ProjectParser.Parse("p/index.md", With("url: https://trystvar.dev"));
 
         Assert.Empty(result.Errors);
-        Assert.Equal("https://trystvar.com", result.Project!.Url);
+        Assert.Equal("https://trystvar.dev", result.Project!.Url);
     }
 
     [Theory]
-    [InlineData("http://trystvar.com")]
-    [InlineData("//trystvar.com")]
+    [InlineData("http://trystvar.dev")]
+    [InlineData("//trystvar.dev")]
     [InlineData("/projects/x")]
     [InlineData("javascript:alert(1)")]
-    [InlineData("trystvar.com")]
+    [InlineData("trystvar.dev")]
     [InlineData("\"\"")]
     public void Anything_but_an_absolute_https_url_is_reported_against_the_url_field(string value)
     {
