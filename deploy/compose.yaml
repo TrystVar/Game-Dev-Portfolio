@@ -1,5 +1,5 @@
 # Both sites from one image. Run from anywhere: docker compose -f deploy/compose.yaml up -d
-# Caddy will front these services later (#49); the host ports below are for local use only.
+# Caddy (deploy/Caddyfile, #49) fronts these services; the host ports below are for local use only.
 # The container runs as non-root "app": content files on the host must be world-readable (chmod -R a+rX content content-swe).
 name: portfolio
 

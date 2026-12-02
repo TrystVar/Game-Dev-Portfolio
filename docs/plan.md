@@ -3,7 +3,7 @@
 Purpose: a portfolio site for a PhD application (information technology / game development, Sweden).
 Stack: ASP.NET Core Razor Pages (.NET 10), HTML, CSS, JavaScript. Hosted on a home server.
 
-**Two sites, one project:** the same codebase serves the game-dev site (`trystvar.dev`, content in `content/`, dark theme, project grid home) and a software-engineering site (`dev.trystvar.dev`, content in `content-swe/`, light theme, CV-first home, `home: cv` and `theme: light` in its `site.yml`). Each is a separate instance chosen by `Content__Root`; they link to each other through one project card each (ESSOMENIC on the SWE site, a mini-project on the game site). The SWE site's code (theme, CV-first home, external project `url`, `swe` launch profile on port 5161 next to `http` on 5160) was merged to `main` on 2026-11-27 and is covered by the stage gates for both sites. Everything below applies to both sites unless it says otherwise.
+**Two sites, one project:** the same codebase serves the game-dev site (`trystvar.dev`, content in `content/`, dark theme, project grid home) and a software-engineering site (`code.trystvar.dev`, content in `content-swe/`, light theme, CV-first home, `home: cv` and `theme: light` in its `site.yml`). Each is a separate instance chosen by `Content__Root`; they link to each other through one project card each (ESSOMENIC on the SWE site, a mini-project on the game site). The SWE site's code (theme, CV-first home, external project `url`, `swe` launch profile on port 5161 next to `http` on 5160) was merged to `main` on 2026-11-27 and is covered by the stage gates for both sites. Everything below applies to both sites unless it says otherwise.
 Source of games: https://trystvar.itch.io/
 
 **Positioning:** a general game-dev portfolio, not a PhD-specific site. It is designed so that the PhD criteria are easy to verify: digital game development, interdisciplinary teams, external stakeholders, playtesting and player-data analysis, tool development and UX, quantitative and qualitative methods, communication across roles, and English communication. These appear as general-purpose tags and "Highlights" (e.g. Playtesting, Stakeholders, Award), not as PhD wording.
@@ -31,7 +31,7 @@ Source of games: https://trystvar.itch.io/
 - **Media:** cover images and MP4 clips are copied to the server, not loaded from itch.io. They're lazy-loaded with fixed dimensions.
 - **Privacy:** no analytics and no cookies.
 - **CV PDF:** a file the developer uploads to `content/files/cv.pdf` (served at `/files/cv.pdf`). The site doesn't generate it.
-- **Hosting:** one Docker image run as two containers in one compose file (`game` with `content/`, `swe` with `content-swe/`, each mounted as a volume), behind one Caddy that routes by host name (`trystvar.dev` to `game`, `dev.trystvar.dev` to `swe`; HTTPS and security headers) and one Cloudflare Tunnel with both hostnames sending to Caddy, with edge caching to cover short outages. Host routing lives in Caddy and the tunnel, never in app code. Uptime monitoring with alerts for both hosts. A static backup copy is optional.
+- **Hosting:** one Docker image run as two containers in one compose file (`game` with `content/`, `swe` with `content-swe/`, each mounted as a volume), behind one Caddy that routes by host name (`trystvar.dev` to `game`, `code.trystvar.dev` to `swe`; HTTPS and security headers) and one Cloudflare Tunnel with both hostnames sending to Caddy, with edge caching to cover short outages. Host routing lives in Caddy and the tunnel, never in app code. Uptime monitoring with alerts for both hosts. A static backup copy is optional.
 
 ## Modules (separate responsibilities)
 Each module has one job and is tested on its own. A change should touch as few modules as possible.
@@ -163,8 +163,8 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Register `trystvar.dev` via Cloudflare Registrar (owner:human, #67), before the tunnel and DNS item.
 - [x] `/healthz` endpoint (200 when content loaded), used by the container health check. Verified: HealthzTests (fixture root plus real content and content-swe roots); GET only, so the Docker health check must use GET (curl -f / wget -qO-), not HEAD.
 - [x] Dockerfile and compose file: one image, two services (`game`, `swe`) with `Content__Root` per service, content volumes, health checks and restart policies. `docker compose up` runs both sites locally. Verified: deploy/Dockerfile (aspnet alpine, non-root, wget GET health check) and deploy/compose.yaml (game 127.0.0.1:8080, swe 127.0.0.1:8081, read-only content mounts, read_only rootfs, cap_drop ALL); both containers healthy, / /healthz /cv /files/cv.pdf 200, 404 on unknown paths, CSS text/css under gzip and br, empty or missing content mount makes the process exit with a clear error. Ports are loopback-only; Caddy (#49) will front them.
-- [ ] Caddy reverse proxy: host-based routing to the two services, HTTPS, security headers (CSP, HSTS), and compression and caching.
-- [ ] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.dev` and `dev.trystvar.dev`, one tunnel with both hostnames sending to Caddy.
+- [ ] Caddy reverse proxy: host-based routing to the two services, HTTPS, security headers (CSP, HSTS), and compression and caching. Caddyfile written in deploy/Caddyfile (plain HTTP behind the tunnel, `auto_https off`); not yet validated or run against the containers.
+- [ ] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.dev` and `code.trystvar.dev`, one tunnel with both hostnames sending to Caddy.
 - [ ] Uptime monitoring with alerts for both hosts.
 - [ ] Container smoke check (E2E suite removed 2026-11-26) against the published image in Production, for both sites: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm a thrown exception renders `/Error` with a 500 status; confirm the SWE host returns `data-theme="light"`.
 - [ ] Back up `content/`, `content-swe/` and both CV PDFs.
@@ -176,11 +176,11 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] Final proofread: the game site against the PhD criteria list, the SWE site against the software-engineering resume.
 - [ ] Check every external link (itch.io, GitHub), the media, and both CV PDF downloads on mobile.
 - [ ] Each site has exactly one card linking to the other, and both links work on the live hosts.
-- [ ] Put the URLs on the CVs and applications (game site for the PhD, `dev.` for software-engineering roles).
+- [ ] Put the URLs on the CVs and applications (game site for the PhD, `code.` for software-engineering roles).
 - [ ] Write the repository `README.md`: what the two sites are, how to run and test them (both launch profiles), how to add content (pointing to `content/README.md`), and how to deploy. (#63)
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
 
-## Software engineering site (`dev.trystvar.dev`)
+## Software engineering site (`code.trystvar.dev`)
 Merged to `main` as an out-of-stage change before Stage 7 (see the change log). Mockup A (single column): intro and Download CV, tech-stack box, Experience, three project cards, Education, Languages: https://claude.ai/artifact/7iXuw3R6fzg5ifY17bMnQm
 - [x] Code: `theme` and `home` in `site.yml` (invalid values fail startup), light palette under `[data-theme="light"]`, CV-first home, stack tags and external project `url`, page titles and meta from `site.yml`, `swe` launch profile, tests (335 passing on 2026-11-27).
 - [ ] Content (owner): `content-swe/files/cv.pdf` is in place; replace the placeholder GitHub links and the retry queue "Approach" in `content-swe/projects/` (retry-queue, nopcommerce-plugin, graph-theory). ESSOMENIC and the game-site card are done.
