@@ -38,3 +38,18 @@ jobs:
 
       - name: Format
         run: dotnet format Portfolio.sln --verify-no-changes --no-restore
+
+  container-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build and start both sites
+        run: docker compose -f deploy/compose.yaml up -d --build --wait
+
+      - name: Smoke check
+        run: deploy/smoke.sh
+
+      - name: Stop
+        if: always()
+        run: docker compose -f deploy/compose.yaml down
