@@ -15,9 +15,8 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
-	# Fingerprinted assets (?v=...) are immutable; the app sets its own caching for media.
-	@versioned query v=*
-	header @versioned Cache-Control "public, max-age=31536000, immutable"
+	# No Cache-Control here: the app already sends immutable on fingerprinted assets (names like
+	# site.<hash>.css), and a Caddy header would be added next to it as a duplicate.
 }
 
 # Game-dev site
@@ -30,4 +29,10 @@ http://trystvar.dev {
 http://code.trystvar.dev {
 	import common
 	reverse_proxy 127.0.0.1:8081
+}
+
+# Any other Host (or a bare IP) gets an empty 404 instead of one of the sites.
+http:// {
+	header -Server
+	respond 404
 }
