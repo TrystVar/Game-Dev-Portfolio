@@ -12,7 +12,7 @@ type: team
 size: mini
 year: 2026
 order: 4
-url: https://trystvar.dev
+url: https://store.steampowered.com/app/4057180/ESSOMENIC/
 tags:
   - Godot
   - Test pipelines

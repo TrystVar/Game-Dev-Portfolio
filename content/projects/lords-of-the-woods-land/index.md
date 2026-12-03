@@ -6,6 +6,7 @@ roles:
   - Sound designer
   - Composer
 team: 4
+draft: true
 engine: Godot
 context: Weekend jam, Xmas Jam 2024
 type: team

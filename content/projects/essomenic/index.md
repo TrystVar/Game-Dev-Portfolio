@@ -29,19 +29,19 @@ highlights:
   - Playtested with about 10 players through interviews
   - Met with stakeholders and talked with potential investors; adapted the scope to time and stakeholder constraints
 links:
-  - label: Play on itch.io
-    url: https://brygdinteractive.itch.io/essomenic
-    kind: itch
+  - label: Wishlist on Steam
+    url: https://store.steampowered.com/app/4057180/ESSOMENIC/
+    kind: steam
 ---
 
 ## Overview
 
-Explore the inside of a patient's memories while keeping them alive. The game grew out of the jam game Requisition: Nostalgium and is designed for about 1 hour of gameplay. Published on itch.io by BRYGD Interactive. More detail TBD.
+Explore the inside of a patient's memories while keeping them alive. The game grew out of the jam game Requisition: Nostalgium and is designed for about 1 hour of gameplay. Published on itch.io and Steam by BRYGD Interactive. The game focused on two conflicting gameplay styles. The player read the patient's memories while exploring their environment, all during surgery where anything could go wrong, so the player had to interrupt their exploration and fix the devices keeping the patient alive. The project was intended to reach a wider audience, so the team pitched to potential investors and talked with stakeholders.
 
 ## My role
 
-3D artist, sound designer and project manager, with some programming, in a team of 4.
+3D artist, sound designer, composer and project manager, with some programming, in a team of 4.
 
 ## What I learned
 
-Scope management, Retro styled 3D art, CI/CD, Sound Design, Composing, Design documents, team cooridnation, Long project planning, adapability, flexibility to new pipelines
+Scope management. Retro-styled 3D art. Art pipelines, from understanding requirements to delivering the intended results. Non-destructive workflows that are easy to adapt to changing needs. Sound design and video game composing. Creating design documents and shaping the game's vision and pillars. Team coordination and communication. Long-term project planning. Adaptability and flexibility with new pipelines. Marketing and reaching an audience. Retrospectives and leading conversations that solve hidden problems. Planning deliverables with key checkpoints.

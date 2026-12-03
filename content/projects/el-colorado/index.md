@@ -30,7 +30,7 @@ links:
 
 ## Overview
 
-El Colorado: The Ghost of Santa Gila was made over a weekend at Global Game Jam 2026 by a team of 5. More detail TBD.
+El Colorado: The Ghost of Santa Gila was made over a weekend at Global Game Jam 2026 by a team of 5. The game had two modes: a first-person mode with slowed time, and a top-down mode that focuses more on stealth, with vision cones and enemy detection.
 
 ## My role
 

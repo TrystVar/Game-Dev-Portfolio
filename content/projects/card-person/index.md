@@ -21,7 +21,7 @@ links:
 
 ## Overview
 
-Mixes turn-based card game structure with real-time combat, inspired by World of Warcraft's combat. No art is used. More detail TBD.
+Mixes turn-based card game structure with real-time combat, inspired by World of Warcraft's combat. This game helped me understand game development in Godot, an open-source engine with more limited capabilities, where I explored a design that mixes a turn-based card game with real-time first-person shooting.
 
 ## My role
 

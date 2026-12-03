@@ -21,7 +21,7 @@ links:
 
 ## Overview
 
-A mod for Caves of Qud, made alone in very limited time, for a game I had never worked on before. More detail TBD.
+A mod for Caves of Qud, made alone in very limited time, for a game I had never worked on before. 
 
 ## My role
 

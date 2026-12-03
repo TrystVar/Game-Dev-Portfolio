@@ -238,4 +238,4 @@ languages:
 
 ## CV PDF
 
-Put the PDF at `content/files/cv.pdf`. The design serves it at `/files/cv.pdf`. TBD: that route does not exist in the code yet. It must not contain your email address or phone number. Replace the file and restart to update it.
+Put the PDF at `content/files/cv.pdf`. It is served at `/files/cv.pdf`. It must not contain your email address or phone number. Replace the file and restart to update it.

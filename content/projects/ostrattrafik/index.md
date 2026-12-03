@@ -28,7 +28,7 @@ links:
 
 ## Overview
 
-A simple game made alone over a weekend jam. More detail TBD.
+A simple game with very rudimentary graphics, made to test my solo-development skills. I built it around game physics that are intentionally "janky" and inaccurate, which ended up being satisfying and unpredictable. The design was inspired by bus drivers and their experience. The art style was extremely low fidelity, as I focused on developing the core gameplay loop.
 
 ## My role
 
@@ -36,4 +36,4 @@ Sole developer: artist, game designer and programmer.
 
 ## What I learned
 
-Solo development under jam pressure, and using inaccurate physics as a fun gameplay system. created 3D art and programming during 48 hours.
+Solo development under jam pressure, and using inaccurate physics as a gameplay style. Pathfinding, collisions and vehicular movement. State-machines for NPC behaviours.

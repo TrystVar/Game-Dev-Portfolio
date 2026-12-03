@@ -15,7 +15,7 @@ tags:
   - C#
   - ASP.NET MVC
 links:
-  - label: "GitHub [PLACEHOLDER: replace with the real repository URL]"
+  - label: "GitHub"
     url: https://github.com/TrystVar/IsDiscontniuedPlugin
     kind: github
 ---
