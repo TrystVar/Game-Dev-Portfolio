@@ -4,6 +4,13 @@
     var description = ViewData["Description"] as string ?? site.Intro;
     var light = site.Theme == Portfolio.Web.Content.Models.SiteTheme.Light;
     var path = Context.Request.Path.Value ?? "/";
+    var baseUrl = site.Url;
+    var title = ViewData["OgTitle"] as string ?? (path == "/" ? $"{site.Name} - {site.Tagline}" : $"{ViewData["Title"]} - {site.Name}");
+    var ogType = ViewData["OgType"] as string ?? "website";
+    var brand = light ? "swe" : "game";
+    var imagePath = ViewData["OgImage"] as string ?? $"/og-{brand}.png";
+    // theme-color cannot read CSS variables: keep in sync with the page background token in tokens.css.
+    var themeColor = light ? "#f6f7f5" : "#13222b";
     var brandSub = site.Social.FirstOrDefault(l => l.Kind == Portfolio.Web.Content.Models.LinkKind.Itch)?.Label;
 }
 <!DOCTYPE html>
@@ -12,6 +19,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="@description" />
+    <meta name="theme-color" content="@themeColor" />
+    <meta property="og:type" content="@ogType" />
+    <meta property="og:site_name" content="@site.Name" />
+    <meta property="og:title" content="@title" />
+    <meta property="og:description" content="@description" />
+    <meta name="twitter:card" content="summary_large_image" />
+    @if (baseUrl is not null)
+    {
+        <meta property="og:url" content="@(baseUrl + path)" />
+        <link rel="canonical" href="@(baseUrl + path)" />
+        <meta property="og:image" content="@(baseUrl + imagePath)" />
+    }
+    <link rel="icon" href="/favicon-@(brand).svg" type="image/svg+xml" />
     <title>@ViewData["Title"] - @site.Name</title>
     <link rel="preload" href="/fonts/SourceSerif4-Bold.ttf" as="font" type="font/ttf" crossorigin />
     @if (!light)

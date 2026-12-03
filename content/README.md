@@ -2,7 +2,7 @@
 
 Everything the site shows comes from files in this folder. Adding, hiding, removing and reordering projects needs no code change.
 
-The content loads once, when the app starts. After any change, restart the app (`docker compose restart web`; `dotnet watch` restarts by itself).
+The content loads once, when the app starts. After any change, restart the app (`docker compose -f deploy/compose.yaml restart game swe`; `dotnet watch` restarts by itself).
 
 If anything is wrong, the app refuses to start and the log lists every error with the file and the field, for example:
 
@@ -178,6 +178,7 @@ What you took away from it.
 | `name` | yes | Your name, shown as the site title. |
 | `tagline` | yes | Secondary line under the name. |
 | `intro` | yes | Intro text for the home page. |
+| `url` | no | Public base URL of this site (absolute http or https, e.g. `https://example.com`); used for canonical, `og:url` and `og:image`, which are left out when absent. |
 | `summary` | no | Longer text shown as the home intro banner. Blank or absent means no banner: the `intro` shows as a plain paragraph instead. Do not put an email or phone number here. |
 | `nav` | no | List of `{label, path}`, both required. |
 | `social` | no | List of links with the same fields as `links[]` (`label`, `url` https only, `kind`). A LinkedIn link uses kind `website`. |

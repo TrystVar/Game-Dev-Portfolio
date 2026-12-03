@@ -172,12 +172,12 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-7-done`.
 
 ## Stage 8: Launch (both sites)
-- [ ] Meta tags, Open Graph previews, and a favicon, per site (name, tagline and intro come from each `site.yml`).
+- [x] Meta tags, Open Graph previews, and a favicon, per site (name, tagline and intro come from each `site.yml`). (#55, done in 9139eb0)
 - [ ] Final proofread: the game site against the PhD criteria list, the SWE site against the software-engineering resume.
 - [ ] Check every external link (itch.io, GitHub), the media, and both CV PDF downloads on mobile.
 - [ ] Each site has exactly one card linking to the other, and both links work on the live hosts.
 - [ ] Put the URLs on the CVs and applications (game site for the PhD, `code.` for software-engineering roles).
-- [ ] Write the repository `README.md`: what the two sites are, how to run and test them (both launch profiles), how to add content (pointing to `content/README.md`), and how to deploy. (#63)
+- [x] Write the repository `README.md`: what the two sites are, how to run and test them (both launch profiles), how to add content (pointing to `content/README.md`), and how to deploy. (#63)
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-8-done`.
 
 ## Software engineering site (`code.trystvar.dev`)
