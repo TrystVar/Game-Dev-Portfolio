@@ -36,7 +36,7 @@ links:
 
 ## Overview
 
-Explore the inside of a patient's memories while keeping them alive. The game grew out of the jam game Requisition: Nostalgium and is designed for about 1 hour of gameplay. Published on itch.io by BRYGD Interactive. The game focused on two conflicting gameplay styles. The player read the patient's memories while exploring their environment, all during surgery where anything could go wrong, so the player had to interrupt their exploration and fix the devices keeping the patient alive. The project was intended to reach a wider audience, so the team pitched to potential investors and talked with stakeholders.
+Explore the inside of a patient's memories while keeping them alive. The game grew out of the jam game Requisition: Nostalgium and is designed for about 1 hour of gameplay. Published on itch.io and Steam by BRYGD Interactive. The game focused on two conflicting gameplay styles. The player read the patient's memories while exploring their environment, all during surgery where anything could go wrong, so the player had to interrupt their exploration and fix the devices keeping the patient alive. The project was intended to reach a wider audience, so the team pitched to potential investors and talked with stakeholders.
 
 ## My role
 
