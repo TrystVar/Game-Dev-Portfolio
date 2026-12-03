@@ -167,8 +167,8 @@ Git and GitHub details (branches, board statuses, issues, commit messages) are i
 - [x] Cloudflare Tunnel, DNS and edge caching: records for `trystvar.dev` and `code.trystvar.dev`, one tunnel with both hostnames sending to Caddy. Verified 2026-12-03: both hosts return 200 on `/` and `/healthz` over HTTPS.
 - [x] Uptime monitoring with alerts for both hosts. Owner accepted 2026-12-03 (hosted on a HostUp VPS).
 - [x] Container smoke check (E2E suite removed 2026-11-26) against the published image in Production, for both sites: request the fingerprinted CSS with `Accept-Encoding: gzip, br` and assert a non-empty body and `text/css`; request `/` and a 404 slug; confirm the SWE host returns `data-theme="light"`. The thrown-exception check cannot run in a deployed container (no throw endpoint in production); it is covered by an xUnit `WebApplicationFactory` test in Production with a test-only throwing startup filter (`ProductionErrorHandlerTests`). Script: `deploy/smoke.sh`. Verified: smoke.sh 8/8 PASS against both compose services; CI job `container-smoke`; ProductionErrorHandlerTests passes.
-- [x] Back up `content/`, `content-swe/` and both CV PDFs. `deploy/backup.sh` archives both folders (PDFs included) with rotation and is tested; still to do (owner): schedule it with cron on the server and copy the archives off-machine. Content is also in Git.
-- [x] Optional: a static backup copy of each site on a free host. Skipped by owner 2026-12-03 (hosted on a HostUp VPS).
+- [x] Back up `content/`, `content-swe/` and both CV PDFs. `deploy/backup.sh` archives both folders (PDFs included) with rotation; manually verified (produced a readable 16 MB archive). Owner decided 2026-12-03 no server-side backup is needed (content is in Git, hosted on a HostUp VPS).
+- [x] Optional: a static backup copy of each site on a free host. (Skipped by owner 2026-12-03; hosted on a HostUp VPS.)
 - [ ] **Checkpoint:** reviewer verdict "Ready to merge: Yes" on the stage diff, all gates green, and with the human developer's approval merged to `main` and tagged `stage-7-done`.
 
 ## Stage 8: Launch (both sites)
@@ -231,7 +231,6 @@ Merged to `main` as an out-of-stage change before Stage 7 (see the change log). 
 | 2026-12-03 | Hosting is a HostUp VPS instead of the owner's laptop (same Cloudflare Tunnel setup, the planned fallback). Server backup, uptime monitor and static copy accepted as not needed (content is in Git) | Owner's decision | 7 |
 
 ## Open items
-- **Owner, SWE site content:** placeholder GitHub links and the retry queue write-up in `content-swe/projects/` (must be filled before Stage 8 proofread).
-- **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6), domain and server exposure (#8, before Stage 7).
+- **Owner, Stage 0:** thesis entry (#4), criteria evidence per game (#5), write-up and "What I learned" per game (#6).
 - **Owner, content still open:** the thesis cover (with #4). Covers, alt text and media for the 8 full projects (#60) are done; Baboons of Babel and Card person become mini-projects (#65).
 - Playtesting, tools/UX and research-methods evidence are the biggest gaps against the PhD criteria.

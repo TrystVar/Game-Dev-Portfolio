@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Archives content/ and content-swe/ (including both CV PDFs in files/) with date-stamped rotation.
 #   deploy/backup.sh [dest_dir]          default dest: $HOME/portfolio-backups, keeps the newest 14
-# Cron example (daily 03:15):  15 3 * * * /path/to/repo/deploy/backup.sh >>$HOME/portfolio-backups/backup.log 2>&1
+# Cron example (daily 03:15; run mkdir -p ~/portfolio-backups first):  15 3 * * * /path/to/repo/deploy/backup.sh >>$HOME/portfolio-backups/backup.log 2>&1
 # Copy dest_dir off the machine too (e.g. rclone to a cloud drive); a backup on the same disk is not enough.
 set -euo pipefail
 
