@@ -2,12 +2,12 @@
 # One-time setup for a fresh Ubuntu 24.04 VPS. Run with sudo as your existing sudo user
 # (it keeps its password), or as root. A missing user is created without a password.
 # Set NOPASSWD_SUDO=1 only if you want passwordless sudo.
-#   sudo ADMIN_USER=parsa ADMIN_PUBKEY="ssh-ed25519 AAAA... comment" bash setup-server.sh
+#   sudo ADMIN_USER=admin ADMIN_PUBKEY="ssh-ed25519 AAAA... comment" bash setup-server.sh
 # ADMIN_PUBKEY may be omitted if root already has it in /root/.ssh/authorized_keys (it is copied).
 # Safe to re-run. SSH password and root login are disabled only after a key is confirmed for ADMIN_USER.
 set -euo pipefail
 
-ADMIN_USER="${ADMIN_USER:-parsa}"
+ADMIN_USER="${ADMIN_USER:-admin}"
 ADMIN_PUBKEY="${ADMIN_PUBKEY:-}"
 NOPASSWD_SUDO="${NOPASSWD_SUDO:-0}"
 

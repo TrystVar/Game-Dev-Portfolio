@@ -2,8 +2,8 @@
 
 Two sites built from one ASP.NET Core (.NET 10) codebase in `src/Portfolio.Web`:
 
-- `trystvar.dev`: game-dev portfolio, content in `content/`.
-- `code.trystvar.dev`: software-engineering portfolio, content in `content-swe/`.
+- `trystvar.dev`: game development portfolio, content in `content/`.
+- `code.trystvar.dev`: software engineering portfolio, content in `content-swe/`.
 
 The `Content__Root` setting (environment variable) picks which content folder a running instance serves.
 
@@ -30,7 +30,7 @@ Add or edit files under `content/` (or `content-swe/`) and restart. Every field 
 
 ## Deploy
 
-Both sites run from one Docker image on a HostUp VPS. Everything is in `deploy/`:
+Both sites run from one Docker image. Everything is in `deploy/`:
 
 - `Dockerfile`: builds the image; the site is chosen at run time with `Content__Root`.
 - `compose.yaml`: services `game` (127.0.0.1:8080, `content/`) and `swe` (127.0.0.1:8081, `content-swe/`), each with a `/healthz` health check. Start with `docker compose -f deploy/compose.yaml up -d --build`.
@@ -38,4 +38,4 @@ Both sites run from one Docker image on a HostUp VPS. Everything is in `deploy/`
 - Cloudflare Tunnel: one tunnel sends both hostnames to Caddy over plain HTTP (Cloudflare terminates HTTPS). The tunnel is configured in Cloudflare, not in this repo.
 - `smoke.sh`: checks both running services. `setup-server.sh`: one-time Ubuntu server setup. `backup.sh`: archives both content folders.
 
-Project plan and status: [docs/plan.md](docs/plan.md).
+Project overview: [docs/plan.md](docs/plan.md).

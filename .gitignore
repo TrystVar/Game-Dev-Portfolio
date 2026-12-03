@@ -31,3 +31,4 @@ desktop.ini
 # Local tooling
 .superpowers/
 .claude/settings.local.json
+.claude/
