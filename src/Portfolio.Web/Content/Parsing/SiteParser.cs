@@ -19,6 +19,7 @@ public static class SiteParser
         var intro = root.RequiredString("intro");
         var summary = root.OptionalString("summary")?.Trim();
         var eyebrow = root.OptionalString("eyebrow")?.Trim();
+        var url = ReadUrl(root);
         var theme = root.OptionalEnum<SiteTheme>("theme");
         var home = root.OptionalEnum<HomeLayout>("home");
         var nav = root.Items("nav").Select(ReadNav).OfType<NavItem>().ToList();
@@ -29,8 +30,25 @@ public static class SiteParser
         }
 
         return new ParseResult<SiteSettings>(
-            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Summary = string.IsNullOrEmpty(summary) ? null : summary, Eyebrow = string.IsNullOrEmpty(eyebrow) ? null : eyebrow, Theme = theme ?? SiteTheme.Dark, Home = home ?? HomeLayout.Projects, Nav = nav, Social = social },
+            new SiteSettings { Name = name, Tagline = tagline, Intro = intro, Summary = string.IsNullOrEmpty(summary) ? null : summary, Eyebrow = string.IsNullOrEmpty(eyebrow) ? null : eyebrow, Url = url, Theme = theme ?? SiteTheme.Dark, Home = home ?? HomeLayout.Projects, Nav = nav, Social = social },
             errors);
+    }
+
+    private static string? ReadUrl(YamlFields f)
+    {
+        var raw = f.OptionalString("url")?.Trim();
+        if (string.IsNullOrEmpty(raw))
+        {
+            return null;
+        }
+
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var uri) || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            f.Error("url", "must be an absolute http:// or https:// URL");
+            return null;
+        }
+
+        return raw.TrimEnd('/');
     }
 
     private static NavItem? ReadNav(YamlFields f)

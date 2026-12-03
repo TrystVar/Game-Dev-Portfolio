@@ -5,6 +5,12 @@
     var p = Model.Project;
     ViewData["Title"] = p.Title;
     ViewData["Description"] = p.Tagline;
+    ViewData["OgType"] = "article";
+    ViewData["OgTitle"] = p.Title;
+    if (!string.IsNullOrWhiteSpace(p.Cover))
+    {
+        ViewData["OgImage"] = Portfolio.Web.Content.Media.MediaUrl.For(p.Slug, p.Cover);
+    }
 }
 
 <p class="project-detail__back"><a class="link" href="/">Back to projects</a></p>

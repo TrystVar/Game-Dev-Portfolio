@@ -1,8 +1,9 @@
 # Software engineering site. Run with Content__Root=content-swe.
 name: Parsa Fadaeikhedmat
 tagline: Software engineer building reliable backend services
+url: https://code.trystvar.dev
 eyebrow: Gothenburg, Sweden · Available spring 2027
-intro: Computer Science master's student at Chalmers and fullstack engineer with about a year of professional experience building web applications and REST APIs in C# and .NET with SQL Server. Designed a retry queue that kept orders from being lost on unreliable network infrastructure. Looking to apply this in Go and cloud-native development.
+intro: Computer Science master's student at Chalmers and fullstack engineer with about a year of professional experience building web applications and REST APIs in C# and .NET with SQL Server. 
 theme: light
 home: cv
 nav:

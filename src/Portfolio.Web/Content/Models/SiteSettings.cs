@@ -14,6 +14,9 @@ public sealed record SiteSettings
     /// <summary>Optional short line above the home headline of the CV-first home. Null when absent or blank.</summary>
     public string? Eyebrow { get; init; }
 
+    /// <summary>Optional public base URL (absolute http(s), no trailing slash) used for canonical, og:url and og:image. Null when absent.</summary>
+    public string? Url { get; init; }
+
     /// <summary>Colour theme; <see cref="SiteTheme.Dark"/> when site.yml has no <c>theme</c>.</summary>
     public SiteTheme Theme { get; init; } = SiteTheme.Dark;
 
