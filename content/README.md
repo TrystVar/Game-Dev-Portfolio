@@ -2,7 +2,7 @@
 
 Everything the site shows comes from files in this folder. Adding, hiding, removing and reordering projects needs no code change.
 
-The content loads once, when the app starts. After any change, restart the app (`docker compose restart web`; `dotnet watch` restarts by itself).
+The content loads once, when the app starts. After any change, restart the app (`docker compose -f deploy/compose.yaml restart game swe`; `dotnet watch` restarts by itself).
 
 If anything is wrong, the app refuses to start and the log lists every error with the file and the field, for example:
 
