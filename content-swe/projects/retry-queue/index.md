@@ -1,5 +1,5 @@
 ---
-title: Retry queue
+title: API Retry queue
 slug: retry-queue
 tagline: Makes failed API calls recoverable on an unreliable network.
 roles:
@@ -9,7 +9,7 @@ engine: C# and .NET
 context: Shanikala, a commerce platform in Tehran
 type: solo
 size: mini
-year: 2022
+year: 2021
 order: 1
 tags:
   - C#

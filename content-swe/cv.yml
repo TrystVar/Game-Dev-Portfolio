@@ -11,7 +11,7 @@ experience:
       - Co-founded and worked in a 4-person team on ESSOMENIC, a roughly 2-hour game that ran at 60 FPS and was nominated top 9 of 200 entries in the Outside the Box category at the Swedish Game Awards.
       - Shaped the asset pipeline and set up test pipelines and internal processes; ran playtests with at least 10 players.
       - Took part in stakeholder and investor meetings.
-
+    tags: [Project management, Game design, GDScript, Godot Engine, Technical art, Playtesting]
   - title: Teaching Assistant
     organisation: University of Gothenburg
     place: Gothenburg, Sweden
@@ -19,6 +19,7 @@ experience:
     end: April 2026
     points:
       - Supported 70 students across Game Research, Computer Graphics and Game Engine Architecture, helping them understand real-time rendering through C++ projects.
+    tags: [Education, C++, Real-time rendering]
 
   - title: Game programmer
     organisation: Rhino Games
@@ -28,6 +29,7 @@ experience:
     points:
       - Reworked game menu interactions and visual polish while holding 30 FPS on mobile.
       - Designed and implemented technical requirements and features using state machines and object-oriented programming.
+    tags: [C#, Unity, UI/UX, State machines, OOP]
 
   - title: Fullstack developer
     organisation: Shanikala
@@ -42,7 +44,7 @@ experience:
     tags: [C#, .NET, SQL Server, REST]
 
 education:
-  - title: MSc Game Design and Technology (Computer Science)
+  - title: MSc Game Design and Technology
     organisation: Chalmers University of Technology
     place: Gothenburg, Sweden
     start: September 2024

@@ -1,5 +1,5 @@
 ---
-title: nopCommerce plugin
+title: nopCommerce "discontinued" plugin
 slug: nopcommerce-plugin
 tagline: Adds a "discontinued" state to products, backend to storefront.
 roles:
@@ -9,7 +9,7 @@ engine: C# and ASP.NET MVC
 context: Shanikala, a commerce platform in Tehran
 type: solo
 size: mini
-year: 2022
+year: 2021
 order: 2
 tags:
   - C#
