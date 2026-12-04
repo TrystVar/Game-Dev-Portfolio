@@ -39,4 +39,8 @@ Game designer, sound designer and concept artist in a team of 3.
 
 ## What I learned
 
-Scoping, and working within stylized limitations and very limited time, in my first jam.
+Creative teamwork, working with gameplay limitations of a game jam such as inputs. 
+
+A working pipeline from concept to developement.
+
+Competition in an international context.
